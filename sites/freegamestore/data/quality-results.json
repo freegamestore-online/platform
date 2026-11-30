@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-11-23T17:38:12.026Z",
+  "timestamp": "2026-11-30T18:40:46.020Z",
   "games": [
     {
       "id": "2048",
       "name": "2048",
       "url": "https://2048.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 11328,
+      "loadTimeMs": 12489,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -206,7 +206,7 @@
       "name": "Asteroids",
       "url": "https://asteroids.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11540,
+      "loadTimeMs": 12607,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -405,7 +405,7 @@
       "name": "Billiards",
       "url": "https://billiards.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11032,
+      "loadTimeMs": 12241,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -604,7 +604,7 @@
       "name": "blackjack",
       "url": "https://blackjack.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11407,
+      "loadTimeMs": 12834,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -803,7 +803,7 @@
       "name": "Bowling",
       "url": "https://bowling.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11129,
+      "loadTimeMs": 13688,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -1002,7 +1002,7 @@
       "name": "Breakout",
       "url": "https://breakout.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11362,
+      "loadTimeMs": 13456,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -1202,7 +1202,7 @@
       "name": "bubbleshooter",
       "url": "https://bubbleshooter.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10853,
+      "loadTimeMs": 12303,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -1401,10 +1401,10 @@
       "name": "Checkers",
       "url": "https://checkers.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 11511,
+      "loadTimeMs": 12341,
       "consoleErrors": [
-        "Failed to load resource: the server responded with a status of 410 ()",
-        "Failed to load resource: the server responded with a status of 401 ()"
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 410 ()"
       ],
       "viewports": [
         {
@@ -1601,7 +1601,7 @@
       "name": "Chess",
       "url": "https://chess.freegamestore.online",
       "score": 20,
-      "loadTimeMs": 11935,
+      "loadTimeMs": 12029,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -1800,7 +1800,7 @@
       "name": "coinflip",
       "url": "https://coinflip.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 11717,
+      "loadTimeMs": 12418,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -1999,10 +1999,10 @@
       "name": "Four in a Row",
       "url": "https://connect4.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11105,
+      "loadTimeMs": 12572,
       "consoleErrors": [
-        "Failed to load resource: the server responded with a status of 410 ()",
-        "Failed to load resource: the server responded with a status of 401 ()"
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 410 ()"
       ],
       "viewports": [
         {
@@ -2199,7 +2199,7 @@
       "name": "dice",
       "url": "https://dice.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10885,
+      "loadTimeMs": 11948,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -2398,7 +2398,7 @@
       "name": "Dragon Tap",
       "url": "https://dragontap.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 12499,
+      "loadTimeMs": 12322,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -2598,7 +2598,7 @@
       "name": "Pipe Flyer",
       "url": "https://flappy.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10811,
+      "loadTimeMs": 12573,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -2798,7 +2798,7 @@
       "name": "Road Hopper",
       "url": "https://frogger.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11124,
+      "loadTimeMs": 11916,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -2997,7 +2997,7 @@
       "name": "Hangman",
       "url": "https://hangman.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 12323,
+      "loadTimeMs": 12637,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -3196,7 +3196,7 @@
       "name": "highlow",
       "url": "https://highlow.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10819,
+      "loadTimeMs": 12170,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -3395,7 +3395,7 @@
       "name": "Mahjong",
       "url": "https://mahjong.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 12556,
+      "loadTimeMs": 12468,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -3595,7 +3595,7 @@
       "name": "Match 3",
       "url": "https://match3.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10904,
+      "loadTimeMs": 12497,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -3794,7 +3794,7 @@
       "name": "Memory",
       "url": "https://memory.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10717,
+      "loadTimeMs": 12215,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -3991,7 +3991,7 @@
       "name": "memorymatch",
       "url": "https://memorymatch.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10760,
+      "loadTimeMs": 11977,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -4190,7 +4190,7 @@
       "name": "Minesweeper",
       "url": "https://minesweeper.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10747,
+      "loadTimeMs": 12426,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -4388,7 +4388,7 @@
       "name": "MusicBot",
       "url": "https://musicbot.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1281,
+      "loadTimeMs": 2600,
       "consoleErrors": [],
       "viewports": [
         {
@@ -4583,7 +4583,7 @@
       "name": "Dot Muncher",
       "url": "https://pacman.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10708,
+      "loadTimeMs": 12493,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -4782,7 +4782,7 @@
       "name": "pinball",
       "url": "https://pinball.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10704,
+      "loadTimeMs": 11933,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -4981,7 +4981,7 @@
       "name": "PixelCode",
       "url": "https://pixelcode.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1334,
+      "loadTimeMs": 2997,
       "consoleErrors": [],
       "viewports": [
         {
@@ -5176,7 +5176,7 @@
       "name": "Platformer",
       "url": "https://platformer.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10923,
+      "loadTimeMs": 12807,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -5223,8 +5223,8 @@
           "scrollWidth": 393,
           "scrollHeight": 852,
           "clippedInteractive": 0,
-          "totalInteractive": 7,
-          "smallTouchTargets": 4,
+          "totalInteractive": 8,
+          "smallTouchTargets": 5,
           "contentOverflow": 0
         },
         {
@@ -5376,7 +5376,7 @@
       "name": "Pong",
       "url": "https://pong.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10745,
+      "loadTimeMs": 12549,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -5576,7 +5576,7 @@
       "name": "Puzzle",
       "url": "https://puzzle.freegamestore.online",
       "score": 20,
-      "loadTimeMs": 10797,
+      "loadTimeMs": 11974,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -5594,7 +5594,7 @@
           "clippedInteractive": 8,
           "totalInteractive": 19,
           "smallTouchTargets": 3,
-          "contentOverflow": 24
+          "contentOverflow": 27
         },
         {
           "id": "p-360",
@@ -5775,7 +5775,7 @@
       "name": "Quick Dice",
       "url": "https://quickdice.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10905,
+      "loadTimeMs": 12343,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -5975,7 +5975,7 @@
       "name": "Racing",
       "url": "https://racing.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10919,
+      "loadTimeMs": 12232,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -6173,7 +6173,7 @@
       "name": "reversi",
       "url": "https://reversi.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10795,
+      "loadTimeMs": 12263,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -6372,7 +6372,7 @@
       "name": "riichi",
       "url": "https://riichi.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10892,
+      "loadTimeMs": 12264,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -6417,7 +6417,7 @@
           "scrollsY": false,
           "scrollWidth": 393,
           "scrollHeight": 852,
-          "clippedInteractive": 2,
+          "clippedInteractive": 0,
           "totalInteractive": 20,
           "smallTouchTargets": 4,
           "contentOverflow": 0
@@ -6433,8 +6433,8 @@
           "scrollWidth": 414,
           "scrollHeight": 896,
           "clippedInteractive": 0,
-          "totalInteractive": 20,
-          "smallTouchTargets": 4,
+          "totalInteractive": 19,
+          "smallTouchTargets": 3,
           "contentOverflow": 0
         },
         {
@@ -6571,7 +6571,7 @@
       "name": "RoboClean",
       "url": "https://roboclean.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1569,
+      "loadTimeMs": 2708,
       "consoleErrors": [],
       "viewports": [
         {
@@ -6766,7 +6766,7 @@
       "name": "Simon",
       "url": "https://simon.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10777,
+      "loadTimeMs": 12521,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -6965,7 +6965,7 @@
       "name": "Slither",
       "url": "https://slither.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10889,
+      "loadTimeMs": 12373,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -7162,10 +7162,10 @@
       "name": "Snake",
       "url": "https://snake.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10665,
+      "loadTimeMs": 11916,
       "consoleErrors": [
-        "Failed to load resource: the server responded with a status of 410 ()",
-        "Failed to load resource: the server responded with a status of 401 ()"
+        "Failed to load resource: the server responded with a status of 401 ()",
+        "Failed to load resource: the server responded with a status of 410 ()"
       ],
       "viewports": [
         {
@@ -7362,7 +7362,7 @@
       "name": "Solitaire",
       "url": "https://solitaire.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10719,
+      "loadTimeMs": 12330,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -7562,7 +7562,7 @@
       "name": "spaceinvaders",
       "url": "https://spaceinvaders.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10838,
+      "loadTimeMs": 12279,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -7761,7 +7761,7 @@
       "name": "Space Shooter",
       "url": "https://spaceshooter.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11121,
+      "loadTimeMs": 13906,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -7779,7 +7779,7 @@
           "scrollHeight": 568,
           "clippedInteractive": 0,
           "totalInteractive": 7,
-          "smallTouchTargets": 4,
+          "smallTouchTargets": 5,
           "contentOverflow": 0
         },
         {
@@ -7961,7 +7961,7 @@
       "name": "Sudoku",
       "url": "https://sudoku.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10923,
+      "loadTimeMs": 12189,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -8161,7 +8161,7 @@
       "name": "tanks",
       "url": "https://tanks.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10768,
+      "loadTimeMs": 12299,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -8360,7 +8360,7 @@
       "name": "Falling Blocks",
       "url": "https://tetris.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10890,
+      "loadTimeMs": 12176,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -8560,7 +8560,7 @@
       "name": "tictactoe",
       "url": "https://tictactoe.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10756,
+      "loadTimeMs": 12234,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -8759,7 +8759,7 @@
       "name": "Toe Tap",
       "url": "https://toetap.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10732,
+      "loadTimeMs": 12235,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -8958,7 +8958,7 @@
       "name": "TurtleCode",
       "url": "https://turtlecode.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1350,
+      "loadTimeMs": 2749,
       "consoleErrors": [],
       "viewports": [
         {
@@ -9153,7 +9153,7 @@
       "name": "war",
       "url": "https://war.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10695,
+      "loadTimeMs": 11862,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -9352,7 +9352,7 @@
       "name": "Whack-a-Mole",
       "url": "https://whackamole.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10733,
+      "loadTimeMs": 11825,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -9383,7 +9383,7 @@
           "scrollWidth": 360,
           "scrollHeight": 800,
           "clippedInteractive": 0,
-          "totalInteractive": 8,
+          "totalInteractive": 9,
           "smallTouchTargets": 5,
           "contentOverflow": 0
         },
@@ -9398,7 +9398,7 @@
           "scrollWidth": 393,
           "scrollHeight": 852,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 8,
           "smallTouchTargets": 5,
           "contentOverflow": 0
         },
@@ -9428,7 +9428,7 @@
           "scrollWidth": 600,
           "scrollHeight": 800,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 8,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -9443,7 +9443,7 @@
           "scrollWidth": 768,
           "scrollHeight": 1024,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 8,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -9458,7 +9458,7 @@
           "scrollWidth": 1024,
           "scrollHeight": 1366,
           "clippedInteractive": 0,
-          "totalInteractive": 8,
+          "totalInteractive": 9,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -9473,9 +9473,9 @@
           "scrollWidth": 568,
           "scrollHeight": 320,
           "clippedInteractive": 0,
-          "totalInteractive": 7,
+          "totalInteractive": 8,
           "smallTouchTargets": 0,
-          "contentOverflow": 9
+          "contentOverflow": 12
         },
         {
           "id": "l-667",
@@ -9488,7 +9488,7 @@
           "scrollWidth": 667,
           "scrollHeight": 375,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 8,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -9518,7 +9518,7 @@
           "scrollWidth": 1024,
           "scrollHeight": 768,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 8,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -9551,7 +9551,7 @@
       "name": "Five-Letter Word",
       "url": "https://wordle.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10741,
+      "loadTimeMs": 12193,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -9749,7 +9749,7 @@
       "name": "Word Search",
       "url": "https://wordsearch.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10812,
+      "loadTimeMs": 12677,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -9946,7 +9946,7 @@
       "name": "Crazy Eights",
       "url": "https://uno.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1313,
+      "loadTimeMs": 2711,
       "consoleErrors": [],
       "viewports": [
         {
@@ -10143,7 +10143,7 @@
       "name": "mcp-hybrid-test",
       "url": "https://mcp-hybrid-test.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10704,
+      "loadTimeMs": 12177,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -10342,7 +10342,7 @@
       "name": "Block Sudoku",
       "url": "https://blockudoku.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1211,
+      "loadTimeMs": 2421,
       "consoleErrors": [],
       "viewports": [
         {
@@ -10539,7 +10539,7 @@
       "name": "Maze Racer",
       "url": "https://maze-racer.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1295,
+      "loadTimeMs": 2796,
       "consoleErrors": [],
       "viewports": [
         {
@@ -10734,7 +10734,7 @@
       "name": "Five-Letter Word",
       "url": "https://wordguess.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10708,
+      "loadTimeMs": 12186,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -10933,7 +10933,7 @@
       "name": "Color Match",
       "url": "https://color-match.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1465,
+      "loadTimeMs": 2672,
       "consoleErrors": [],
       "viewports": [
         {
@@ -11130,7 +11130,7 @@
       "name": "Fire & Ice Duo",
       "url": "https://fireboyandwatergirl.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1704,
+      "loadTimeMs": 2823,
       "consoleErrors": [],
       "viewports": [
         {
@@ -11327,7 +11327,7 @@
       "name": "Nail Studio",
       "url": "https://nail-studio.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1345,
+      "loadTimeMs": 3664,
       "consoleErrors": [],
       "viewports": [
         {
@@ -11524,7 +11524,7 @@
       "name": "TS Probe",
       "url": "https://ts-probe.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 11026,
+      "loadTimeMs": 11861,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -11723,7 +11723,7 @@
       "name": "Apple Picking",
       "url": "https://apple-picking.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1443,
+      "loadTimeMs": 3919,
       "consoleErrors": [],
       "viewports": [
         {
@@ -11920,7 +11920,7 @@
       "name": "Kart Racers",
       "url": "https://kart-racers.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1363,
+      "loadTimeMs": 2872,
       "consoleErrors": [],
       "viewports": [
         {
@@ -12117,7 +12117,7 @@
       "name": "MCP Proof",
       "url": "https://mcp-proof.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10688,
+      "loadTimeMs": 12283,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -12316,7 +12316,7 @@
       "name": "Slicing",
       "url": "https://slicing-game.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1711,
+      "loadTimeMs": 4018,
       "consoleErrors": [],
       "viewports": [
         {
@@ -12513,7 +12513,7 @@
       "name": "AVOIDit",
       "url": "https://bladeblast.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1483,
+      "loadTimeMs": 2385,
       "consoleErrors": [],
       "viewports": [
         {
@@ -12710,7 +12710,7 @@
       "name": "Decaying Tic Tac Toe",
       "url": "https://decaying-tic-tac-toe.freegamestore.online",
       "score": 20,
-      "loadTimeMs": 1455,
+      "loadTimeMs": 3699,
       "consoleErrors": [],
       "viewports": [
         {
@@ -12905,7 +12905,7 @@
       "name": "Beat Star",
       "url": "https://beat-star.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1470,
+      "loadTimeMs": 2530,
       "consoleErrors": [],
       "viewports": [
         {
@@ -13102,7 +13102,7 @@
       "name": "Frog jumping on islands in the marsh",
       "url": "https://frofrogjumping.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1356,
+      "loadTimeMs": 2859,
       "consoleErrors": [],
       "viewports": [
         {
@@ -13299,7 +13299,7 @@
       "name": "Angry ",
       "url": "https://angrry.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1283,
+      "loadTimeMs": 2914,
       "consoleErrors": [],
       "viewports": [
         {
@@ -13496,7 +13496,7 @@
       "name": "SLICEit",
       "url": "https://sliceit.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1287,
+      "loadTimeMs": 2876,
       "consoleErrors": [],
       "viewports": [
         {
@@ -13693,7 +13693,7 @@
       "name": "climberadventure",
       "url": "https://climberadventure.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1564,
+      "loadTimeMs": 2476,
       "consoleErrors": [],
       "viewports": [
         {
@@ -13890,7 +13890,7 @@
       "name": "Flappy Slay Bird 🎀",
       "url": "https://flappyslaybird.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1318,
+      "loadTimeMs": 2374,
       "consoleErrors": [],
       "viewports": [
         {
@@ -14087,7 +14087,7 @@
       "name": "Ocean Save",
       "url": "https://ocean-save.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1230,
+      "loadTimeMs": 2774,
       "consoleErrors": [],
       "viewports": [
         {
@@ -14284,7 +14284,7 @@
       "name": "bouncing ball",
       "url": "https://bouncingball.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1563,
+      "loadTimeMs": 2826,
       "consoleErrors": [],
       "viewports": [
         {
@@ -14481,7 +14481,7 @@
       "name": "PixelJump",
       "url": "https://pixeljump.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1339,
+      "loadTimeMs": 3265,
       "consoleErrors": [],
       "viewports": [
         {
@@ -14678,7 +14678,7 @@
       "name": "Cat Clicker",
       "url": "https://cat-clicker.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1274,
+      "loadTimeMs": 2701,
       "consoleErrors": [],
       "viewports": [
         {
@@ -14875,7 +14875,7 @@
       "name": "Slither Arena",
       "url": "https://snake-io.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1251,
+      "loadTimeMs": 2468,
       "consoleErrors": [],
       "viewports": [
         {
@@ -15072,7 +15072,7 @@
       "name": "The Cycle Of Life",
       "url": "https://the-cycle-of-life.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1412,
+      "loadTimeMs": 2454,
       "consoleErrors": [],
       "viewports": [
         {
@@ -15269,7 +15269,7 @@
       "name": "monster attack",
       "url": "https://monster-attack.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1319,
+      "loadTimeMs": 2385,
       "consoleErrors": [],
       "viewports": [
         {
@@ -15466,7 +15466,7 @@
       "name": "Orb Cascade",
       "url": "https://orb-cascade.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10680,
+      "loadTimeMs": 12287,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -15664,7 +15664,7 @@
       "name": "Crystal Orbit",
       "url": "https://crystal-orbit.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1567,
+      "loadTimeMs": 3282,
       "consoleErrors": [],
       "viewports": [
         {
@@ -15859,7 +15859,7 @@
       "name": "Glow Match",
       "url": "https://glow-match.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1355,
+      "loadTimeMs": 2430,
       "consoleErrors": [],
       "viewports": [
         {
@@ -16056,7 +16056,7 @@
       "name": "Royal Heist",
       "url": "https://royal-heist.freegamestore.online",
       "score": 96,
-      "loadTimeMs": 1254,
+      "loadTimeMs": 2415,
       "consoleErrors": [],
       "viewports": [
         {
@@ -16251,7 +16251,7 @@
       "name": "Neon Runner",
       "url": "https://neon-runner.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1586,
+      "loadTimeMs": 3265,
       "consoleErrors": [],
       "viewports": [
         {
@@ -16448,7 +16448,7 @@
       "name": "Star Dodger",
       "url": "https://star-dodger.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1468,
+      "loadTimeMs": 3313,
       "consoleErrors": [],
       "viewports": [
         {
@@ -16643,7 +16643,7 @@
       "name": "Brick Blast",
       "url": "https://brick-blast.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1696,
+      "loadTimeMs": 3138,
       "consoleErrors": [],
       "viewports": [
         {
@@ -16838,7 +16838,7 @@
       "name": "Minigolf",
       "url": "https://minigolf.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1685,
+      "loadTimeMs": 2907,
       "consoleErrors": [],
       "viewports": [
         {
@@ -17033,7 +17033,7 @@
       "name": "Bird Launcher",
       "url": "https://angry-birds3.freegamestore.online",
       "score": 99,
-      "loadTimeMs": 2068,
+      "loadTimeMs": 3537,
       "consoleErrors": [],
       "viewports": [
         {
@@ -17228,7 +17228,7 @@
       "name": "Cart",
       "url": "https://cart.freegamestore.online",
       "score": 99,
-      "loadTimeMs": 1627,
+      "loadTimeMs": 4342,
       "consoleErrors": [],
       "viewports": [
         {
@@ -17423,7 +17423,7 @@
       "name": "fish life",
       "url": "https://fish-life.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1620,
+      "loadTimeMs": 3559,
       "consoleErrors": [],
       "viewports": [
         {
@@ -17620,7 +17620,7 @@
       "name": "Stack pack",
       "url": "https://stack-pack.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1667,
+      "loadTimeMs": 3294,
       "consoleErrors": [],
       "viewports": [
         {
@@ -17817,7 +17817,7 @@
       "name": "DigiCritter",
       "url": "https://digicritter.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 2403,
+      "loadTimeMs": 3857,
       "consoleErrors": [],
       "viewports": [
         {
@@ -18014,7 +18014,7 @@
       "name": "Crossy School",
       "url": "https://crossy-school.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1676,
+      "loadTimeMs": 3420,
       "consoleErrors": [],
       "viewports": [
         {
@@ -18211,7 +18211,7 @@
       "name": "Slice Master",
       "url": "https://good-pizza-great-pizza.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1659,
+      "loadTimeMs": 3369,
       "consoleErrors": [],
       "viewports": [
         {
@@ -18408,7 +18408,7 @@
       "name": "Don't Look Up",
       "url": "https://dont-look-up.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1719,
+      "loadTimeMs": 3396,
       "consoleErrors": [],
       "viewports": [
         {
@@ -18605,7 +18605,7 @@
       "name": "Phone Case DIY",
       "url": "https://phone-case-diy.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 2227,
+      "loadTimeMs": 3859,
       "consoleErrors": [],
       "viewports": [
         {
@@ -18802,7 +18802,7 @@
       "name": "Obby",
       "url": "https://obby.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1834,
+      "loadTimeMs": 2898,
       "consoleErrors": [],
       "viewports": [
         {
@@ -18999,7 +18999,7 @@
       "name": "Seasons Matter",
       "url": "https://seasons-matter.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1496,
+      "loadTimeMs": 3069,
       "consoleErrors": [],
       "viewports": [
         {
@@ -19196,7 +19196,7 @@
       "name": "stacky birdy",
       "url": "https://stacky-birdy.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1527,
+      "loadTimeMs": 3246,
       "consoleErrors": [],
       "viewports": [
         {
@@ -19393,7 +19393,7 @@
       "name": "Lavaman And Icegirl",
       "url": "https://lavaman-and-icegirl.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1414,
+      "loadTimeMs": 3240,
       "consoleErrors": [],
       "viewports": [
         {
@@ -19590,7 +19590,7 @@
       "name": "FruityDrop",
       "url": "https://fruitydropz.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 3161,
+      "loadTimeMs": 3802,
       "consoleErrors": [],
       "viewports": [
         {
@@ -19787,7 +19787,7 @@
       "name": "Crossy Rivers",
       "url": "https://crossy-rivers.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10817,
+      "loadTimeMs": 12345,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -19987,7 +19987,7 @@
       "name": "CUBIworld",
       "url": "https://cubisworld.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1806,
+      "loadTimeMs": 3125,
       "consoleErrors": [],
       "viewports": [
         {
@@ -20184,7 +20184,7 @@
       "name": "Zombie",
       "url": "https://zombie.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 2077,
+      "loadTimeMs": 3675,
       "consoleErrors": [],
       "viewports": [
         {
@@ -20379,7 +20379,7 @@
       "name": "Race",
       "url": "https://race.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1533,
+      "loadTimeMs": 3223,
       "consoleErrors": [],
       "viewports": [
         {
@@ -20576,7 +20576,7 @@
       "name": "Endless Highway",
       "url": "https://endlesshighway.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1645,
+      "loadTimeMs": 3260,
       "consoleErrors": [],
       "viewports": [
         {
@@ -20773,7 +20773,7 @@
       "name": "My Dream Room",
       "url": "https://my-dream-room.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1719,
+      "loadTimeMs": 3177,
       "consoleErrors": [],
       "viewports": [
         {
@@ -20970,7 +20970,7 @@
       "name": "Squishy Swap!",
       "url": "https://squishy-swap.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 2278,
+      "loadTimeMs": 3367,
       "consoleErrors": [],
       "viewports": [
         {
@@ -21167,7 +21167,7 @@
       "name": "Candy Shop",
       "url": "https://candy-shop.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1702,
+      "loadTimeMs": 3673,
       "consoleErrors": [],
       "viewports": [
         {
@@ -21364,7 +21364,7 @@
       "name": "Survive",
       "url": "https://survive.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1547,
+      "loadTimeMs": 3130,
       "consoleErrors": [],
       "viewports": [
         {
@@ -21561,7 +21561,7 @@
       "name": "TRADE",
       "url": "https://trade.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1406,
+      "loadTimeMs": 2554,
       "consoleErrors": [],
       "viewports": [
         {
@@ -21758,7 +21758,7 @@
       "name": "The Make-up Game",
       "url": "https://the-make-up-game.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1654,
+      "loadTimeMs": 2728,
       "consoleErrors": [],
       "viewports": [
         {
@@ -21955,7 +21955,7 @@
       "name": "Candy Store 2",
       "url": "https://candy-store-2.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1748,
+      "loadTimeMs": 3429,
       "consoleErrors": [],
       "viewports": [
         {
@@ -22152,7 +22152,7 @@
       "name": "Zombie Attack",
       "url": "https://zombie-attack.freegamestore.online",
       "score": 96,
-      "loadTimeMs": 1508,
+      "loadTimeMs": 4284,
       "consoleErrors": [],
       "viewports": [
         {
@@ -22347,7 +22347,7 @@
       "name": "my shopping spree",
       "url": "https://my-shopping-spree.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1478,
+      "loadTimeMs": 3443,
       "consoleErrors": [],
       "viewports": [
         {
@@ -22544,7 +22544,7 @@
       "name": "Starship",
       "url": "https://starship.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1535,
+      "loadTimeMs": 3236,
       "consoleErrors": [],
       "viewports": [
         {
@@ -22741,7 +22741,7 @@
       "name": "Command",
       "url": "https://command.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1702,
+      "loadTimeMs": 3478,
       "consoleErrors": [],
       "viewports": [
         {
@@ -22938,7 +22938,7 @@
       "name": "Style Runway",
       "url": "https://dress-to-impress.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10986,
+      "loadTimeMs": 12357,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -23137,7 +23137,7 @@
       "name": "A jungle race",
       "url": "https://a-jungle-race.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1526,
+      "loadTimeMs": 3341,
       "consoleErrors": [],
       "viewports": [
         {
@@ -23334,7 +23334,7 @@
       "name": "Puppy Fashion",
       "url": "https://puppy-fashion.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1456,
+      "loadTimeMs": 2683,
       "consoleErrors": [],
       "viewports": [
         {
@@ -23531,7 +23531,7 @@
       "name": "Whispers of the Wild",
       "url": "https://whispers-of-the-wild.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 1729,
+      "loadTimeMs": 3782,
       "consoleErrors": [],
       "viewports": [
         {
@@ -23726,7 +23726,7 @@
       "name": "Mosaic Rush",
       "url": "https://mosaic-rush.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 11078,
+      "loadTimeMs": 12366,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -23925,7 +23925,7 @@
       "name": "Sort Puzzle",
       "url": "https://sort-puzzle.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1955,
+      "loadTimeMs": 3093,
       "consoleErrors": [],
       "viewports": [
         {
@@ -24122,7 +24122,7 @@
       "name": "Line Link",
       "url": "https://line-link.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10879,
+      "loadTimeMs": 12306,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -24321,7 +24321,7 @@
       "name": "Number Match",
       "url": "https://number-match.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10969,
+      "loadTimeMs": 12265,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -24520,7 +24520,7 @@
       "name": "Pixline",
       "url": "https://pixline.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10920,
+      "loadTimeMs": 12247,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -24536,7 +24536,7 @@
           "scrollWidth": 320,
           "scrollHeight": 568,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 2,
           "contentOverflow": 0
         },
@@ -24551,7 +24551,7 @@
           "scrollWidth": 360,
           "scrollHeight": 800,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 2,
           "contentOverflow": 0
         },
@@ -24566,7 +24566,7 @@
           "scrollWidth": 393,
           "scrollHeight": 852,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 2,
           "contentOverflow": 0
         },
@@ -24581,7 +24581,7 @@
           "scrollWidth": 414,
           "scrollHeight": 896,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 2,
           "contentOverflow": 0
         },
@@ -24596,7 +24596,7 @@
           "scrollWidth": 600,
           "scrollHeight": 800,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -24611,7 +24611,7 @@
           "scrollWidth": 768,
           "scrollHeight": 1024,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -24626,7 +24626,7 @@
           "scrollWidth": 1024,
           "scrollHeight": 1366,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -24640,10 +24640,10 @@
           "scrollsY": false,
           "scrollWidth": 568,
           "scrollHeight": 320,
-          "clippedInteractive": 12,
-          "totalInteractive": 36,
+          "clippedInteractive": 37,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
-          "contentOverflow": 18
+          "contentOverflow": 13
         },
         {
           "id": "l-667",
@@ -24655,10 +24655,10 @@
           "scrollsY": false,
           "scrollWidth": 667,
           "scrollHeight": 375,
-          "clippedInteractive": 12,
-          "totalInteractive": 36,
+          "clippedInteractive": 27,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
-          "contentOverflow": 11
+          "contentOverflow": 12
         },
         {
           "id": "l-736",
@@ -24670,10 +24670,10 @@
           "scrollsY": false,
           "scrollWidth": 736,
           "scrollHeight": 414,
-          "clippedInteractive": 12,
-          "totalInteractive": 36,
+          "clippedInteractive": 13,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
-          "contentOverflow": 11
+          "contentOverflow": 12
         },
         {
           "id": "l-1024",
@@ -24686,7 +24686,7 @@
           "scrollWidth": 1024,
           "scrollHeight": 768,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -24701,7 +24701,7 @@
           "scrollWidth": 1366,
           "scrollHeight": 1024,
           "clippedInteractive": 0,
-          "totalInteractive": 36,
+          "totalInteractive": 111,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         }
@@ -24719,7 +24719,7 @@
       "name": "Flowarrow",
       "url": "https://flowarrow.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10910,
+      "loadTimeMs": 12179,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -24918,7 +24918,7 @@
       "name": "Boltsort",
       "url": "https://boltsort.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 1434,
+      "loadTimeMs": 2902,
       "consoleErrors": [],
       "viewports": [
         {
@@ -25115,7 +25115,7 @@
       "name": "Tallyroll",
       "url": "https://tallyroll.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10875,
+      "loadTimeMs": 12269,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -25314,7 +25314,7 @@
       "name": "Tilerun",
       "url": "https://tilerun.freegamestore.online",
       "score": 35,
-      "loadTimeMs": 10922,
+      "loadTimeMs": 12787,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -25513,7 +25513,7 @@
       "name": "Rollway Ludo",
       "url": "https://rollway-ludo.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10851,
+      "loadTimeMs": 12366,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -25712,7 +25712,7 @@
       "name": "Crossweave",
       "url": "https://crossweave.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10832,
+      "loadTimeMs": 11803,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -25912,7 +25912,7 @@
       "name": "Puzzlepix",
       "url": "https://puzzlepix.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 11270,
+      "loadTimeMs": 12252,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -26112,7 +26112,7 @@
       "name": "Quillcipher",
       "url": "https://quillcipher.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10847,
+      "loadTimeMs": 12674,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -26127,10 +26127,10 @@
           "scrollsY": false,
           "scrollWidth": 320,
           "scrollHeight": 568,
-          "clippedInteractive": 40,
-          "totalInteractive": 79,
-          "smallTouchTargets": 59,
-          "contentOverflow": 8
+          "clippedInteractive": 32,
+          "totalInteractive": 66,
+          "smallTouchTargets": 46,
+          "contentOverflow": 7
         },
         {
           "id": "p-360",
@@ -26142,10 +26142,10 @@
           "scrollsY": false,
           "scrollWidth": 360,
           "scrollHeight": 800,
-          "clippedInteractive": 2,
-          "totalInteractive": 79,
-          "smallTouchTargets": 59,
-          "contentOverflow": 2
+          "clippedInteractive": 0,
+          "totalInteractive": 66,
+          "smallTouchTargets": 46,
+          "contentOverflow": 0
         },
         {
           "id": "p-393",
@@ -26158,8 +26158,8 @@
           "scrollWidth": 393,
           "scrollHeight": 852,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 59,
+          "totalInteractive": 66,
+          "smallTouchTargets": 46,
           "contentOverflow": 0
         },
         {
@@ -26173,8 +26173,8 @@
           "scrollWidth": 414,
           "scrollHeight": 896,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 59,
+          "totalInteractive": 66,
+          "smallTouchTargets": 46,
           "contentOverflow": 0
         },
         {
@@ -26188,8 +26188,8 @@
           "scrollWidth": 600,
           "scrollHeight": 800,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
           "contentOverflow": 0
         },
         {
@@ -26203,8 +26203,8 @@
           "scrollWidth": 768,
           "scrollHeight": 1024,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
           "contentOverflow": 0
         },
         {
@@ -26218,8 +26218,8 @@
           "scrollWidth": 1024,
           "scrollHeight": 1366,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
           "contentOverflow": 0
         },
         {
@@ -26232,10 +26232,10 @@
           "scrollsY": false,
           "scrollWidth": 568,
           "scrollHeight": 320,
-          "clippedInteractive": 37,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
-          "contentOverflow": 9
+          "clippedInteractive": 32,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
+          "contentOverflow": 8
         },
         {
           "id": "l-667",
@@ -26247,9 +26247,9 @@
           "scrollsY": false,
           "scrollWidth": 667,
           "scrollHeight": 375,
-          "clippedInteractive": 32,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
+          "clippedInteractive": 28,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
           "contentOverflow": 8
         },
         {
@@ -26262,10 +26262,10 @@
           "scrollsY": false,
           "scrollWidth": 736,
           "scrollHeight": 414,
-          "clippedInteractive": 32,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
-          "contentOverflow": 8
+          "clippedInteractive": 28,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
+          "contentOverflow": 7
         },
         {
           "id": "l-1024",
@@ -26278,8 +26278,8 @@
           "scrollWidth": 1024,
           "scrollHeight": 768,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
           "contentOverflow": 0
         },
         {
@@ -26293,8 +26293,8 @@
           "scrollWidth": 1366,
           "scrollHeight": 1024,
           "clippedInteractive": 0,
-          "totalInteractive": 79,
-          "smallTouchTargets": 57,
+          "totalInteractive": 66,
+          "smallTouchTargets": 44,
           "contentOverflow": 0
         }
       ],
@@ -26311,7 +26311,7 @@
       "name": "Cascade Keys",
       "url": "https://cascade-keys.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 10966,
+      "loadTimeMs": 12569,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -26511,7 +26511,7 @@
       "name": "Hexaspell",
       "url": "https://hexaspell.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 11177,
+      "loadTimeMs": 12187,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -26711,7 +26711,7 @@
       "name": "Tenwise",
       "url": "https://tenwise.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 11067,
+      "loadTimeMs": 12454,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -26910,7 +26910,7 @@
       "name": "Chain Rush",
       "url": "https://chain-rush.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11083,
+      "loadTimeMs": 11851,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -27109,7 +27109,7 @@
       "name": "Zap Drills",
       "url": "https://zap-drills.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 10871,
+      "loadTimeMs": 11975,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()"
       ],
@@ -27308,7 +27308,7 @@
       "name": "Fourfold",
       "url": "https://fourfold.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 11299,
+      "loadTimeMs": 12568,
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 401 ()",
         "Failed to load resource: the server responded with a status of 410 ()"
@@ -27508,7 +27508,7 @@
       "name": "Penfight",
       "url": "https://penfight.freegamestore.online",
       "score": 0,
-      "loadTimeMs": 2231,
+      "loadTimeMs": 2893,
       "consoleErrors": [],
       "viewports": [
         {
@@ -27705,7 +27705,7 @@
       "name": "Math Invaders",
       "url": "https://math-invaders.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1763,
+      "loadTimeMs": 2973,
       "consoleErrors": [],
       "viewports": [
         {
@@ -27902,7 +27902,7 @@
       "name": "Bug Hunter",
       "url": "https://bug-hunter.freegamestore.online",
       "score": 60,
-      "loadTimeMs": 1786,
+      "loadTimeMs": 2899,
       "consoleErrors": [],
       "viewports": [
         {
@@ -27931,7 +27931,7 @@
           "scrollWidth": 360,
           "scrollHeight": 800,
           "clippedInteractive": 0,
-          "totalInteractive": 10,
+          "totalInteractive": 9,
           "smallTouchTargets": 2,
           "contentOverflow": 0
         },
@@ -28006,7 +28006,7 @@
           "scrollWidth": 1024,
           "scrollHeight": 1366,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 11,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -28066,7 +28066,7 @@
           "scrollWidth": 1024,
           "scrollHeight": 768,
           "clippedInteractive": 0,
-          "totalInteractive": 9,
+          "totalInteractive": 10,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         },
@@ -28081,7 +28081,7 @@
           "scrollWidth": 1366,
           "scrollHeight": 1024,
           "clippedInteractive": 0,
-          "totalInteractive": 10,
+          "totalInteractive": 11,
           "smallTouchTargets": 0,
           "contentOverflow": 0
         }
