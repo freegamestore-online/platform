@@ -2795,6 +2795,24 @@
       "status": "failed",
       "provisionedSha": "b99aee140147fc97a432f00d332e2cd040ee33d8",
       "lastUpdated": "2026-11-17T02:13:14Z"
+    },
+    {
+      "id": "e2e-create-mcp-mx56k1jt-test",
+      "name": "E2E Create Canary",
+      "category": "arcade",
+      "icon": "🕹️",
+      "iconBg": "#ecfdf5",
+      "description": "E2E Create Canary",
+      "appUrl": "https://e2e-create-mcp-mx56k1jt-test.freegamestore.online",
+      "repo": "freegamestore-online/e2e-create-mcp-mx56k1jt-test",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "FreeGameStore",
+      "creatorSub": "canary:freegamestore-online/platform",
+      "engine": "canvas",
+      "firstPublished": "2026-12-01T20:59:33.036Z",
+      "status": "pending",
+      "provisionedSha": "2ed001372f2a76984809e1315caa5f8a086a6f2a"
     }
   ]
 }
