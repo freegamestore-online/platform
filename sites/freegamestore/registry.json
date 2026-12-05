@@ -2813,6 +2813,24 @@
       "firstPublished": "2026-12-05T11:53:42.961Z",
       "status": "pending",
       "provisionedSha": "621b586f9d2561923c95214d91887dc15b69d9be"
+    },
+    {
+      "id": "e2e-create-console-mxactidy-test",
+      "name": "E2E Create Canary",
+      "category": "arcade",
+      "icon": "🕹️",
+      "iconBg": "#ecfdf5",
+      "description": "canary",
+      "appUrl": "https://e2e-create-console-mxactidy-test.freegamestore.online",
+      "repo": "freegamestore-online/e2e-create-console-mxactidy-test",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "FreeGameStore",
+      "creatorSub": "canary:freegamestore-online/platform",
+      "engine": "canvas",
+      "firstPublished": "2026-12-05T11:53:42.095Z",
+      "status": "pending",
+      "provisionedSha": "2fe98ffefcde916d9542e081fc2e4e6ba72706aa"
     }
   ]
 }
