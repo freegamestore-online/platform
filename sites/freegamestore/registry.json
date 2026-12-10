@@ -2833,6 +2833,25 @@
       "firstPublished": "2026-12-10T00:48:24.104Z",
       "status": "pending",
       "provisionedSha": "71bcb4ba5a148a4b0de6e6f77aabd9b0720bd5e3"
+    },
+    {
+      "id": "orbit-lock",
+      "name": "Orbit Lock",
+      "category": "puzzle",
+      "icon": "💠",
+      "iconBg": "#5b9cb9",
+      "description": "Rotate glowing curves and geometric pieces to align minimalist shapes.",
+      "appUrl": "https://orbit-lock.freegamestore.online",
+      "repo": "freegamestore-online/orbit-lock",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "AmberZ0110",
+      "creatorGithub": "AmberZ0110",
+      "creatorGithubId": "367180087",
+      "engine": "kaplay",
+      "firstPublished": "2026-12-10T00:53:30.508Z",
+      "status": "pending",
+      "provisionedSha": "d53681069184698415e303ab7377aa8ff09417d7"
     }
   ]
 }
