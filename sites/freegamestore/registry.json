@@ -2814,6 +2814,25 @@
       "firstPublished": "2026-12-10T00:36:51.555Z",
       "status": "pending",
       "provisionedSha": "a697440832d8c348c768128cfd66081904199e92"
+    },
+    {
+      "id": "illitmonstiez-kitty-meow-meow-game",
+      "name": "Illitmonstiez kitty meow meow game",
+      "category": "other",
+      "icon": "🐱",
+      "iconBg": "#ffa3d9",
+      "description": "A collecting and trading cat game",
+      "appUrl": "https://illitmonstiez-kitty-meow-meow-game.freegamestore.online",
+      "repo": "freegamestore-online/illitmonstiez-kitty-meow-meow-game",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "IllitmonstiezAchcha",
+      "creatorGithub": "IllitmonstiezAchcha",
+      "creatorGithubId": "367183402",
+      "engine": "kaplay",
+      "firstPublished": "2026-12-10T00:48:24.104Z",
+      "status": "pending",
+      "provisionedSha": "71bcb4ba5a148a4b0de6e6f77aabd9b0720bd5e3"
     }
   ]
 }
