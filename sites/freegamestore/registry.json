@@ -2854,24 +2854,6 @@
       "provisionedSha": "d53681069184698415e303ab7377aa8ff09417d7"
     },
     {
-      "id": "e2e-create-console-mxhv9yo9-test",
-      "name": "E2E Create Canary",
-      "category": "arcade",
-      "icon": "🕹️",
-      "iconBg": "#ecfdf5",
-      "description": "canary",
-      "appUrl": "https://e2e-create-console-mxhv9yo9-test.freegamestore.online",
-      "repo": "freegamestore-online/e2e-create-console-mxhv9yo9-test",
-      "hostedOn": "r2",
-      "type": "standalone",
-      "developer": "FreeGameStore",
-      "creatorSub": "canary:freegamestore-online/platform",
-      "engine": "canvas",
-      "firstPublished": "2026-12-10T18:04:46.061Z",
-      "status": "pending",
-      "provisionedSha": "187d164bb7902d24c1e3b10dd918242c023c370d"
-    },
-    {
       "id": "e2e-create-mcp-mxhva07v-test",
       "name": "E2E Create Canary",
       "category": "arcade",
