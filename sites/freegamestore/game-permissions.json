@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-13T08:57:38.238Z",
+  "generatedAt": "2026-12-10T16:09:27.082Z",
   "games": {
     "2048": {
       "declared": {},
@@ -102,6 +102,10 @@
       "detected": []
     },
     "chess": {
+      "declared": {},
+      "detected": []
+    },
+    "christmas-songs-and-diy": {
       "declared": {},
       "detected": []
     },
@@ -233,6 +237,10 @@
       "declared": {},
       "detected": []
     },
+    "illitmonstiez-kitty-meow-meow-game": {
+      "declared": {},
+      "detected": []
+    },
     "kart-racers": {
       "declared": {},
       "detected": []
@@ -326,6 +334,10 @@
       "detected": []
     },
     "orb-cascade": {
+      "declared": {},
+      "detected": []
+    },
+    "orbit-lock": {
       "declared": {},
       "detected": []
     },
