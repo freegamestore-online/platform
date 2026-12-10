@@ -2795,6 +2795,25 @@
       "status": "failed",
       "provisionedSha": "b99aee140147fc97a432f00d332e2cd040ee33d8",
       "lastUpdated": "2026-11-17T02:13:14Z"
+    },
+    {
+      "id": "christmas-songs-and-diy",
+      "name": "Christmas Songs And DIY!",
+      "category": "casual",
+      "icon": "🎄",
+      "iconBg": "#345648",
+      "description": "This is a game where you can play Christmas Songs, and DIY a little person.",
+      "appUrl": "https://christmas-songs-and-diy.freegamestore.online",
+      "repo": "freegamestore-online/christmas-songs-and-diy",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "Pumpkin12345678910",
+      "creatorGithub": "Pumpkin12345678910",
+      "creatorGithubId": "299975127",
+      "engine": "kaplay",
+      "firstPublished": "2026-12-10T00:36:51.555Z",
+      "status": "pending",
+      "provisionedSha": "a697440832d8c348c768128cfd66081904199e92"
     }
   ]
 }
