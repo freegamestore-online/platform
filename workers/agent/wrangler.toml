@@ -1,6 +1,8 @@
 name = "freegamestore-agent"
 main = "src/index.ts"
 compatibility_date = "2025-05-01"
+# Observe request disconnection during bounded voice cleanup; no date-wide changes.
+compatibility_flags = ["enable_request_signal"]
 # Served only on the route below; no *.workers.dev hostname (#461).
 workers_dev = false
 

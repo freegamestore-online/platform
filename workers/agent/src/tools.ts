@@ -14,6 +14,7 @@ import {
   checkStoreLink,
   mapFileSource,
 } from "@freegamestore/compliance/worker";
+import { safeSearchReferencePath } from "../../../contracts/coder/v1/activity";
 import type { StoreConfig } from "./config";
 import type { ToolCall, ToolDef, ToolResult } from "./providers/types";
 
@@ -342,7 +343,7 @@ export const INFRA_TOOLS = new Set([
   "get_audit_results",
 ]);
 
-export async function executeTool(
+async function executeToolInternal(
   toolCall: ToolCall,
   files: Map<string, string>,
   config: StoreConfig,
@@ -499,18 +500,26 @@ export async function executeTool(
         .filter(Boolean);
       const needles = terms.length > 0 ? terms : [raw.toLowerCase()];
       const matches: string[] = [];
+      const references: Array<{ path: string; line: number }> = [];
+      let matchCount = 0;
+      const matchedFiles = new Set<string>();
       for (const [path, content] of files) {
         const lines = content.split("\n");
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i].toLowerCase();
           if (needles.some((n) => line.includes(n))) {
-            matches.push(`${path}:${i + 1}: ${lines[i].trim()}`);
-            if (matches.length >= 50) break;
+            matchCount++;
+            matchedFiles.add(path);
+            if (matches.length < 50) matches.push(`${path}:${i + 1}: ${lines[i].trim()}`);
+            if (references.length < 10 && safeSearchReferencePath(path)) references.push({ path, line: i + 1 });
           }
         }
-        if (matches.length >= 50) break;
       }
-      return { id, content: matches.length ? matches.slice(0, 50).join("\n") : `No matches for "${raw}"` };
+      return {
+        id,
+        content: matches.length ? matches.join("\n") : `No matches for "${raw}"`,
+        searchResult: { matchCount, fileCount: matchedFiles.size, references, referencesLimited: matchCount > references.length },
+      };
     }
 
     case "run_compliance_check": {
@@ -597,4 +606,15 @@ async function runComplianceCheck(files: Map<string, string>, config: StoreConfi
 
   const verdict = fails === 0 ? "OK to deploy" : "fix the FAILs, then deploy";
   return `Compliance: ${passes} pass, ${fails} fail, ${noteCount} note — ${verdict}\n(NOTEs are platform-handled — do not act on them.)\n\n${lines.join("\n")}`;
+}
+
+/** Persist explicit success on new results; legacy missing verdicts stay unknown. */
+export async function executeTool(
+  toolCall: ToolCall,
+  files: Map<string, string>,
+  config: StoreConfig,
+  deletedFiles?: Set<string>,
+): Promise<ToolResult> {
+  const result = await executeToolInternal(toolCall, files, config, deletedFiles);
+  return { ...result, isError: result.isError === true };
 }

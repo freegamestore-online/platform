@@ -127,3 +127,31 @@ describe('useMessageQueue', () => {
     expect(result.current.queue[1]?.id).toBe(id2);
   });
 });
+
+describe('queue ownership and credentials', () => {
+  it('isolates accounts and games and captures config without an API key', () => {
+    const { result, rerender } = renderHook(({ scope }) => useMessageQueue(scope), {
+      initialProps: { scope: 'owner-a:game-a' },
+    });
+    act(() => {
+      result.current.add('queued for A', {
+        provider: 'openai',
+        model: 'model-a',
+        temperature: 0.4,
+        maxTokens: 123,
+        apiKey: 'DO_NOT_KEEP',
+      });
+    });
+    expect(JSON.stringify(result.current.queue)).not.toContain('DO_NOT_KEEP');
+    rerender({ scope: 'owner-a:game-b' });
+    expect(result.current.queue).toEqual([]);
+    act(() => {
+      result.current.add('queued for B');
+    });
+    rerender({ scope: 'owner-b:game-a' });
+    expect(result.current.queue).toEqual([]);
+    rerender({ scope: 'owner-a:game-a' });
+    expect(result.current.queue[0]?.content).toBe('queued for A');
+    expect(result.current.queue[0]?.config?.model).toBe('model-a');
+  });
+});

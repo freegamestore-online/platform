@@ -6,6 +6,11 @@
  *  and cached; the original is always what's really in the transcript. */
 
 import { useEffect, useRef, useState } from 'react';
+import {
+  activityLabel,
+  readActivity,
+  type ToolActivity,
+} from '../../../../../contracts/coder/v1/activity';
 import { fetchKidVersion, type KidMode } from '../lib/kidMode';
 import { Markdown } from './Markdown';
 import { cn } from './ui/cn';
@@ -30,6 +35,10 @@ export function ChatMessage({
   content,
   kid,
   live,
+  activity,
+  canSpeak,
+  speaking,
+  onSpeak,
 }: {
   role: string;
   content: string;
@@ -37,6 +46,10 @@ export function ChatMessage({
   /** True while this is the still-streaming last assistant message — don't
    *  kidify a half-written reply; wait until the turn finishes. */
   live?: boolean;
+  activity?: ToolActivity;
+  canSpeak?: boolean;
+  speaking?: boolean;
+  onSpeak?: () => void;
 }) {
   const useMarkdown = role === 'assistant';
   const kidEligible = role === 'assistant' && !!kid?.enabled && !live && content.trim().length > 12;
@@ -81,9 +94,23 @@ export function ChatMessage({
   function onClick(e: React.MouseEvent) {
     if (!canToggle) return;
     // Don't hijack taps on links inside the rendered markdown.
-    if ((e.target as HTMLElement).closest('a')) return;
+    if ((e.target as HTMLElement).closest('a, button, details')) return;
     setShowOriginal((v) => !v);
   }
+
+  const search =
+    role === 'tool' && activity?.name === 'search_files'
+      ? readActivity(activity, activity.phase)
+      : null;
+  const searchOutcome = search?.searchResult
+    ? `${search.searchResult.matchCount} matches in ${search.searchResult.fileCount} files.`
+    : search?.phase === 'failed'
+      ? 'Search failed; no result was confirmed.'
+      : search?.phase === 'completed'
+        ? 'Result details were not retained.'
+        : search?.phase === 'interrupted' || search?.phase === 'unconfirmed'
+          ? 'No result was confirmed.'
+          : 'Waiting for the search result.';
 
   return (
     <div
@@ -107,7 +134,35 @@ export function ChatMessage({
         !useMarkdown && 'whitespace-pre-wrap',
       )}
     >
-      {showingKid ? (
+      {search ? (
+        <>
+          <div>{activityLabel(search)}</div>
+          <details className="mt-1 font-sans text-xs">
+            <summary className="min-h-10 cursor-pointer content-center">Search details</summary>
+            <p className="my-1 break-words">
+              Query:{' '}
+              {search.query ??
+                (search.queryRedacted
+                  ? 'Hidden because it may contain sensitive text.'
+                  : 'Not retained.')}
+            </p>
+            <p className="my-1">Scope: saved project files. Installed dependencies are excluded.</p>
+            <p className="my-1">{searchOutcome}</p>
+            {!!search.searchResult?.references.length && (
+              <ul className="list-none p-0 font-mono">
+                {search.searchResult.references.map((reference) => (
+                  <li key={`${reference.path}:${reference.line}`} className="break-all">
+                    {reference.path}:{reference.line}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {search.searchResult?.referencesLimited && (
+              <p className="my-1">Up to 10 safe file/line references are shown.</p>
+            )}
+          </details>
+        </>
+      ) : showingKid ? (
         <>
           <div className="whitespace-pre-wrap">{kidText}</div>
           <Hint label="🧸 kid mode — tap for the grown-up version" />
@@ -120,6 +175,21 @@ export function ChatMessage({
         </>
       ) : (
         content
+      )}
+      {role === 'assistant' && content.trim() && canSpeak && !live && (
+        <button
+          type="button"
+          aria-label={speaking ? 'Stop speaking' : 'Speak this message'}
+          title={speaking ? 'Stop speaking' : 'Speak this message'}
+          onClick={(event) => {
+            event.stopPropagation();
+            onSpeak?.();
+          }}
+          onKeyDown={(event) => event.stopPropagation()}
+          className="mt-1 min-h-9 min-w-9 rounded-md bg-transparent text-muted hover:text-accent"
+        >
+          <span aria-hidden>{speaking ? '■' : '🔊'}</span>
+        </button>
       )}
     </div>
   );

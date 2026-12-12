@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { useKeys } from '../hooks/useKeys';
+import type { SpeechState } from '../hooks/useSpeech';
 import { isFreeProvider } from '../lib/ai-keys';
 import { firstModelFor, MODEL_OPTIONS } from '../lib/models';
 import { Button, Input, Select } from './ui';
+import { VoiceSettings } from './VoiceSettings';
 
 interface Props {
   open: boolean;
@@ -15,6 +17,7 @@ interface Props {
   temperature: number;
   setTemperature: (v: number) => void;
   keys: ReturnType<typeof useKeys>;
+  speech?: SpeechState;
 }
 
 /** AI settings as a proper modal dialog (not a sliding toolbar row). Provider,
@@ -30,6 +33,7 @@ export function StudioSettingsDialog({
   temperature,
   setTemperature,
   keys,
+  speech,
 }: Props) {
   const [keyInput, setKeyInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,7 +69,7 @@ export function StudioSettingsDialog({
       aria-label="AI settings"
     >
       <div
-        className="w-full max-w-md rounded-2xl p-5 bg-panel border border-line"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl p-5 bg-panel border border-line"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-4">
@@ -78,6 +82,8 @@ export function StudioSettingsDialog({
             ×
           </button>
         </div>
+
+        {speech && <VoiceSettings speech={speech} />}
 
         <label htmlFor="studio-ai-provider" className="block text-sm font-semibold mb-1">
           Provider

@@ -27,7 +27,7 @@ describe('console security headers', () => {
     expect(rules['x-frame-options']).toBe('DENY');
   });
 
-  it('allows no inline, eval or third-party script beyond the hashed boot script in index.html', async () => {
+  it('allows the hashed boot script and WASM compilation without JavaScript eval', async () => {
     // No @types/node in this tsconfig: load the hash function by a non-literal specifier.
     const nodeCrypto = 'node:crypto';
     const { createHash } = (await import(/* @vite-ignore */ nodeCrypto)) as {
@@ -41,16 +41,17 @@ describe('console security headers', () => {
     );
     expect(inline).toHaveLength(1);
     expect(directive('script-src')).toBe(
-      `script-src 'self' ${inline.join(' ')} https://static.cloudflareinsights.com`,
+      `script-src 'self' 'wasm-unsafe-eval' ${inline.join(' ')} https://static.cloudflareinsights.com`,
     );
     expect(csp).not.toContain("'unsafe-eval'");
     expect(directive('default-src')).toBe("default-src 'self'");
   });
 
-  it('reaches only the platform origins the console calls', () => {
+  it('reaches platform services and explicit local-model downloads', () => {
     expect(directive('connect-src')).toBe(
-      "connect-src 'self' https://*.freegamestore.online https://cloudflareinsights.com",
+      "connect-src 'self' https://*.freegamestore.online https://cloudflareinsights.com https://huggingface.co https://*.hf.co",
     );
+    expect(directive('worker-src')).toBe("worker-src 'self'");
     expect(directive('frame-src')).toBe('frame-src https://*.freegamestore.online');
     expect(directive('form-action')).toBe("form-action 'self'");
     expect(directive('base-uri')).toBe("base-uri 'self'");

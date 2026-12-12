@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - apps/console/**
+      - contracts/coder/**
       - contracts/error-log/**
       - contracts/registry-ownership/**
       - contracts/cross-site/**
@@ -51,6 +52,28 @@ jobs:
         run: pnpm test
       - name: Build
         run: cd web && pnpm build
+      - name: Install Chromium for Coder acceptance
+        run: cd web && pnpm exec playwright install --with-deps chromium
+      - name: Verify built Coder experience
+        run: cd web && pnpm exec playwright test --config playwright.config.ts
+        env:
+          PREVIEW_ASSETS: ${{ github.workspace }}/apps/console/web/dist
+      - name: Retain Coder acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coder-acceptance
+          path: apps/console/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Retain verified Console build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verified-console
+          path: apps/console/web/dist
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
       - name: Deploy to Cloudflare Pages
         run: pnpm exec wrangler pages deploy web/dist --project-name=freegamestore-publisher
         env:

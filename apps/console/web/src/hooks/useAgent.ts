@@ -1,4 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ToolActivity } from '../../../../../contracts/coder/v1/activity';
+import {
+  type PromptTask,
+  readPromptTask,
+  readPromptTasks,
+  upsertPromptTask,
+} from '../../../../../contracts/coder/v1/prompt-tasks';
+import {
+  activityFromEvent,
+  activitySummary,
+  applyActivity,
+  finishActivities,
+  restoreMessages,
+} from '../lib/agent-progress';
 import { AGENT_URL } from '../lib/agentClient';
 import { addBreadcrumb } from '../lib/breadcrumbs';
 import { reportError } from '../lib/errorReporter';
@@ -15,16 +29,12 @@ function normalizeDeployState(state: DeployState | null | undefined): DeployStat
   return state.appUrl || !state.deployUrl ? state : { ...state, appUrl: state.deployUrl };
 }
 
-function parseServerTime(ts: unknown): number {
-  if (!ts) return 0;
-  const s = String(ts);
-  return Date.parse(s.includes('T') ? s : `${s.replace(' ', 'T')}Z`) || 0;
-}
-
 /** A single message in the agent conversation (user, assistant, tool, or system). */
 export interface AgentMessage {
   role: 'user' | 'assistant' | 'tool' | 'system';
   content: string;
+  turnId?: string;
+  activity?: ToolActivity;
 }
 
 export type { DeployState } from '../types';
@@ -43,9 +53,23 @@ export interface AIConfig {
 }
 
 /** Manages the Studio agent session — chat messages, streaming, deploy state, and project switching. */
-export function useAgent() {
+export function useAgent(ownerId?: string | null) {
   const projectsMgr = useProjects();
   const sessionId = projectsMgr.currentId;
+  const scopeRef = useRef({ ownerId, sessionId, generation: 0 });
+  if (scopeRef.current.ownerId !== ownerId || scopeRef.current.sessionId !== sessionId) {
+    scopeRef.current = { ownerId, sessionId, generation: scopeRef.current.generation + 1 };
+  }
+  const [tasks, setTasks] = useState<PromptTask[]>([]);
+  const [recovering, setRecovering] = useState(false);
+  const [needsRecovery, setNeedsRecovery] = useState(false);
+  const needsRecoveryRef = useRef(false);
+  const blockRecovery = useCallback((blocked: boolean) => {
+    needsRecoveryRef.current = blocked;
+    setNeedsRecovery(blocked);
+  }, []);
+  const ownerRef = useRef(ownerId);
+  ownerRef.current = ownerId;
   const [messages, setMessages] = useState<AgentMessage[]>(DEFAULT_MESSAGES);
   // Chat pagination. A refreshed session restores its FULL transcript from the
   // DO, but we only render the last INITIAL_VISIBLE bubbles; "show earlier"
@@ -116,13 +140,25 @@ export function useAgent() {
 
   const resetUI = useCallback(() => {
     pollRef.current?.abort(); // a poll for the previous session must not land here
+    streamRef.current?.abort();
+    isStreamingRef.current = false;
+    setIsStreaming(false);
+    setRecovering(false);
+    blockRecovery(false);
+    setTasks([]);
     setMessages(DEFAULT_MESSAGES);
     setVisibleCount(INITIAL_VISIBLE);
     commitDeployState(null);
     setTokensIn(0);
     setTokensOut(0);
     setError(null);
-  }, [commitDeployState]);
+  }, [commitDeployState, blockRecovery]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: account/session changes invalidate all pending requests and displayed state.
+  useEffect(() => {
+    resetUI();
+    setHistoryLoadedFor(null);
+  }, [ownerId, sessionId, resetUI]);
 
   // Switching sessions mid-stream is unsafe: resetUI() clears messages and
   // loadHistory() refuses to run while streaming, so the still-open SSE reader
@@ -219,7 +255,87 @@ export function useAgent() {
     [projectsMgr, resetUI],
   );
 
+  const recoverSession = useCallback(
+    async (sid: string, controller: AbortController, expectedTurnId?: string) => {
+      const recoveryOwner = ownerRef.current;
+      const recoveryGeneration = scopeRef.current.generation;
+      const current = () =>
+        mountedRef.current &&
+        sessionIdRef.current === sid &&
+        ownerRef.current === recoveryOwner &&
+        scopeRef.current.generation === recoveryGeneration;
+      if (!current() || controller.signal.aborted) return;
+      setRecovering(true);
+      for (let attempt = 0; attempt < 120; attempt++) {
+        if (!current() || controller.signal.aborted) return;
+        try {
+          const response = await fetch(`${AGENT_URL}/session/${sid}/history`, {
+            credentials: 'include',
+            signal: controller.signal,
+          });
+          if (response.status === 401 || response.status === 403) {
+            if (current()) blockRecovery(true);
+            if (current())
+              setError('Sign in again to reconnect to this run. Queued prompts remain unsent.');
+            return;
+          }
+          if (!response.ok) throw new Error('History temporarily unavailable');
+          const history = await response.json();
+          if (!current() || controller.signal.aborted) return;
+          const recovered = readPromptTasks(history.tasks);
+          setTasks(recovered);
+          const restored = restoreMessages(history.messages || []);
+          if (restored.length) setMessages(restored);
+          if (history.deployStatus) commitDeployState(normalizeDeployState(history.deployStatus));
+          if (history.tokenUsage) {
+            setTokensIn(history.tokenUsage.input ?? 0);
+            setTokensOut(history.tokenUsage.output ?? 0);
+          }
+          setHistoryLoadedFor(sid);
+          const expected = expectedTurnId
+            ? recovered.find((task) => task.id === expectedTurnId)
+            : undefined;
+          const running =
+            history.running === true || recovered.some((task) => task.status === 'running');
+          if (!running) {
+            if (expectedTurnId ? expected && expected.status !== 'running' : recovered.length > 0) {
+              blockRecovery(false);
+              setError(null);
+            } else {
+              blockRecovery(true);
+              setError(
+                'This run has no confirmed outcome. Queued prompts remain paused; reload to check before continuing.',
+              );
+            }
+            return;
+          }
+        } catch {
+          if (controller.signal.aborted) return;
+        }
+        await new Promise<void>((resolve) => {
+          const stop = () => {
+            window.clearTimeout(timer);
+            resolve();
+          };
+          const timer = window.setTimeout(() => {
+            controller.signal.removeEventListener('abort', stop);
+            resolve();
+          }, 3000);
+          controller.signal.addEventListener('abort', stop, { once: true });
+        });
+      }
+      if (current()) blockRecovery(true);
+      if (current())
+        setError(
+          'The connection is still unavailable. Reload to check the existing run before sending another prompt.',
+        );
+    },
+    [commitDeployState, blockRecovery],
+  );
+
   const loadHistory = useCallback(async () => {
+    const historyOwner = ownerId;
+    const historyGeneration = scopeRef.current.generation;
     if (!sessionId) {
       setMessages(DEFAULT_MESSAGES);
       commitDeployState(null);
@@ -232,7 +348,12 @@ export function useAgent() {
       });
       // Bail if the user switched projects while this was in flight, so the old
       // session's history can't overwrite the newly-selected one.
-      if (sessionIdRef.current !== sessionId) return;
+      if (
+        sessionIdRef.current !== sessionId ||
+        ownerRef.current !== historyOwner ||
+        scopeRef.current.generation !== historyGeneration
+      )
+        return;
       // A newly-opened game can auto-send its first build prompt while this
       // request is still in flight. Once streaming starts, the live transcript is
       // authoritative; applying the stale history response would erase the user
@@ -240,8 +361,15 @@ export function useAgent() {
       if (isStreamingRef.current) return;
       if (historyRes.ok) {
         const historyData = await historyRes.json();
-        if (sessionIdRef.current !== sessionId) return;
+        if (
+          sessionIdRef.current !== sessionId ||
+          ownerRef.current !== historyOwner ||
+          scopeRef.current.generation !== historyGeneration
+        )
+          return;
         if (isStreamingRef.current) return;
+        const recordedTasks = readPromptTasks(historyData.tasks);
+        setTasks(recordedTasks);
         const restored = restoreMessages(historyData.messages || []);
         if (restored.length > 0) {
           setMessages(restored);
@@ -264,14 +392,55 @@ export function useAgent() {
             projectsMgr.rename(sessionId, historyData.appName);
           }
         }
+        if (
+          (historyData.running === true ||
+            recordedTasks.some((task) => task.status === 'running')) &&
+          !streamRef.current
+        ) {
+          const controller = new AbortController();
+          streamRef.current = controller;
+          isStreamingRef.current = true;
+          setIsStreaming(true);
+          try {
+            await recoverSession(
+              sessionId,
+              controller,
+              recordedTasks.find((task) => task.status === 'running')?.id,
+            );
+          } finally {
+            if (
+              streamRef.current === controller &&
+              sessionIdRef.current === sessionId &&
+              ownerRef.current === historyOwner &&
+              scopeRef.current.generation === historyGeneration
+            ) {
+              streamRef.current = null;
+              isStreamingRef.current = false;
+              setIsStreaming(false);
+              setRecovering(false);
+            }
+          }
+        }
       }
     } catch {
       // The composer remains usable; the next focus/reload can retry history.
     } finally {
       // Completed for this session (unless the user has since switched away).
-      if (sessionIdRef.current === sessionId) setHistoryLoadedFor(sessionId);
+      if (
+        sessionIdRef.current === sessionId &&
+        ownerRef.current === historyOwner &&
+        scopeRef.current.generation === historyGeneration
+      )
+        setHistoryLoadedFor(sessionId);
     }
-  }, [sessionId, projectsMgr.markDeployed, projectsMgr.rename, commitDeployState]);
+  }, [
+    sessionId,
+    ownerId,
+    projectsMgr.markDeployed,
+    projectsMgr.rename,
+    commitDeployState,
+    recoverSession,
+  ]);
 
   // After the SSE stream drops mid-deploy, the game's GitHub Actions build keeps
   // running (it's independent of the connection). Poll the session status so a
@@ -280,11 +449,15 @@ export function useAgent() {
   const pollDeployStatus = useCallback(
     async (sid: string, deployUrl?: string) => {
       pollRef.current?.abort();
+      const pollOwner = ownerRef.current;
       const ctrl = new AbortController();
       pollRef.current = ctrl;
       // Still the current poller, for a mounted studio on the same session?
       const current = () =>
-        !ctrl.signal.aborted && mountedRef.current && sessionIdRef.current === sid;
+        !ctrl.signal.aborted &&
+        mountedRef.current &&
+        sessionIdRef.current === sid &&
+        ownerRef.current === pollOwner;
       try {
         for (let i = 0; i < 18; i++) {
           // ~3 min at 10s
@@ -336,11 +509,23 @@ export function useAgent() {
   );
 
   const sendMessage = useCallback(
-    async (message: string, aiConfig: AIConfig) => {
-      if (!sessionId || isStreaming) return;
+    async (message: string, aiConfig: AIConfig, onAccepted?: () => void): Promise<boolean> => {
+      if (!sessionId || isStreamingRef.current || needsRecoveryRef.current) return false;
+      const streamOwner = ownerId;
+      const streamGeneration = scopeRef.current.generation;
+      const current = () =>
+        mountedRef.current &&
+        sessionIdRef.current === sessionId &&
+        ownerRef.current === streamOwner &&
+        scopeRef.current.generation === streamGeneration;
+      isStreamingRef.current = true;
+      let accepted = false;
+      let taskStatus: PromptTask['status'] | undefined;
+      let turnId = `pending-${crypto.randomUUID()}`;
+      const localTurn = turnId;
+      const turnIds = new Set([localTurn]);
       const streamSession = sessionId;
-      const streamStartedAt = Date.now();
-      let lastStreamEventAt = streamStartedAt;
+      let lastStreamEventAt = Date.now();
       let releasedByTerminalStatus = false;
       const controller = new AbortController();
       streamRef.current = controller;
@@ -351,8 +536,8 @@ export function useAgent() {
       setError(null);
       setMessages((prev) => [
         ...prev,
-        { role: 'user', content: message },
-        { role: 'assistant', content: '' },
+        { role: 'user', content: message, turnId },
+        { role: 'assistant', content: '', turnId },
       ]);
       let assistantText = '';
       // When a tool interrupts the assistant's prose, the next text delta must
@@ -366,8 +551,8 @@ export function useAgent() {
         setMessages((prev) => {
           const updated = [...prev];
           for (let i = updated.length - 1; i >= 0; i--) {
-            if (updated[i]?.role === 'assistant') {
-              updated[i] = { role: 'assistant', content };
+            if (updated[i]?.role === 'assistant' && turnIds.has(updated[i]?.turnId ?? '')) {
+              updated[i] = { ...updated[i]!, content };
               break;
             }
           }
@@ -381,32 +566,26 @@ export function useAgent() {
         if (pendingNewAssistant) {
           pendingNewAssistant = false;
           assistantText = '';
-          setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
+          setMessages((prev) => [...prev, { role: 'assistant', content: '', turnId }]);
         }
         assistantText += delta;
         updateAssistant(assistantText);
       };
 
       const terminalPoll = window.setInterval(async () => {
-        if (sessionIdRef.current !== streamSession) return;
+        if (!current() || !accepted || releasedByTerminalStatus) return;
         if (Date.now() - lastStreamEventAt < 15000) return;
         try {
-          const res = await fetch(`${AGENT_URL}/sessions`, { credentials: 'include' });
+          if (turnId === localTurn) return;
+          const res = await fetch(`${AGENT_URL}/session/${streamSession}/history`, {
+            credentials: 'include',
+            signal: controller.signal,
+          });
           if (!res.ok) return;
-          const data = (await res.json()) as {
-            sessions?: Array<{
-              id: string;
-              activity?: { phase?: string; updatedAt?: string };
-              updatedAt?: string;
-            }>;
-          };
-          const row = data.sessions?.find((s) => s.id === streamSession);
-          const phase = row?.activity?.phase;
-          const updated = parseServerTime(row?.activity?.updatedAt || row?.updatedAt);
-          if (
-            (phase === 'live' || phase === 'error' || phase === 'idle') &&
-            updated >= streamStartedAt - 1000
-          ) {
+          const data = await res.json();
+          if (!current()) return;
+          const recorded = readPromptTasks(data.tasks).find((task) => task.id === turnId);
+          if (recorded && recorded.status !== 'running' && data.running !== true) {
             releasedByTerminalStatus = true;
             isStreamingRef.current = false;
             setIsStreaming(false);
@@ -426,13 +605,28 @@ export function useAgent() {
           signal: controller.signal,
           body: JSON.stringify({ message, aiConfig }),
         });
+        if (!current()) return false;
         if (!chatRes.ok) {
           const detail =
             (await chatRes.text().catch(() => '')) || `Request failed (${chatRes.status})`;
-          updateAssistant(`Error: ${detail}`);
-          setError(detail);
-          return;
+          setMessages((previous) => previous.filter((entry) => entry.turnId !== localTurn));
+          const busy =
+            chatRes.status === 409 ||
+            (chatRes.status === 429 && detail.includes('turn_in_progress'));
+          if (busy) {
+            setError(
+              'An existing run is still active. Your prompt has not been sent; reconnecting to its progress.',
+            );
+            await recoverSession(
+              streamSession,
+              controller,
+              turnId === localTurn ? undefined : turnId,
+            );
+          } else setError(detail);
+          return false;
         }
+        accepted = true;
+        onAccepted?.();
 
         const reader = chatRes.body!.getReader();
         const decoder = new TextDecoder();
@@ -457,7 +651,7 @@ export function useAgent() {
 
             // Defense-in-depth: if the session changed out from under this stream,
             // stop applying its events to the (now different) visible transcript.
-            if (sessionIdRef.current !== streamSession) continue;
+            if (!current()) continue;
 
             // A malformed nested payload on one event must not throw out of the
             // read loop (which would truncate the whole turn as a "connection
@@ -467,39 +661,36 @@ export function useAgent() {
                 case 'text':
                   appendAssistant(evt.data);
                   break;
-                case 'tool_call': {
-                  const tc = JSON.parse(evt.data);
-                  setMessages((prev) => [...prev, { role: 'tool', content: toolLabel(tc) }]);
-                  // The AI names the game in its deploy call — reflect that in the
-                  // project picker immediately, so a session stops showing
-                  // "New Game" in the dropdown without waiting for a reload.
-                  const named = tc?.input?.name;
-                  if (
-                    tc?.name === 'deploy' &&
-                    typeof named === 'string' &&
-                    named.trim() &&
-                    sessionId
-                  ) {
-                    projectsMgr.rename(sessionId, named.trim());
+                case 'task': {
+                  const task = readPromptTask(
+                    typeof evt.data === 'string' ? JSON.parse(evt.data) : evt.data,
+                  );
+                  if (task) {
+                    taskStatus = task.status;
+                    turnIds.add(task.id);
+                    turnId = task.id;
+                    setTasks((previous) => upsertPromptTask(previous, task));
+                    setMessages((previous) =>
+                      previous.map((entry) =>
+                        entry.turnId === localTurn ? { ...entry, turnId: task.id } : entry,
+                      ),
+                    );
                   }
-                  pendingNewAssistant = true;
                   break;
                 }
+                case 'tool_progress':
+                case 'tool_call':
                 case 'tool_result': {
-                  const tr = JSON.parse(evt.data);
-                  if (tr.tool === 'deploy') {
+                  const data = typeof evt.data === 'string' ? JSON.parse(evt.data) : evt.data;
+                  setMessages((previous) => {
+                    const activity = activityFromEvent(evt.type, data, turnId, previous);
+                    return activity ? applyActivity(previous, activity) : previous;
+                  });
+                  if (evt.type === 'tool_result' && (data.name ?? data.tool) === 'deploy') {
                     addBreadcrumb('deploy', sessionId ?? '');
                     commitDeployState({ phase: 'provisioning', steps: [] });
-                  } else if (
-                    !['write_file', 'read_file', 'list_files', 'delete_file'].includes(tr.tool) &&
-                    tr.result
-                  ) {
-                    setMessages((prev) => [
-                      ...prev,
-                      { role: 'tool', content: `${tr.tool}:\n${tr.result.slice(0, 400)}` },
-                    ]);
-                    pendingNewAssistant = true;
                   }
+                  pendingNewAssistant = true;
                   break;
                 }
                 case 'usage': {
@@ -536,26 +727,37 @@ export function useAgent() {
             }
           }
         }
-        if (!assistantText) updateAssistant('(No response)');
-      } catch (err) {
-        if (releasedByTerminalStatus) return;
-        const errMsg = (err as Error).message || String(err);
-        if (
-          errMsg.includes('reset') ||
-          errMsg.includes('network') ||
-          errMsg.includes('Failed to fetch')
-        ) {
-          updateAssistant(
-            `${assistantText}\n\nConnection interrupted. Say "continue" or "deploy" to resume.`,
+        if (!assistantText && current())
+          setMessages((previous) => {
+            const finished = finishActivities(previous, turnIds);
+            const summary = activitySummary(finished, turnIds);
+            return finished.map((entry) =>
+              entry.role === 'assistant' && turnIds.has(entry.turnId ?? '') && !entry.content
+                ? { ...entry, content: summary }
+                : entry,
+            );
+          });
+        if (taskStatus === 'running' && current())
+          await recoverSession(
+            streamSession,
+            controller,
+            turnId === localTurn ? undefined : turnId,
           );
-          setError(`Connection interrupted: ${errMsg}. Say "continue" or "deploy" to resume.`);
-        } else {
-          updateAssistant(`Connection error: ${errMsg}`);
-          setError(`Connection error: ${errMsg}`);
-        }
+        return true;
+      } catch (err) {
+        if (releasedByTerminalStatus) return accepted;
+        if (!current() || controller.signal.aborted) return accepted;
+        const errMsg = (err as Error).message || String(err);
+        setError(`Connection interrupted: ${errMsg}. Checking the existing run…`);
+        await recoverSession(streamSession, controller, turnId === localTurn ? undefined : turnId);
+        return accepted;
       } finally {
         window.clearInterval(terminalPoll);
-        setIsStreaming(false);
+        if (current() && streamRef.current === controller) {
+          isStreamingRef.current = false;
+          setIsStreaming(false);
+          setRecovering(false);
+        }
         if (streamRef.current === controller) streamRef.current = null;
         // If the stream ended (cleanly or by a dropped connection) while a deploy
         // was still provisioning/pushing/building — with no terminal live/error
@@ -564,18 +766,20 @@ export function useAgent() {
         // independent of this stream; the poll resolves it to live/error or a
         // friendly "still building" note.
         const pending = deployStateRef.current;
-        if (
-          pending &&
-          pending.phase !== 'live' &&
-          pending.phase !== 'error' &&
-          mountedRef.current &&
-          sessionIdRef.current === streamSession
-        ) {
+        if (pending && pending.phase !== 'live' && pending.phase !== 'error' && current()) {
           void pollDeployStatus(streamSession, pending.appUrl);
         }
       }
     },
-    [sessionId, isStreaming, projectsMgr, pollDeployStatus, loadHistory, commitDeployState],
+    [
+      sessionId,
+      ownerId,
+      projectsMgr,
+      pollDeployStatus,
+      loadHistory,
+      commitDeployState,
+      recoverSession,
+    ],
   );
 
   const dismissError = useCallback(() => setError(null), []);
@@ -583,6 +787,9 @@ export function useAgent() {
   return {
     historyLoaded: !!sessionId && historyLoadedFor === sessionId,
     messages,
+    tasks,
+    recovering,
+    needsRecovery,
     visibleCount,
     showEarlier,
     isStreaming,
@@ -604,51 +811,4 @@ export function useAgent() {
     loadHistory,
     deleteProject,
   };
-}
-
-// -- Helpers --
-
-function toolLabel(tc: { name: string; input?: Record<string, unknown> }): string {
-  const i = tc.input || {};
-  switch (tc.name) {
-    case 'deploy':
-      return `Deploying: ${i.name || i.id || 'game'}...`;
-    case 'push_update':
-      return `Pushing update to ${i.id}...`;
-    case 'write_file':
-      return `Writing ${i.path || 'file'}`;
-    case 'read_file':
-      return `Reading ${i.path || 'file'}`;
-    case 'run_compliance_check':
-      return 'Running compliance checks...';
-    case 'search_files':
-      return `Searching for "${i.pattern}"`;
-    default:
-      return tc.name;
-  }
-}
-
-interface ServerMessage {
-  role: string;
-  content?: string;
-  toolCalls?: Array<{ name: string; input?: Record<string, unknown> }>;
-  toolResults?: Array<{ content: string }>;
-}
-
-function restoreMessages(serverMessages: ServerMessage[]): AgentMessage[] {
-  const restored: AgentMessage[] = [];
-  for (const m of serverMessages) {
-    if (m.role === 'assistant') {
-      if (m.content) restored.push({ role: 'assistant', content: m.content });
-      for (const tc of m.toolCalls || []) restored.push({ role: 'tool', content: toolLabel(tc) });
-    } else if (m.role === 'tool_result') {
-      for (const tr of m.toolResults || []) {
-        if (tr.content?.length > 20)
-          restored.push({ role: 'tool', content: tr.content.slice(0, 400) });
-      }
-    } else if (m.role === 'user') {
-      restored.push({ role: 'user', content: m.content ?? '' });
-    }
-  }
-  return restored;
 }

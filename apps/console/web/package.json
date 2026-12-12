@@ -12,7 +12,9 @@
     "lucide-react": "^1.23.0",
     "react": "^19",
     "react-dom": "^19",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "@huggingface/transformers": "3.8.1",
+    "kokoro-js": "1.2.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",
@@ -28,6 +30,7 @@
     "tailwindcss": "^4.1",
     "typescript": "^5.7",
     "vite": "^6",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "@playwright/test": "1.64.0"
   }
 }

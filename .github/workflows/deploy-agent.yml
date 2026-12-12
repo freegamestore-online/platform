@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - workers/agent/**
+      - contracts/coder/**
       - contracts/error-log/**
       - contracts/registry-ownership/**
       - contracts/cross-site/**
@@ -42,6 +43,18 @@ jobs:
         working-directory: workers/agent
       - run: pnpm test
         working-directory: workers/agent
+      - name: Install voice runtime acceptance dependencies
+        run: pnpm --dir apps/console install --frozen-lockfile
+      - name: Install Chromium for voice cancellation
+        run: pnpm --dir apps/console/web exec playwright install --with-deps chromium
+      - name: Verify real Worker voice cancellation
+        run: VOICE_BROWSER_CHECK=true node workers/agent/scripts/test-voice-runtime.mjs
+      - name: Apply voice metadata schema
+        run: pnpm exec wrangler d1 migrations apply leaderboard --remote
+        working-directory: workers/agent
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - run: pnpm exec wrangler deploy
         working-directory: workers/agent
         env:
@@ -50,9 +63,10 @@ jobs:
       - name: Smoke test
         run: |
           sleep 5
-          CODE=$(curl -sS -o /dev/null -w "%{http_code}" https://agent.freegamestore.online/health)
+          CODE=$(curl -sS --connect-timeout 10 --max-time 30 -o /dev/null -w "%{http_code}" https://agent.freegamestore.online/health)
           if [ "$CODE" = "200" ]; then
             echo "agent reachable (HTTP $CODE)"
           else
-            echo "WARNING: agent returned HTTP $CODE"
+            echo "::error::agent returned HTTP $CODE"
+            exit 1
           fi

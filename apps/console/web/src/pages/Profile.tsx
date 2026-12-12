@@ -5,7 +5,9 @@ import { Nav } from '../components/Nav';
 import { LoadingShell, SignInShell } from '../components/PageShell';
 import { TextSizeSetting } from '../components/TextSizeSetting';
 import { ThemeSetting } from '../components/ThemeSetting';
+import { VoiceSettings } from '../components/VoiceSettings';
 import { useAuth } from '../hooks/useAuth';
+import { useSpeech } from '../hooks/useSpeech';
 import { useUsage } from '../hooks/useUsage';
 import { formatTokens } from '../lib/sessions';
 
@@ -15,6 +17,7 @@ export function Profile() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const { totals, games: usageGames } = useUsage();
+  const speech = useSpeech(user?.sub ?? user?.github ?? null, 'profile');
   if (loading) return <LoadingShell />;
   if (!user) return <SignInShell onSignIn={signIn} message="Sign in to view your profile." />;
 
@@ -56,6 +59,11 @@ export function Profile() {
         <div className="mb-8">
           <AISettings />
         </div>
+
+        <section className="mb-8" aria-label="Spoken replies">
+          <h3 className="text-base font-bold mb-3 pb-2 border-b border-line">Spoken replies</h3>
+          <VoiceSettings speech={speech} />
+        </section>
 
         {/* Appearance — theme and text size for the whole studio. */}
         <div className="mb-8">

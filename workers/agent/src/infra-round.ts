@@ -7,10 +7,10 @@ import { fetchRepoHeadSha } from "./deploy";
 import { reportPlatformError } from "./errlog";
 import type { Env } from "./index";
 import { executeInfraTool } from "./infra-exec";
+import type { Message, ToolResult } from "./providers/types";
 import { allowDeploy } from "./ratelimit";
 import { activityFromDeployStatus } from "./sessions";
 import { clampToolResultForHistory } from "./tools";
-import type { Message } from "./providers/types";
 import type { TurnFence } from "./watchdog";
 
 export interface InfraRoundResult {
@@ -84,7 +84,7 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
     persistNow,
   } = deps;
 
-  const infraResults: { id: string; content: string }[] = [];
+  const infraResults: ToolResult[] = [];
 
   for (const req of infraRequests) {
     // A superseded turn must not deploy or push over the replacement.
@@ -102,12 +102,9 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
         const head = await fetchRepoHeadSha(session.appId, deployEnv.GITHUB_TOKEN, config).catch(() => null);
         if (head && head !== known) {
           toolResult = `Error: the ${config.noun}'s code was changed OUTSIDE this chat since it last synced (a direct edit or another session). Pushing now would overwrite those changes. Tell the user to RE-OPEN this ${config.noun} from My Games (which re-syncs the files) and then re-apply the change.`;
-          logError(
-            "drift",
-            `push_update blocked: repo HEAD ${head?.slice(0, 7)} != session ${known.slice(0, 7)} for ${session.appId}`,
-          );
+          logError("drift", `push_update blocked: repo HEAD ${head?.slice(0, 7)} != session ${known.slice(0, 7)} for ${session.appId}`);
           sendSSE({ type: "tool_result", data: JSON.stringify({ id: tc.id, tool: tc.name, result: toolResult }) });
-          infraResults.push({ id: tc.id, content: toolResult });
+          infraResults.push({ id: tc.id, content: toolResult, isError: true });
           continue;
         }
       }
@@ -124,7 +121,7 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
       toolResult = `Error: this chat builds "${label}" — you just tried to deploy a DIFFERENT ${config.noun}, so push_update now would OVERWRITE "${session.appId}" with it. Do NOT push_update. Tell the user this chat is tied to "${label}", and that to build a different ${config.noun} they must start a new one with the "New ${config.Noun}" button (it opens a fresh chat).`;
       logError("pivot", `push_update blocked: session bound to ${session.appId} after a different-game deploy attempt`);
       sendSSE({ type: "tool_result", data: JSON.stringify({ id: tc.id, tool: tc.name, result: toolResult }) });
-      infraResults.push({ id: tc.id, content: toolResult });
+      infraResults.push({ id: tc.id, content: toolResult, isError: true });
       continue;
     }
 
@@ -136,7 +133,7 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
       toolResult = `Error: you've hit the deploy limit (30/hour). Wait a bit before deploying again.`;
       logError("ratelimit", `deploy rate limit hit for ${userId}`);
       sendSSE({ type: "tool_result", data: JSON.stringify({ id: tc.id, tool: tc.name, result: toolResult }) });
-      infraResults.push({ id: tc.id, content: toolResult });
+      infraResults.push({ id: tc.id, content: toolResult, isError: true });
       continue;
     }
 
@@ -157,7 +154,7 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
           logDeploy(status);
           persistNow().catch((e) => logError("deploy", `persist status: ${String(e)}`));
           sendSSE({ type: "deploy_status", data: JSON.stringify(status) });
-          
+
           // Record the repo HEAD this push produced — the drift guard's reference
           if ((status.phase === "live" || status.phase === "error") && session.appId) {
             fetchRepoHeadSha(session.appId, deployEnv.GITHUB_TOKEN, config)
@@ -169,7 +166,7 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
               })
               .catch(() => {});
           }
-          
+
           if (status.phase === "live") {
             sendPush("Your build is live!");
           } else if (status.phase === "error") {
@@ -209,7 +206,11 @@ export async function executeInfraRound(deps: InfraRoundDeps): Promise<InfraRoun
     }
 
     sendSSE({ type: "tool_result", data: JSON.stringify({ id: tc.id, tool: tc.name, result: toolResult.slice(0, 500) }) });
-    infraResults.push({ id: tc.id, content: clampToolResultForHistory(tc.name, toolResult) });
+    infraResults.push({
+      id: tc.id,
+      content: clampToolResultForHistory(tc.name, toolResult),
+      isError: /^(?:Error|Tool .* threw)|Deploy FAILED:|build FAILED:/i.test(toolResult),
+    });
   }
 
   // Merge infra results with any pending tool_result message

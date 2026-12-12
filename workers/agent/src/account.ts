@@ -13,6 +13,7 @@
 import type { StoreConfig } from "./config";
 import type { Env } from "./index";
 import { INTERNAL_WIPE_PATH } from "./session-router";
+import { ensureVoiceSchema } from "./voice-schema";
 import { resolveUser } from "./sessions";
 
 export async function handleAccountDelete(
@@ -79,6 +80,12 @@ export async function handleAccountDelete(
 
     // Delete complimentary grants
     await env.DB.prepare("DELETE FROM complimentary_grants WHERE user_id = ?").bind(user.id).run();
+
+    // Voice stores no narration/audio; remove the account's quota and cancellation metadata.
+    // Bootstrap first because an account may never have used the optional feature.
+    await ensureVoiceSchema(env.DB);
+    await env.DB.prepare("DELETE FROM voice_usage WHERE user_id = ?").bind(user.id).run();
+    await env.DB.prepare("DELETE FROM voice_cancellations WHERE user_id = ?").bind(user.id).run();
 
     // Clear rate limit records for this user (optional but clean)
     await env.DB.prepare("DELETE FROM rate_limits WHERE user_id = ?")

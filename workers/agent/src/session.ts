@@ -3,6 +3,7 @@
 
 import { corsHeaders } from "@freegamestore/contracts";
 import { githubIdFromSub } from "../../../contracts/registry-ownership/v1/contract";
+import { publicEvent, publicHistory } from "./activity";
 import { runAgentTurn } from "./agent";
 import type { StoreConfig } from "./config";
 import { getConfig } from "./config";
@@ -12,15 +13,20 @@ import { executeInfraRound } from "./infra-round";
 import { compKeyFor, getActiveComp } from "./keygrants";
 import { keyStatus, resolveUserKey } from "./keys";
 import { OwnershipLookupError, ownsGame } from "./ownership";
+import { type PromptTask, taskChanges, taskEvents, taskText } from "./prompt-tasks";
 import type { AIConfig, Message, TokenUsage } from "./providers/types";
 import { isValidPushSubscription, type PushSubscription, sendWebPush } from "./push";
 import { allowRequest } from "./ratelimit";
+import type { SearchProgress } from "./search-progress";
 import { enforceSessionBudget } from "./session-budget";
 import { jsonResponse as json, routeSessionRequest } from "./session-router";
 import { activityFromDeployStatus, bumpSessionTokens, updateSessionActivity, upsertSessionIndex } from "./sessions";
+import { PromptTaskStore } from "./task-store";
 import { ENGINE_TEMPLATE_REPOS } from "./template";
 import { TurnOrchestrator } from "./turn-orchestrator";
 import { armWatchdog, createTurnFence, lockIsStale } from "./watchdog";
+
+import { boundedWorkspace, previewFiles, readPreviewDiagnostics, workspaceRevision, type PreviewDiagnostics } from "./workspace";
 
 interface ErrorEntry {
   timestamp: string;
@@ -35,6 +41,7 @@ interface DeployLogEntry {
 }
 
 interface SessionState {
+  previewDiagnostics?: PreviewDiagnostics;
   messages: Message[];
   files: Record<string, string>;
   /** Paths deleted in this session but not yet removed from the repo; applied
@@ -120,6 +127,7 @@ const TURN_DEADLINE_MS = 30 * 60_000; // 30 minutes
 // checkpointed transcript (initialMessage=null continuation). The record never
 // holds the API key — it re-resolves from the vault on resume.
 interface PendingTurn {
+  turnId?: string;
   aiConfig: Omit<AIConfig, "apiKey">;
   userId: string;
   login: string | null;
@@ -162,6 +170,8 @@ export class AgentSession implements DurableObject {
   private env: Env;
   private config: StoreConfig;
   private session: SessionState | null = null;
+  private tasks: PromptTaskStore;
+  private activeTask: PromptTask | null = null;
   /** Guards against two overlapping /chat turns on the same session. Both run as
    *  background async tasks that mutate `session` across await points, so without
    *  this the second turn would interleave and clobber the first's writes. */
@@ -177,6 +187,7 @@ export class AgentSession implements DurableObject {
 
   constructor(state: DurableObjectState, env: Env) {
     this.state = state;
+    this.tasks = new PromptTaskStore(state.storage);
     this.env = env;
     this.config = getConfig(env.STORE);
   }
@@ -283,6 +294,7 @@ export class AgentSession implements DurableObject {
         chat: (req) => this.handleChat(req),
         status: (req) => this.handleStatus(req),
         files: (req) => this.handleListFiles(req),
+        workspace: (req) => this.handleWorkspace(req),
         history: (req) => this.handleHistory(req),
         errors: (req) => this.handleErrors(req),
         import: (req) => this.handleImport(req),
@@ -376,17 +388,32 @@ export class AgentSession implements DurableObject {
       "hung",
       `stale build lock (silent ${Math.round((Date.now() - this.lastTurnEventAt) / 1000)}s) — force-releasing so recovery isn't blocked`,
     );
+    // Claim recovery before yielding: another request must see a fresh held lock.
+    this.lastTurnEventAt = Date.now();
     this.turnEpoch++;
-    this.chatInProgress = false;
+    if (this.activeTask) {
+      this.activeTask = this.finishTask(
+        this.activeTask,
+        "interrupted",
+        "The build stopped responding and was interrupted. Files are saved; send a new prompt to continue.",
+      );
+      await this.tasks.put(this.activeTask);
+    }
     await this.state.storage.delete(PENDING_TURN_KEY).catch(() => {});
     await this.state.storage.deleteAlarm().catch(() => {});
+    this.chatInProgress = false;
     return true;
   }
 
   /** POST /chat — stream an agent turn via SSE */
   private async handleChat(request: Request): Promise<Response> {
     if (this.chatInProgress && !(await this.breakStaleLock())) {
-      return json({ error: "A build is already in progress for this game — wait for it to finish." }, 429, request, this.config.domain);
+      return json(
+        { error: "A build is already in progress for this game — wait for it to finish.", code: "turn_in_progress" },
+        429,
+        request,
+        this.config.domain,
+      );
     }
     // Claim the turn SYNCHRONOUSLY, before the first await. A DO interleaves
     // concurrent requests at every await; checking the flag here but setting it
@@ -499,7 +526,17 @@ export class AgentSession implements DurableObject {
       // rebuild `history.concat(newMessages)` so the provisional save is
       // superseded without duplicating the user turn.
       const history = session.messages.slice();
-      session.messages.push({ role: "user", content: body.message, ts: Date.now() });
+      const turnId = crypto.randomUUID();
+      this.activeTask = {
+        id: turnId,
+        prompt: taskText(body.message),
+        status: "running",
+        startedAt: Date.now(),
+        activities: [],
+        changedFiles: [],
+      };
+      await this.tasks.put(this.activeTask);
+      session.messages.push({ role: "user", content: body.message, ts: Date.now(), turnId });
       session.pivotAttempted = false; // new turn — clear any prior different-game block
       session.messages = trimTranscript(session.messages, MAX_MESSAGES);
       await this.save();
@@ -509,6 +546,7 @@ export class AgentSession implements DurableObject {
       // client disconnect outliving the grace window), the alarm fires in a fresh
       // instance and RESUMES the turn from the checkpointed transcript.
       const pending: PendingTurn = {
+        turnId,
         aiConfig: (({ apiKey: _key, ...rest }) => rest)(body.aiConfig),
         userId,
         login: creatorLogin ?? null,
@@ -523,6 +561,7 @@ export class AgentSession implements DurableObject {
       // (a refresh mid-build); the alarm covers the cases waitUntil can't.
       this.state.waitUntil(
         this.executeTurn({
+          turnId,
           aiConfig: body.aiConfig,
           initialMessage: body.message,
           history,
@@ -548,6 +587,10 @@ export class AgentSession implements DurableObject {
       // load). Release the claim so the session isn't stuck "in progress"
       // forever, then surface the error.
       this.chatInProgress = false;
+      if (this.activeTask?.status === "running") {
+        this.activeTask = this.finishTask(this.activeTask, "interrupted", "The prompt could not start. Try again after checking settings.");
+        await this.tasks.put(this.activeTask).catch(() => {});
+      }
       return json({ error: String(err) }, 500, request, this.config.domain);
     }
   }
@@ -573,6 +616,7 @@ export class AgentSession implements DurableObject {
       // its own timeouts. Fence the stale turn off (epoch bump happens when the
       // replacement starts below) and resume from the checkpointed transcript.
       this.logError("hung", `turn silent for ${Math.round(quietFor / 1000)}s with the lock held — fencing and resuming`);
+      this.turnEpoch++; // Fence before the first recovery await, including key resolution.
       this.chatInProgress = false;
     }
 
@@ -585,6 +629,17 @@ export class AgentSession implements DurableObject {
           ? `The build ran past the ${TURN_DEADLINE_MS / 60_000}-minute limit and was stopped. Say "continue" to pick up where it left off.`
           : `The build was interrupted ${pending.attempts} times and was stopped. Say "continue" to pick up where it left off.`,
       );
+      const task = await this.tasks.get(pending.turnId);
+      if (task)
+        await this.tasks.put(
+          this.finishTask(
+            task,
+            "interrupted",
+            expired
+              ? "The build exceeded its time limit and remains unfinished."
+              : "The build exhausted its restart attempts and remains unfinished.",
+          ),
+        );
       await this.persistNow().catch(() => {});
       await this.state.storage.delete(PENDING_TURN_KEY);
       return;
@@ -599,6 +654,11 @@ export class AgentSession implements DurableObject {
     if (!resolved) {
       await this.load();
       this.appendAssistantError("resume", 'The build was interrupted and its API key is no longer available — say "continue" to retry.');
+      const task = await this.tasks.get(pending.turnId);
+      if (task)
+        await this.tasks.put(
+          this.finishTask(task, "interrupted", "The saved provider key is no longer available. Update settings and continue."),
+        );
       await this.persistNow().catch(() => {});
       await this.state.storage.delete(PENDING_TURN_KEY);
       return;
@@ -618,6 +678,7 @@ export class AgentSession implements DurableObject {
     // Re-arm BEFORE the long await so another death mid-resume is also caught.
     await this.state.storage.setAlarm(Date.now() + TURN_HEARTBEAT_MS);
     await this.executeTurn({
+      turnId: pending.turnId,
       aiConfig: resolved.aiConfig,
       initialMessage: null, // continuation — the transcript already has the user message + checkpointed progress
       history: [],
@@ -630,10 +691,24 @@ export class AgentSession implements DurableObject {
     });
   }
 
+  private finishTask(task: PromptTask, status: PromptTask["status"], reason?: string, result?: string): PromptTask {
+    return {
+      ...task,
+      status,
+      completedAt: Date.now(),
+      ...(reason ? { reason: taskText(reason, 500) } : {}),
+      ...(result ? { result: taskText(result) } : {}),
+      activities: task.activities.map((activity) =>
+        ["running", "queued", "preparing"].includes(activity.phase) ? { ...activity, phase: "interrupted" } : activity,
+      ),
+    };
+  }
+
   /** Execute one chat turn (the agent loop + server-side infra tools). Called
    *  from handleChat (live SSE writer) AND from alarm() when resuming an
    *  interrupted turn (throwaway writer, initialMessage=null continuation). */
   private async executeTurn(opts: {
+    turnId?: string;
     aiConfig: AIConfig;
     /** the user's message, or null when resuming an interrupted turn */
     initialMessage: string | null;
@@ -648,8 +723,19 @@ export class AgentSession implements DurableObject {
   }): Promise<void> {
     const { aiConfig, initialMessage, history, session, files, userId, creatorLogin, sessionId, writer } = opts;
     const config = this.config;
+    const turnId = opts.turnId;
     const epoch = ++this.turnEpoch;
     const fence = createTurnFence(epoch, () => this.turnEpoch);
+    const restoredTask = await this.tasks.get(turnId);
+    if (!fence.isCurrent()) return;
+    this.activeTask = restoredTask;
+    let task = restoredTask;
+    let outcome: PromptTask["status"] = "completed";
+    let outcomeReason: string | undefined;
+    let pendingInfra = false;
+    const beforeFiles = { ...session.files };
+    let searchState = turnId ? await this.state.storage.get<SearchProgress>(`promptProgress:${turnId}`) : undefined;
+    if (!fence.isCurrent()) return;
     // Pending repo deletions, shared by the file tools (delete_file records,
     // write_file un-records) and push_update (applies, then clears) (#86).
     const deletedFiles = new Set(session.deletedFiles ?? []);
@@ -660,56 +746,85 @@ export class AgentSession implements DurableObject {
       this.lastTurnEventAt = Date.now();
     });
     // Build deploy env directly from DO's env bindings (no header passing)
-    const deployEnv: DeployEnv | null =
-      this.env.GITHUB_TOKEN
-        ? {
-            GITHUB_TOKEN: this.env.GITHUB_TOKEN,
-            CF_API_TOKEN: this.env.CF_API_TOKEN,
-            CF_ACCOUNT_ID: this.env.CF_ACCOUNT_ID,
-            // Path B (games): register host route + registry via admin.
-            ADMIN: this.env.ADMIN,
-            INTERNAL_TOKEN: this.env.INTERNAL_TOKEN,
-          }
-        : null;
+    const deployEnv: DeployEnv | null = this.env.GITHUB_TOKEN
+      ? {
+          GITHUB_TOKEN: this.env.GITHUB_TOKEN,
+          CF_API_TOKEN: this.env.CF_API_TOKEN,
+          CF_ACCOUNT_ID: this.env.CF_ACCOUNT_ID,
+          // Path B (games): register host route + registry via admin.
+          ADMIN: this.env.ADMIN,
+          INTERNAL_TOKEN: this.env.INTERNAL_TOKEN,
+        }
+      : null;
 
     const encoder = new TextEncoder();
     const setActivity = (activity: {
       phase: "idle" | "writing" | "provisioning" | "pushing" | "building" | "live" | "error";
       detail?: string | null;
     }) => {
-      if (!userId || !sessionId) return;
+      if (!fence.isCurrent() || !userId || !sessionId) return;
       updateSessionActivity(this.env.DB, userId, sessionId, activity).catch((e) =>
         this.logError("storage", `activity persist: ${String(e)}`),
       );
     };
+    const recordEvent = fence.guard((evt: { type: string; data: string }) => {
+      if (task?.status !== "running" || !["tool_call", "tool_progress", "tool_result", "deploy_status"].includes(evt.type)) return;
+      task = taskEvents(task, [evt]);
+      this.activeTask = task;
+      writer.write(encoder.encode(`data: ${JSON.stringify({ type: "task", data: JSON.stringify(task) })}\n\n`)).catch(() => {});
+      this.tasks.put(task, fence.isCurrent).catch((error) => this.logError("storage", `task persist: ${String(error)}`));
+    });
     const sendSSE = (evt: { type: string; data: string }) => {
+      if (!fence.isCurrent()) return;
       markActive();
-      writer.write(encoder.encode(`data: ${JSON.stringify(evt)}\n\n`)).catch(() => {});
+      const safe = publicEvent(
+        evt,
+        turnId,
+        session.messages.flatMap((message) => message.toolCalls ?? []),
+      );
+      if (!safe) return;
+      recordEvent(safe);
+      writer.write(encoder.encode(`data: ${JSON.stringify(safe)}\n\n`)).catch(() => {});
     };
+    const emitTask = () => {
+      if (task && fence.isCurrent()) sendSSE({ type: "task", data: JSON.stringify(task) });
+    };
+    emitTask();
 
     // Hard turn deadline. If the background turn hangs (a provider/GitHub call
     // that never resolves despite its own timeout), this releases the
     // chatInProgress lock and closes the stream so the session isn't wedged
     // until the DO is evicted. Cleared in the turn's finally on the normal path.
-    const watchdog = armWatchdog(TURN_DEADLINE_MS, () => {
-      this.logError("timeout", `turn exceeded ${TURN_DEADLINE_MS / 1000}s — releasing lock`);
-      this.chatInProgress = false;
-      // Record the kill IN THE TRANSCRIPT, not just the live stream — otherwise
-      // a watchdog death looks like silent abandonment on reload ("I got
-      // interrupted") and nobody can tell why the build stopped.
-      this.appendAssistantError(
-        "timeout",
-        `The build ran past the ${TURN_DEADLINE_MS / 60_000}-minute limit and was stopped. Say "continue" to pick up where it left off.`,
-      );
-      setActivity({ phase: "error", detail: "Stopped after running too long" });
-      this.persistNow().catch(() => {});
-      sendSSE({ type: "error", data: 'The build took too long and was stopped. Say "continue" to pick up where it left off.' });
-      sendSSE({ type: "done", data: "" });
-      writer.close().catch(() => {});
-      // Deliberate stop — don't let the alarm resurrect it.
-      this.state.storage.delete(PENDING_TURN_KEY).catch(() => {});
-      this.state.storage.deleteAlarm().catch(() => {});
-    });
+    const watchdog = armWatchdog(
+      TURN_DEADLINE_MS,
+      fence.guard(() => {
+        this.logError("timeout", `turn exceeded ${TURN_DEADLINE_MS / 1000}s — releasing lock`);
+        this.chatInProgress = false;
+        if (task) {
+          task = this.finishTask(task, "interrupted", "The build exceeded its time limit and remains unfinished.");
+          this.activeTask = task;
+          this.tasks.put(task).catch(() => {});
+          emitTask();
+        }
+        // Record the kill IN THE TRANSCRIPT, not just the live stream — otherwise
+        // a watchdog death looks like silent abandonment on reload ("I got
+        // interrupted") and nobody can tell why the build stopped.
+        this.appendAssistantError(
+          "timeout",
+          `The build ran past the ${TURN_DEADLINE_MS / 60_000}-minute limit and was stopped. Say "continue" to pick up where it left off.`,
+          turnId,
+        );
+        setActivity({ phase: "error", detail: "Stopped after running too long" });
+        this.persistNow().catch(() => {});
+        sendSSE({ type: "error", data: 'The build took too long and was stopped. Say "continue" to pick up where it left off.' });
+        sendSSE({ type: "done", data: "" });
+        writer.close().catch(() => {});
+        // Deliberate stop — don't let the alarm resurrect it.
+        this.state.storage.delete(PENDING_TURN_KEY).catch(() => {});
+        this.state.storage.deleteAlarm().catch(() => {});
+        this.turnEpoch++; // Late provider/infra output cannot replace this terminal outcome.
+      }),
+    );
 
     try {
       // A turn spans SEVERAL provider rounds when the model calls server-side
@@ -732,6 +847,9 @@ export class AgentSession implements DurableObject {
           fileCount: files.size,
           fileList: [...files.keys()].sort().join(", "),
           deletedFiles,
+          turnId,
+          searchProgress: searchState,
+          originalPrompt: task?.prompt,
         };
         // Checkpoint the transcript to durable storage as EACH message is
         // produced, not only at end-of-turn. The user message is saved up-front
@@ -747,32 +865,50 @@ export class AgentSession implements DurableObject {
         // persistNow so it never blocks the stream.
         const checkpoint = fence.guard((msgs: typeof session.messages) => {
           this.lastTurnEventAt = Date.now();
+          for (const message of msgs) if (turnId) message.turnId = turnId;
           session.messages = trimTranscript(preTurn.concat(msgs), MAX_MESSAGES);
+          if (turnId && sessionCtx.searchProgress)
+            this.state.storage.put(`promptProgress:${turnId}`, sessionCtx.searchProgress).catch(() => {});
+          if (task) {
+            task = taskChanges(task, beforeFiles, files);
+            this.activeTask = task;
+            this.tasks.put(task, fence.isCurrent).catch(() => {});
+          }
           session.files = Object.fromEntries(files);
           session.deletedFiles = [...deletedFiles];
           this.persistNow().catch((e) => this.logError("storage", `checkpoint persist: ${String(e)}`));
         });
-        const result = await runAgentTurn(aiConfig, preTurn, resumeMsg, files, writer, config, sessionCtx, checkpoint, markActive).catch(
-          async (err) => {
-            // Superseded while the provider call was in flight: the replacement
-            // owns the transcript now, so record nothing.
-            if (!fence.isCurrent()) throw err;
-            this.logError("agent", String(err));
-            // The user message is already pre-saved above; rebuild from the
-            // pre-turn snapshot (so it's never doubled) and record the failure so
-            // the turn survives a reload.
-            session.messages = preTurn.concat(
-              resumeMsg === null
-                ? [{ role: "assistant", content: `Error: ${String(err)}` }]
-                : [
-                    { role: "user", content: resumeMsg },
-                    { role: "assistant", content: `Error: ${String(err)}` },
-                  ],
-            );
-            await this.save();
-            throw err;
-          },
-        );
+        const result = await runAgentTurn(
+          aiConfig,
+          preTurn,
+          resumeMsg,
+          files,
+          writer,
+          config,
+          sessionCtx,
+          checkpoint,
+          markActive,
+          recordEvent,
+        ).catch(async (err) => {
+          // Superseded while the provider call was in flight: the replacement
+          // owns the transcript now, so record nothing.
+          if (!fence.isCurrent()) throw err;
+          this.logError("agent", String(err));
+          // The user message is already pre-saved above; rebuild from the
+          // pre-turn snapshot (so it's never doubled) and record the failure so
+          // the turn survives a reload.
+          session.messages = preTurn.concat(
+            resumeMsg === null
+              ? [{ role: "assistant", content: `Error: ${String(err)}` }]
+              : [
+                  { role: "user", content: resumeMsg },
+                  { role: "assistant", content: `Error: ${String(err)}` },
+                ],
+          );
+          for (const message of session.messages.slice(preTurn.length)) if (turnId) message.turnId = turnId;
+          await this.save();
+          throw err;
+        });
 
         // The alarm declared this turn hung and resumed it while this round was
         // still streaming: the replacement owns the session. Writing here would
@@ -782,6 +918,14 @@ export class AgentSession implements DurableObject {
           return { hasInfraRequests: false, successfulDeploy: false };
         }
 
+        searchState = sessionCtx.searchProgress;
+        if (turnId && searchState) await this.state.storage.put(`promptProgress:${turnId}`, searchState);
+        if (!fence.isCurrent()) return { hasInfraRequests: false, successfulDeploy: false };
+        if (result.outcome && result.outcome !== "completed") {
+          outcome = result.outcome;
+          outcomeReason = result.reason;
+        }
+        for (const message of result.newMessages) if (turnId) message.turnId = turnId;
         // Rebuild from the pre-turn snapshot: newMessages already begins with
         // the user message we pre-saved, so this supersedes the provisional save
         // without duplicating the user turn.
@@ -803,12 +947,19 @@ export class AgentSession implements DurableObject {
         }
 
         // No infra tools → the model finished its reply; the turn is complete.
-        if (result.infraRequests.length === 0) return { hasInfraRequests: false, successfulDeploy: false };
+        if (result.infraRequests.length === 0) {
+          pendingInfra = false;
+          return { hasInfraRequests: false, successfulDeploy: false };
+        }
+        pendingInfra = true;
 
         // Execute infra tools server-side, then loop to feed results back.
         if (!deployEnv) {
           const msg = "Server configuration error: deploy environment not available.";
-          this.appendAssistantError("deploy", msg);
+          outcome = "failed";
+          outcomeReason = msg;
+          pendingInfra = false;
+          this.appendAssistantError("deploy", msg, turnId);
           setActivity({ phase: "error", detail: msg });
           await this.save();
           sendSSE({ type: "error", data: msg });
@@ -834,10 +985,13 @@ export class AgentSession implements DurableObject {
           setActivity,
           logError: (source: string, message: string) => this.logError(source, message),
           logDeploy: (status: DeployStatus) => this.logDeploy(status),
-          appendAssistantError: (source: string, message: string) => this.appendAssistantError(source, message),
+          appendAssistantError: (source: string, message: string) => this.appendAssistantError(source, message, turnId),
           sendPush: (message: string) => this.sendPush(message),
           persistNow: () => this.persistNow(),
         }).then((infraRoundResult) => {
+          if (!fence.isCurrent()) return { hasInfraRequests: false, successfulDeploy: false };
+          pendingInfra = !infraRoundResult.successfulDeploy;
+          for (const message of result.newMessages) if (turnId) message.turnId = turnId;
           // After infra round, result.newMessages has been modified with infra results
           session.messages = trimTranscript(preTurn.concat(result.newMessages), MAX_MESSAGES);
           session.files = Object.fromEntries(files);
@@ -846,16 +1000,47 @@ export class AgentSession implements DurableObject {
         });
       });
 
+      if (!fence.isCurrent()) return;
+      if (pendingInfra) {
+        outcome = "interrupted";
+        outcomeReason = "The request reached its bounded infrastructure rounds and is unfinished. Files are saved; continue to resume.";
+      }
+      if (task?.deployment === "error") {
+        outcome = "failed";
+        outcomeReason = "Publishing failed. Open the deployment details and continue to resolve it.";
+      }
+      if (task) {
+        task = taskChanges(task, beforeFiles, files);
+        task = this.finishTask(
+          task,
+          outcome,
+          outcomeReason,
+          session.messages
+            .filter((message) => message.turnId === turnId && message.role === "assistant")
+            .map((message) => message.content)
+            .filter(Boolean)
+            .join("\n"),
+        );
+        this.activeTask = task;
+        await this.tasks.put(task, fence.isCurrent);
+        emitTask();
+      }
       sendSSE({ type: "done", data: "" });
     } catch (err) {
-      const message = String(err);
+      const message = taskText(String(err), 2000, aiConfig.apiKey);
       // A superseded turn's failure belongs to nobody — the replacement owns the
       // transcript, so don't append to or save over it.
       if (!fence.isCurrent()) {
         this.logError("hung", `superseded turn (epoch ${epoch}) failed: ${message}`);
         return;
       }
-      this.appendAssistantError("chat", message);
+      if (task) {
+        task = this.finishTask(task, "failed", message);
+        this.activeTask = task;
+        await this.tasks.put(task, fence.isCurrent).catch(() => {});
+        emitTask();
+      }
+      this.appendAssistantError("chat", message, turnId);
       setActivity({ phase: "error", detail: message });
       // Surface the error to the client FIRST, then persist best-effort. If
       // save() throws (e.g. the session blob outgrew the DO value cap), the
@@ -905,6 +1090,39 @@ export class AgentSession implements DurableObject {
     );
   }
 
+  /** Owned source snapshots never seed an unused session, publish or invoke AI. */
+  private async handleWorkspace(request: Request): Promise<Response> {
+    const session = await this.load(false);
+    const files = previewFiles(session.files);
+    const reply = (body: unknown, status = 200) => {
+      const response = json(body, status, request, this.config.domain);
+      response.headers.set("Cache-Control", "no-store");
+      return response;
+    };
+    if (!boundedWorkspace(files))
+      return reply({ error: "This workspace exceeds the browser preview limit. Open the published game instead." }, 413);
+    const serialized = JSON.stringify(files);
+    const revision = await workspaceRevision(files);
+    if (request.method === "GET")
+      return reply({
+        files,
+        revision,
+        active: this.chatInProgress || !!(await this.state.storage.get(PENDING_TURN_KEY)),
+        ...(session.appId ? { appId: session.appId } : {}),
+        ...(session.appName ? { appName: session.appName } : {}),
+      });
+    const diagnostics = await readPreviewDiagnostics(request);
+    if (!diagnostics) return reply({ error: "Invalid or oversized preview diagnostics." }, 400);
+    // A provider checkpoint can run during either await: accept only the source that was actually previewed.
+    if (diagnostics.revision !== revision || JSON.stringify(previewFiles(session.files)) !== serialized)
+      return reply({ error: "The workspace revision changed." }, 409);
+    // An unused GET/POST must not create or seed a persisted workspace.
+    if (!this.session) return reply({ error: "This workspace has not been started." }, 409);
+    session.previewDiagnostics = diagnostics;
+    await this.save();
+    return reply({ ok: true, revision });
+  }
+
   /** GET /files — list files with sizes */
   private async handleListFiles(request: Request): Promise<Response> {
     const session = await this.load(false);
@@ -948,38 +1166,57 @@ export class AgentSession implements DurableObject {
   /** Surface a failure INTO the visible transcript (not just SSE/logError), so
    *  the user still sees what went wrong after a reload. De-duplicates against an
    *  identical trailing error so repeated failures don't stack. */
-  private appendAssistantError(source: string, message: string) {
+  private appendAssistantError(source: string, message: string, turnId?: string) {
     this.logError(source, message);
     const text = `Error: ${message.slice(0, 2000)}`;
     if (this.session?.messages[this.session.messages.length - 1]?.content === text) return;
-    this.appendMessage({ role: "assistant", content: text });
+    this.appendMessage({
+      role: "assistant",
+      content: text,
+      ...((turnId ?? (this.activeTask?.status === "running" ? this.activeTask.id : undefined))
+        ? { turnId: turnId ?? this.activeTask!.id }
+        : {}),
+    });
   }
 
   /** GET /errors — return server-side errors for debugging */
   private async handleErrors(request: Request): Promise<Response> {
     const session = await this.load(false);
-    return json({ errors: session.errors }, 200, request, this.config.domain);
+    return json(
+      {
+        errors: session.errors.map((entry) => ({ ...entry, message: taskText(entry.message, 2000) })),
+        previewDiagnostics: session.previewDiagnostics ? { ...session.previewDiagnostics, untrusted: true } : null,
+      },
+      200,
+      request,
+      this.config.domain,
+    );
   }
 
   /** GET /history — return all conversation messages for restoring UI */
   private async handleHistory(request: Request): Promise<Response> {
     const session = await this.load(false);
-    const history = session.messages.map((m) => ({
-      role: m.role,
-      content: m.content,
-      ts: m.ts,
-      toolCalls: m.toolCalls?.map((tc) => ({
-        name: tc.name,
-        input: { path: tc.input.path, id: tc.input.id, name: tc.input.name },
-      })),
-      toolResults: m.toolResults?.map((tr) => ({
-        id: tr.id,
-        content: tr.content.slice(0, 500),
-      })),
-    }));
+    const history = publicHistory(session.messages);
+    let tasks = await this.tasks.list();
+    const pending = await this.state.storage.get<PendingTurn>(PENDING_TURN_KEY);
+    const running = this.chatInProgress || !!pending;
+    if (!running && tasks.some((task) => task.status === "running")) {
+      tasks = tasks.map((task) =>
+        task.status === "running"
+          ? this.finishTask(
+              task,
+              "interrupted",
+              "This prompt was interrupted before its final outcome was saved. Its completion is unknown; continue to verify.",
+            )
+          : task,
+      );
+      await Promise.all(tasks.filter((task) => task.status === "interrupted").map((task) => this.tasks.put(task)));
+    }
     return json(
       {
         messages: history,
+        tasks,
+        running,
         appId: session.appId,
         appName: session.appName,
         deployStatus: session.deployStatus,
@@ -1062,13 +1299,7 @@ export class AgentSession implements DurableObject {
     // not "not found" / "no access" — report it as such (#40).
     let ownership: Awaited<ReturnType<typeof ownsGame>>;
     try {
-      ownership = await ownsGame(
-        this.config,
-        this.env.GITHUB_TOKEN,
-        id,
-        login,
-        githubIdFromSub(request.headers.get("X-Auth-User")),
-      );
+      ownership = await ownsGame(this.config, this.env.GITHUB_TOKEN, id, login, githubIdFromSub(request.headers.get("X-Auth-User")));
     } catch (e) {
       if (!(e instanceof OwnershipLookupError)) throw e;
       return json({ error: `could not verify "${id}": ${e.message} — try again shortly` }, 502, request, this.config.domain);

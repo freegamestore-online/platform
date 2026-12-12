@@ -46,7 +46,7 @@ function fakeD1(sessions: string[]) {
       return { success: true, meta: { changes } };
     },
   });
-  return { db: { prepare: (sql: string) => stmt(sql) } as unknown as D1Database, runs };
+  return { db: { prepare: (sql: string) => stmt(sql), batch: async (statements: Array<{ run(): Promise<unknown> }>) => Promise.all(statements.map((s) => s.run())) } as unknown as D1Database, runs };
 }
 
 function setup(opts: { sessions?: string[]; wipeStatus?: number } = {}) {
@@ -126,7 +126,7 @@ describe("account deletion across console, agent and auth (#483)", () => {
     expect(adminDb.sqlite.prepare("SELECT subject FROM admin_session_revocations ORDER BY subject").all().map((r) => r.subject)).toEqual(["gid:4242", "login:deleter"]);
     expect(body.ok).toBe(true);
     expect(wiped).toEqual(["s1", "s2"]);
-    for (const table of ["agent_sessions", "user_api_keys", "complimentary_grants"]) {
+    for (const table of ["agent_sessions", "user_api_keys", "complimentary_grants", "voice_usage", "voice_cancellations"]) {
       expect(deleted(agentDb, table), table).toBe(true);
     }
     expect(authUserDeleted()).toBe(true);

@@ -28,7 +28,8 @@ const BODY_ROUTES: { method: string; path: RegExp }[] = [
   { method: "PUT", path: /^\/sessions\/[^/]+$/ },
   { method: "PUT", path: /^\/v1\/keys\/[^/]+$/ },
   { method: "POST", path: /^\/kidify$/ },
-  { method: "POST", path: /^\/session\/[^/]+\/(chat|import|push-subscribe)$/ },
+  { method: "POST", path: /^\/v1\/voice\/speech(?:\/cancel)?$/ },
+  { method: "POST", path: /^\/session\/[^/]+\/(chat|import|push-subscribe|workspace)$/ },
   { method: "POST", path: /^\/v1\/admin\/session-chat$/ },
 ];
 
@@ -36,15 +37,9 @@ const BODY_ROUTES: { method: string; path: RegExp }[] = [
  * Returns a 403/415 for a state-changing, cookie-authenticated request that did
  * not come from a first-party page, or null when routing may proceed.
  */
-export function rejectCrossSite(
-  request: Request,
-  domain: string,
-  cors: Record<string, string>,
-  devOrigin?: string,
-): Response | null {
+export function rejectCrossSite(request: Request, domain: string, cors: Record<string, string>, devOrigin?: string): Response | null {
   if (SAFE_METHODS.has(request.method)) return null;
-  const headerAuth =
-    !!request.headers.get("X-FGS-Token") || (request.headers.get("Authorization") ?? "").startsWith("Bearer ");
+  const headerAuth = !!request.headers.get("X-FGS-Token") || (request.headers.get("Authorization") ?? "").startsWith("Bearer ");
   const cookieAuth = /(?:^|;\s*)__Host-fgs_token=/.test(request.headers.get("Cookie") ?? "");
   if (headerAuth || !cookieAuth) return null;
 

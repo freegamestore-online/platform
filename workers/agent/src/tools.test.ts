@@ -287,7 +287,7 @@ describe("executeTool — write_file storage caps (anti-brick)", () => {
     const files = new Map<string, string>();
     const atCap = "x".repeat(WRITE_FILE_MAX_BYTES);
     const result = await executeTool({ id: "1", name: "write_file", input: { path: "ok.txt", content: atCap } }, files, appsConfig);
-    expect(result.isError).toBeUndefined();
+    expect(result.isError).toBe(false);
     expect(files.get("ok.txt")).toBe(atCap);
   });
 
@@ -299,7 +299,7 @@ describe("executeTool — write_file storage caps (anti-brick)", () => {
     expect(result.content).toContain("max");
     // But OVERWRITING an existing file (not adding) is still allowed at the cap.
     const overwrite = await executeTool({ id: "2", name: "write_file", input: { path: "f0.txt", content: "b" } }, files, appsConfig);
-    expect(overwrite.isError).toBeUndefined();
+    expect(overwrite.isError).toBe(false);
     expect(files.get("f0.txt")).toBe("b");
   });
 

@@ -1,12 +1,15 @@
 /** Agent loop: send messages to AI, handle tool calls, repeat until done. */
 
+import { publicEvent } from "./activity";
 import type { StoreConfig } from "./config";
+import { taskText } from "./prompt-tasks";
 import { AnthropicAdapter } from "./providers/anthropic";
 import { GitHubModelsAdapter } from "./providers/github";
 import { GoogleAdapter } from "./providers/google";
 import { OpenAIAdapter } from "./providers/openai";
 import { OpenRouterAdapter } from "./providers/openrouter";
 import type { AIConfig, Message, ProviderAdapter, StreamEvent, TokenUsage, ToolCall, ToolResult } from "./providers/types";
+import { SEARCH_PROGRESS_ERROR, type SearchProgress, searchProgress, searchProgressPrompt } from "./search-progress";
 import { fitLiveContext, healPoisonedHistory } from "./session-budget";
 import { detectEngine, getSystemPrompt } from "./template";
 import { clampToolResultForHistory, executeTool, getToolDefinitions, INFRA_TOOLS } from "./tools";
@@ -61,6 +64,8 @@ export interface AgentTurnResult {
   infraRequests: InfraRequest[];
   /** Token counts summed across every provider round in this turn */
   tokenUsage: TokenUsage;
+  outcome?: "completed" | "failed" | "interrupted";
+  reason?: string;
 }
 
 export interface SessionContext {
@@ -70,6 +75,9 @@ export interface SessionContext {
   fileList: string;
   /** Session-scoped record of deleted paths, applied by the next push (#86). */
   deletedFiles?: Set<string>;
+  turnId?: string;
+  searchProgress?: SearchProgress;
+  originalPrompt?: string;
 }
 
 /**
@@ -138,6 +146,7 @@ export async function runAgentTurn(
    *  event) and every event written to the client. The session's hung-turn
    *  detector keys on this, so silence here must mean a genuine stall (#82). */
   onActivity?: () => void,
+  onEvent?: (event: { type: string; data: string }) => void,
 ): Promise<AgentTurnResult> {
   const encoder = new TextEncoder();
   const adapter = createAdapter(config);
@@ -233,7 +242,13 @@ export async function runAgentTurn(
 
   async function send(event: StreamEvent) {
     onActivity?.();
-    const line = `data: ${JSON.stringify(event)}\n\n`;
+    const safe = publicEvent(
+      event.type === "text" || event.type === "error" ? { ...event, data: taskText(event.data, 100_000, config.apiKey) } : event,
+      ctx?.turnId,
+    );
+    if (!safe) return;
+    onEvent?.(safe);
+    const line = `data: ${JSON.stringify(safe)}\n\n`;
     // Swallow write failures. If the client disconnected mid-generation (a
     // refresh), the stream write rejects — but that MUST NOT abort the turn.
     // The DO is kept alive by waitUntil, so generation completes and the real
@@ -243,6 +258,18 @@ export async function runAgentTurn(
     await writer.write(encoder.encode(line)).catch(() => {});
   }
 
+  let outcome: AgentTurnResult["outcome"] = "interrupted";
+  let reason: string | undefined = "The request reached its bounded work limit and is unfinished. Files are saved; continue to resume.";
+  const tag = () => {
+    for (const message of newMessages) {
+      message.content = taskText(message.content, 100_000, config.apiKey);
+      if (ctx?.turnId) message.turnId = ctx.turnId;
+    }
+  };
+  const checkpoint = () => {
+    tag();
+    onCheckpoint?.(newMessages);
+  };
   let retries = 0;
   const MAX_RETRIES = 3;
 
@@ -258,6 +285,7 @@ export async function runAgentTurn(
   // loop, where each rejected write had a different placeholder ("[2722 bytes…]",
   // "[3038 bytes…]") to a different file, so no two calls were identical. A single
   // successful file op resets it.
+  let evidenceProgress = ctx?.searchProgress;
   let errorStreak = 0;
   const ERROR_STREAK_LIMIT = 4;
 
@@ -306,7 +334,10 @@ export async function runAgentTurn(
         } else if (event.type === "error") {
           const errMsg: Message = { role: "assistant", content: event.data };
           newMessages.push(errMsg);
-          return { newMessages, infraRequests, tokenUsage };
+          outcome = "failed";
+          reason = event.data;
+          checkpoint();
+          return { newMessages, infraRequests, tokenUsage, outcome, reason: reason ? taskText(reason, 500, config.apiKey) : undefined };
         }
       }
     } catch (err) {
@@ -319,9 +350,11 @@ export async function runAgentTurn(
       // reopened chat shows only "my initial message" — the disappearing-reply
       // bug. Persisting the error lets the user see what failed and retry.
       const errText = assistantText ? `${assistantText}\n\nError: ${String(err)}` : `Error: ${String(err)}`;
+      outcome = "failed";
+      reason = String(err);
       await send({ type: "error", data: String(err) });
       newMessages.push({ role: "assistant", content: errText });
-      onCheckpoint?.(newMessages);
+      checkpoint();
       break;
     }
 
@@ -334,12 +367,14 @@ export async function runAgentTurn(
             ? "Error: the AI provider stayed overloaded, so the build stopped here. "
             : "Error: the AI provider rate-limited this key repeatedly, so the build stopped here. ") +
           'Progress so far is saved. Wait a minute or two and say "continue" — or switch provider in settings.';
+        outcome = "failed";
+        reason = note;
         await send({ type: "error", data: note });
         // PERSIST the failure — this used to go only to the live stream, so a
         // rate-limited turn died with NO transcript entry and no error log:
         // watching admins/users saw "no activity and no errors" (2026-07-11).
         newMessages.push({ role: "assistant", content: note, ts: Date.now() });
-        onCheckpoint?.(newMessages);
+        checkpoint();
         break;
       }
       // Anthropic/OpenAI rate windows are per-minute; 5/10/15s barely outlasted
@@ -360,6 +395,7 @@ export async function runAgentTurn(
     // transcript stays clean. Placed here so distinct calls still stream normally.
     let stuck: ToolCall | null = null;
     for (const tc of toolCalls) {
+      if (["search_files", "read_file", "list_files"].includes(tc.name)) continue; // Evidence recovery below owns read/search loops.
       const sig = toolSignature(tc);
       const n = (toolCallCounts.get(sig) ?? 0) + 1;
       toolCallCounts.set(sig, n);
@@ -375,10 +411,12 @@ export async function runAgentTurn(
         `I got stuck repeating the same \`${stuck.name}\`${where} without making progress, so I stopped instead of ` +
         `looping. This usually means a file's content wasn't coming through correctly. Ask me to rebuild that file ` +
         `from scratch — in smaller pieces if it's large — or send a new message to retry.`;
+      outcome = "interrupted";
+      reason = note;
       await send({ type: "text", data: `\n\n⚠️ ${note}` });
-      const stopMsg: Message = { role: "assistant", content: (assistantText ? `${assistantText}\n\n` : "") + `⚠️ ${note}` };
+      const stopMsg: Message = { role: "assistant", content: `${assistantText ? `${assistantText}\n\n` : ""}⚠️ ${note}` };
       newMessages.push(stopMsg);
-      onCheckpoint?.(newMessages);
+      checkpoint();
       break;
     }
 
@@ -393,15 +431,20 @@ export async function runAgentTurn(
     // Checkpoint the reply the moment it's complete — this is the message the
     // user loses on reload/other-browser when a turn is interrupted before its
     // end-of-turn save.
-    onCheckpoint?.(newMessages);
+    checkpoint();
 
-    if (toolCalls.length === 0) break;
+    if (toolCalls.length === 0) {
+      outcome = "completed";
+      reason = undefined;
+      break;
+    }
 
     // Separate file tools (execute now) from infra tools (execute in session)
     const fileToolCalls = toolCalls.filter((tc) => !INFRA_TOOLS.has(tc.name));
     const infraToolCalls = toolCalls.filter((tc) => INFRA_TOOLS.has(tc.name));
 
     // Execute file tools
+    const beforeFiles = new Map(files);
     const results: ToolResult[] = [];
     for (const tc of fileToolCalls) {
       const result = await executeTool(tc, files, storeConfig, ctx?.deletedFiles);
@@ -419,7 +462,26 @@ export async function runAgentTurn(
             ? `${clamped.slice(0, 5000)}\n… [trimmed for the free-tier context — read a specific section]`
             : clamped,
       });
-      await send({ type: "tool_result", data: JSON.stringify({ id: tc.id, tool: tc.name, result: result.content.slice(0, 400) }) });
+      await send({
+        type: "tool_result",
+        data: JSON.stringify({
+          id: tc.id,
+          name: tc.name,
+          input: tc.input,
+          isError: result.isError,
+          searchResult: result.searchResult,
+          checks:
+            tc.name === "run_compliance_check"
+              ? result.content
+                  .split("\n")
+                  .flatMap((line) => {
+                    const match = line.match(/^(PASS|FAIL): ([^—]+)/);
+                    return match ? [{ name: match[2].trim().slice(0, 100), status: match[1] === "PASS" ? "pass" : "fail" }] : [];
+                  })
+                  .slice(0, 20)
+              : undefined,
+        }),
+      });
     }
 
     // Collect infra tools — session will execute them and build the
@@ -429,6 +491,8 @@ export async function runAgentTurn(
     }
 
     if (infraToolCalls.length > 0) {
+      outcome = "completed";
+      reason = undefined;
       // Don't add a tool_result to conversation yet — session will
       // build it with real results and add it to messages
       if (fileToolCalls.length > 0) {
@@ -441,7 +505,7 @@ export async function runAgentTurn(
         };
         messages.push(fileResultMsg);
         newMessages.push(fileResultMsg);
-        onCheckpoint?.(newMessages);
+        checkpoint();
       }
       break;
     }
@@ -461,17 +525,38 @@ export async function runAgentTurn(
     };
     messages.push(toolResultMsg);
     newMessages.push(toolResultMsg);
-    onCheckpoint?.(newMessages);
+    checkpoint();
+
+    const progress = await searchProgress(
+      evidenceProgress,
+      [assistantMsg, toolResultMsg],
+      beforeFiles.size !== files.size || [...files].some(([path, content]) => beforeFiles.get(path) !== content),
+    );
+    evidenceProgress = progress.progress;
+    if (ctx) ctx.searchProgress = progress.progress;
+    if (progress.action === "stop") {
+      outcome = "interrupted";
+      reason = SEARCH_PROGRESS_ERROR;
+      newMessages.push({ role: "assistant", content: SEARCH_PROGRESS_ERROR, ts: Date.now() });
+      checkpoint();
+      await send({ type: "text", data: `\n${SEARCH_PROGRESS_ERROR}` });
+      break;
+    }
+    if (progress.action === "nudge")
+      messages.push({ role: "user", content: searchProgressPrompt(ctx?.originalPrompt ?? userMessage ?? "Continue the original request") });
+    checkpoint();
 
     if (errorStreak >= ERROR_STREAK_LIMIT) {
       const note =
         `I hit repeated errors writing files (${errorStreak} rounds in a row) without making progress, so I stopped ` +
         `instead of looping. This happens when a file's content isn't coming through correctly. Your deployed game is ` +
         `unchanged and safe. Please start a fresh chat for this game and describe the change again — it'll apply cleanly.`;
+      outcome = "interrupted";
+      reason = note;
       await send({ type: "text", data: `\n\n⚠️ ${note}` });
       const stopMsg: Message = { role: "assistant", content: `⚠️ ${note}` };
       newMessages.push(stopMsg);
-      onCheckpoint?.(newMessages);
+      checkpoint();
       break;
     }
   }
@@ -479,5 +564,11 @@ export async function runAgentTurn(
   if (infraRequests.length === 0) {
     await send({ type: "done", data: "" });
   }
-  return { newMessages, infraRequests, tokenUsage };
+  tag();
+  if (outcome === "interrupted" && reason && !newMessages.some((message) => message.content.includes(reason!))) {
+    newMessages.push({ role: "assistant", content: reason, ts: Date.now(), turnId: ctx?.turnId });
+    checkpoint();
+    await send({ type: "text", data: `\n${reason}` });
+  }
+  return { newMessages, infraRequests, tokenUsage, outcome, reason: reason ? taskText(reason, 500, config.apiKey) : undefined };
 }

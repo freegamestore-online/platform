@@ -9,6 +9,7 @@ const INTERNAL_TOKEN = "internal-secret";
 function mockDb(sessions = ["sess1", "sess2"]) {
   const statements: string[] = [];
   const db = {
+    batch: vi.fn().mockResolvedValue([]),
     prepare: vi.fn((sql: string) => {
       statements.push(sql);
       return {
@@ -78,6 +79,8 @@ describe("agent: DELETE /v1/account", () => {
       expect.stringContaining("agent_sessions"),
       expect.stringContaining("user_api_keys"),
       expect.stringContaining("complimentary_grants"),
+      expect.stringContaining("voice_usage"),
+      expect.stringContaining("voice_cancellations"),
       expect.stringContaining("rate_limits"),
     ]);
   });

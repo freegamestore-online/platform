@@ -11,6 +11,7 @@ export interface SessionRouteHandlers {
   chat(request: Request): Promise<Response>;
   status(request: Request): Promise<Response>;
   files(request: Request): Promise<Response>;
+  workspace(request: Request): Promise<Response>;
   history(request: Request): Promise<Response>;
   errors(request: Request): Promise<Response>;
   import(request: Request): Promise<Response>;
@@ -80,6 +81,9 @@ export async function routeSessionRequest(request: Request, deps: SessionRouterD
         return await handlers.chat(request);
       case "GET /status":
         return await handlers.status(request);
+      case "GET /workspace":
+      case "POST /workspace":
+        return await handlers.workspace(request);
       case "GET /files":
         return await handlers.files(request);
       case "GET /history":

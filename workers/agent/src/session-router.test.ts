@@ -7,6 +7,7 @@ function setup() {
     chat: vi.fn(async () => new Response("chat")),
     status: vi.fn(async () => new Response("status")),
     files: vi.fn(async () => new Response("files")),
+    workspace: vi.fn(async () => new Response("workspace")),
     history: vi.fn(async () => new Response("history")),
     errors: vi.fn(async () => new Response("errors")),
     import: vi.fn(async () => new Response("import")),
@@ -27,8 +28,7 @@ function setup() {
 }
 
 describe("routeSessionRequest — internal wipe (#459)", () => {
-  const wipe = (headers: Record<string, string>, method = "POST") =>
-    new Request(`https://do${INTERNAL_WIPE_PATH}`, { method, headers });
+  const wipe = (headers: Record<string, string>, method = "POST") => new Request(`https://do${INTERNAL_WIPE_PATH}`, { method, headers });
 
   it("wipes with the shared secret and no session owner, without claiming the session", async () => {
     const { deps, handlers, rows } = setup();
@@ -92,6 +92,8 @@ describe("routeSessionRequest", () => {
 
   it("turns a rejecting handler into a JSON 500 with CORS headers on every route (#85)", async () => {
     const routes: [string, string, keyof SessionRouteHandlers][] = [
+      ["GET", "/workspace", "workspace"],
+      ["POST", "/workspace", "workspace"],
       ["POST", "/chat", "chat"],
       ["GET", "/status", "status"],
       ["GET", "/files", "files"],

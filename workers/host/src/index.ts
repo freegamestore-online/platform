@@ -18,6 +18,7 @@ import {
   corsHeaders,
 } from "./analytics";
 import { applyStrictCsp, cspReportResponse } from "./csp";
+import { isBrowserPreviewHost, serveBrowserPreview } from "./browser-preview";
 import {
   buildSyntheticVersion,
   contentType,
@@ -76,6 +77,7 @@ export default {
       const host = req.headers.get("host") ?? url.host;
 
       const cleaned = host.toLowerCase().split(":")[0];
+      if (isBrowserPreviewHost(cleaned)) return await serveBrowserPreview(req);
       const dot = cleaned.indexOf(".");
       const slug = dot > 0 ? cleaned.slice(0, dot) : "";
 

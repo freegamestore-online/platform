@@ -6,6 +6,7 @@ import { handleAccountDelete } from "./account";
 import { handleAdminCompApi } from "./admin-comp";
 import { getConfig } from "./config";
 import { rejectCrossSite } from "./csrf";
+import { handleVoiceApi } from "./voice";
 import { handleKeysApi } from "./keys";
 import { handleKidify } from "./kidify";
 import { handleSessionsApi, isOrgAdmin, resolveUser } from "./sessions";
@@ -109,6 +110,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (sessionsResp) return sessionsResp;
 
   // Per-user AI-key vault (D1, encrypted) — /v1/keys/status, /v1/keys/:provider
+  const voiceResp = await handleVoiceApi(request, env, corsHeaders(request, config.domain), ctx);
+  if (voiceResp) return voiceResp;
+
   const keysResp = await handleKeysApi(request, env, corsHeaders(request, config.domain));
   if (keysResp) return keysResp;
 
@@ -137,7 +141,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
 
   // Routes: /session/:id/chat, /session/:id/status, /session/:id/files,
   // /session/:id/import (bind to an existing game), /session/:id/reset, …
-  const match = path.match(/^\/session\/([a-zA-Z0-9_-]{1,64})\/(chat|status|files|history|errors|reset|import|push-subscribe)$/);
+  const match = path.match(/^\/session\/([a-zA-Z0-9_-]{1,64})\/(chat|status|files|history|errors|reset|import|push-subscribe|workspace)$/);
   if (!match) {
     return new Response(JSON.stringify({ error: "not found", hint: "Use /session/:id/chat" }), {
       status: 404,

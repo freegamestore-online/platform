@@ -1,3 +1,4 @@
+import type { SearchActivityResult } from "../../../../contracts/coder/v1/activity";
 /** Unified types across AI providers */
 
 export type Provider = "anthropic" | "openai" | "google" | "github" | "openrouter";
@@ -26,6 +27,7 @@ export interface ToolResult {
   id: string;
   content: string;
   isError?: boolean;
+  searchResult?: SearchActivityResult;
 }
 
 export interface TokenUsage {
@@ -34,7 +36,7 @@ export interface TokenUsage {
 }
 
 export interface StreamEvent {
-  type: "text" | "tool_call" | "tool_result" | "done" | "error" | "usage";
+  type: "text" | "tool_call" | "tool_result" | "done" | "error" | "usage" | "task" | "tool_progress";
   /** For text: the delta. For tool_call: JSON of ToolCall. For usage: JSON of TokenUsage. */
   data: string;
   /** error only: the provider's HTTP status, when the failure had one. */
@@ -71,5 +73,6 @@ export interface Message {
   /** Epoch ms when the message was appended. Absent on messages stored before
    *  timestamps shipped. Adapters rebuild provider payloads field-by-field, so
    *  this never reaches a provider API. */
+  turnId?: string;
   ts?: number;
 }

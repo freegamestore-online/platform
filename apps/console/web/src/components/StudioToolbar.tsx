@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Project, useAgent } from '../hooks/useAgent';
 import type { useKeys } from '../hooks/useKeys';
+import type { SpeechState } from '../hooks/useSpeech';
 import { StudioSettingsDialog } from './StudioSettingsDialog';
 import { Button, buttonClass } from './ui';
 
@@ -20,6 +21,7 @@ interface StudioToolbarProps {
   setSettingsOpen: (v: boolean) => void;
   setPickerOpen: (v: boolean) => void;
   keys: ReturnType<typeof useKeys>;
+  speech?: SpeechState;
 }
 
 export function StudioToolbar({
@@ -36,6 +38,7 @@ export function StudioToolbar({
   setSettingsOpen,
   setPickerOpen,
   keys,
+  speech,
 }: StudioToolbarProps) {
   return (
     <>
@@ -154,6 +157,7 @@ export function StudioToolbar({
         temperature={temperature}
         setTemperature={setTemperature}
         keys={keys}
+        speech={speech}
       />
     </>
   );
