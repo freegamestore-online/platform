@@ -372,7 +372,8 @@ async function start(files) {
   document.querySelector('#preview-bootstrap-style')?.remove();
   document.querySelector('#preview-starting')?.remove();
   document.body.append(...app.body.childNodes);
-  for (const node of app.head.childNodes) document.head.append(node);
+  // Moving nodes mutates childNodes; snapshot it so fonts and styles are not skipped.
+  for (const node of [...app.head.childNodes]) document.head.append(node);
   if (hasStyles) {
     // v4.1.18's automatic core injection checks for the raw @import substring,
     // including comments. Always supply one real import before it initializes.
