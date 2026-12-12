@@ -2,8 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 // Public ESM also runs unchanged in the isolated preview origin.
 const runtimePath = '../../public/preview/files.js';
-const { readProject, resolveLocal, previewCss, packageStylesheetPath, expandPackageStylesheet } =
-  await import(runtimePath);
+const {
+  readProject,
+  resolveLocal,
+  previewCss,
+  packageStylesheetPath,
+  expandPackageStylesheet,
+  installPreviewCoreStyle,
+} = await import(runtimePath);
 
 describe('browser workspace source resolution', () => {
   const files = {
@@ -188,4 +194,23 @@ it('still refuses actual recursive package stylesheet imports', async () => {
       source: '@import "loop.css";',
     })),
   ).rejects.toThrow('Circular package stylesheet import: loop.css');
+});
+
+it('places one real Tailwind core import ahead of SDK documentation before compiler startup', () => {
+  const page = document.implementation.createHTMLDocument('Game preview');
+  const project = page.createElement('style');
+  project.type = 'text/tailwindcss';
+  project.textContent = previewCss(`/* SDK docs: @import "@freegamestore/games/theme.css"; */
+@theme { --color-paper: white; }`);
+  page.head.append(project);
+  // The pinned browser compiler treats any raw @import substring as proof the
+  // core exists, so a commented SDK example alone suppresses its auto-injection.
+  expect(project.textContent).toContain('@import');
+  installPreviewCoreStyle(page);
+  installPreviewCoreStyle(page);
+  const styles = page.querySelectorAll('style[type="text/tailwindcss"]');
+  expect(styles).toHaveLength(2);
+  expect(styles[0]!.textContent).toBe('@import "tailwindcss";');
+  expect(styles[1]).toBe(project);
+  expect(styles[1]!.textContent).toContain('--color-paper: white');
 });

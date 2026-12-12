@@ -1,6 +1,7 @@
 import {
   assertPackageExport,
   expandPackageStylesheet,
+  installPreviewCoreStyle,
   packageName,
   packageStylesheetPath,
   publicAsset,
@@ -331,10 +332,15 @@ async function start(files) {
     attributeFilter: attributes,
   });
   window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+  // Loading-screen declarations must not override the game's inherited tokens/font.
+  document.querySelector('#preview-bootstrap-style')?.remove();
   document.querySelector('#preview-starting')?.remove();
   document.body.append(...app.body.childNodes);
   for (const node of app.head.childNodes) document.head.append(node);
   if (hasStyles) {
+    // v4.1.18's automatic core injection checks for the raw @import substring,
+    // including comments. Always supply one real import before it initializes.
+    installPreviewCoreStyle(document);
     await new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = TAILWIND;

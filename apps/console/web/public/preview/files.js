@@ -243,3 +243,13 @@ export async function expandPackageStylesheet(css, resolveImport, stack = []) {
   }
   return css;
 }
+
+/** Tailwind browser must see an actual core import even when SDK comments contain @import examples. */
+export function installPreviewCoreStyle(document) {
+  if (document.getElementById('preview-tailwind-core')) return;
+  const core = document.createElement('style');
+  core.id = 'preview-tailwind-core';
+  core.type = 'text/tailwindcss';
+  core.textContent = '@import "tailwindcss";';
+  document.head.prepend(core);
+}

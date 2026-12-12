@@ -129,6 +129,10 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
     // `running` confirms module startup. Tailwind's browser compiler and React
     // can still be flushing styles, so assert the real starter/SDK presentation
     // before accepting the screenshot or interacting with the game shell.
+    await expect(frame.locator('#preview-bootstrap-style')).toHaveCount(0);
+    await expect(frame.locator('style#preview-tailwind-core[type="text/tailwindcss"]')).toHaveText(
+      '@import "tailwindcss";',
+    );
     const body = frame.locator('body');
     const shell = frame.locator('#root > div').first();
     await expect(body).toHaveCSS('font-family', /Manrope/, { timeout: 30000 });
