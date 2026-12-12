@@ -1,0 +1,42 @@
+name: Diagnose all preview engines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose-preview-engines
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/console
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/console/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: cd web && pnpm build
+      - run: cd web && pnpm exec playwright install --with-deps chromium
+      - name: Diagnose canonical rendering without deploying
+        run: cd web && pnpm exec playwright test --config playwright.config.ts e2e/workspace.spec.ts
+        env:
+          FGS_PREVIEW_ALL_ENGINES: '1'
+          PREVIEW_ASSETS: ${{ github.workspace }}/apps/console/web/dist
+      - name: Retain diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: preview-engine-diagnostics
+          path: apps/console/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7

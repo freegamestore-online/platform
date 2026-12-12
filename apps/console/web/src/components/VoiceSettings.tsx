@@ -139,7 +139,7 @@ export function VoiceSettings({
         <button
           type="button"
           onClick={speech.cancel}
-          disabled={!speech.speakingId && !localLoading}
+          disabled={!speech.speakingId && !localLoading && !speech.pendingReply}
           className={`${field} cursor-pointer disabled:cursor-default disabled:opacity-50`}
         >
           Stop voice
@@ -223,6 +223,11 @@ export function VoiceSettings({
             : local
               ? 'Local voice needs browser audio and Web Worker support. Choose browser or API voice.'
               : 'API audio playback is unavailable in this browser.'}
+        </p>
+      )}
+      {speech.pendingReply && (
+        <p role="status" className="m-0 text-xs text-muted">
+          Waiting for the displayed reply…
         </p>
       )}
       {speech.loading && (

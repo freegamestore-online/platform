@@ -85,6 +85,8 @@ interface Playback {
   finish?: () => void;
 }
 export interface SpeechState {
+  /** A completed reply is awaiting its visible rewrite before automatic narration. */
+  pendingReply?: boolean;
   enabled: boolean;
   supported: boolean;
   browserSupported: boolean;

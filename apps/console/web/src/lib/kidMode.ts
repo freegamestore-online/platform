@@ -123,28 +123,49 @@ function saveCache(c: Map<string, string>): void {
 // Cache hits skip this gate entirely.
 const MAX_CONCURRENT = 3;
 let active = 0;
-const waiters: (() => void)[] = [];
-function acquire(): Promise<void> {
-  return new Promise((resolve) => {
+const waiters: Array<{ grant: () => void; abort: () => void }> = [];
+const cancelled = () => new DOMException('Kid version cancelled.', 'AbortError');
+function acquire(signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(cancelled());
+      return;
+    }
     if (active < MAX_CONCURRENT) {
       active++;
       resolve();
-    } else {
-      waiters.push(resolve);
+      return;
     }
+    const waiter = {
+      grant: () => {
+        signal?.removeEventListener('abort', waiter.abort);
+        resolve();
+      },
+      abort: () => {
+        const index = waiters.indexOf(waiter);
+        if (index >= 0) waiters.splice(index, 1);
+        reject(cancelled());
+      },
+    };
+    waiters.push(waiter);
+    signal?.addEventListener('abort', waiter.abort, { once: true });
   });
 }
 function release(): void {
   const next = waiters.shift();
-  if (next)
-    next(); // hand the slot straight to the next waiter (active unchanged)
+  if (next) next.grant();
   else active = Math.max(0, active - 1);
 }
 
 /** Fetch (or recall) the kid-friendly version of one assistant message. Returns
  *  "" if the rewrite is empty; throws on network/model error so the caller can
  *  fall back to the technical original. */
-export async function fetchKidVersion(text: string, mode: KidMode): Promise<string> {
+export async function fetchKidVersion(
+  text: string,
+  mode: KidMode,
+  signal?: AbortSignal,
+): Promise<string> {
+  if (signal?.aborted) throw cancelled();
   const key = cacheKey(text, mode.age, mode.vibe);
   const c = loadCache();
   const hit = c.get(key);
@@ -154,16 +175,19 @@ export async function fetchKidVersion(text: string, mode: KidMode): Promise<stri
     return hit;
   }
 
-  await acquire();
+  await acquire(signal);
   try {
+    if (signal?.aborted) throw cancelled();
     const res = await fetch(`${AGENT_URL}/kidify`, {
       method: 'POST',
       credentials: 'include',
+      signal,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, age: mode.age, vibe: mode.vibe }),
     });
     if (!res.ok) throw new Error(`kidify ${res.status}`);
     const data = (await res.json()) as { kid?: string };
+    if (signal?.aborted) throw cancelled();
     const kid = (data.kid ?? '').trim();
     c.set(key, kid);
     saveCache(c);

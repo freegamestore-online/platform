@@ -61,6 +61,8 @@ export function useAgent(ownerId?: string | null) {
     scopeRef.current = { ownerId, sessionId, generation: scopeRef.current.generation + 1 };
   }
   const [tasks, setTasks] = useState<PromptTask[]>([]);
+  // Only a task observed on this browser's accepted chat stream can trigger narration.
+  const [acceptedTurnId, setAcceptedTurnId] = useState<string | null>(null);
   const [recovering, setRecovering] = useState(false);
   const [needsRecovery, setNeedsRecovery] = useState(false);
   const needsRecoveryRef = useRef(false);
@@ -146,6 +148,7 @@ export function useAgent(ownerId?: string | null) {
     setRecovering(false);
     blockRecovery(false);
     setTasks([]);
+    setAcceptedTurnId(null);
     setMessages(DEFAULT_MESSAGES);
     setVisibleCount(INITIAL_VISIBLE);
     commitDeployState(null);
@@ -519,6 +522,7 @@ export function useAgent(ownerId?: string | null) {
         ownerRef.current === streamOwner &&
         scopeRef.current.generation === streamGeneration;
       isStreamingRef.current = true;
+      setAcceptedTurnId(null);
       let accepted = false;
       let taskStatus: PromptTask['status'] | undefined;
       let turnId = `pending-${crypto.randomUUID()}`;
@@ -666,6 +670,7 @@ export function useAgent(ownerId?: string | null) {
                     typeof evt.data === 'string' ? JSON.parse(evt.data) : evt.data,
                   );
                   if (task) {
+                    setAcceptedTurnId(task.id);
                     taskStatus = task.status;
                     turnIds.add(task.id);
                     turnId = task.id;
@@ -788,6 +793,7 @@ export function useAgent(ownerId?: string | null) {
     historyLoaded: !!sessionId && historyLoadedFor === sessionId,
     messages,
     tasks,
+    acceptedTurnId,
     recovering,
     needsRecovery,
     visibleCount,

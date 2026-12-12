@@ -72,6 +72,7 @@ describe('prompt task and reconnect safety', () => {
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(result.current.tasks[0]?.id).toBe(ID);
+    expect(result.current.acceptedTurnId).toBe(ID);
     expect(result.current.messages.filter((message) => message.role === 'user')).toEqual([
       { role: 'user', content: 'fix controls', turnId: ID },
     ]);
@@ -104,6 +105,7 @@ describe('prompt task and reconnect safety', () => {
       false,
     );
     expect(result.current.tasks[0]?.status).toBe('completed');
+    expect(result.current.acceptedTurnId).toBeNull();
   });
 
   it('restores and follows an active run on reload without a chat request', async () => {
@@ -127,6 +129,7 @@ describe('prompt task and reconnect safety', () => {
     });
     expect(result.current.isStreaming).toBe(false);
     expect(result.current.tasks[0]?.status).toBe('completed');
+    expect(result.current.acceptedTurnId).toBeNull();
     expect(fetcher.mock.calls.every(([url]) => String(url).endsWith('/history'))).toBe(true);
   });
 

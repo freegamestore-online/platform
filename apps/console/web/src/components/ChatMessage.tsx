@@ -5,13 +5,14 @@
  *  technical message. The rewrite is fetched lazily from the agent's free tier
  *  and cached; the original is always what's really in the transcript. */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   activityLabel,
   readActivity,
   type ToolActivity,
 } from '../../../../../contracts/coder/v1/activity';
-import { fetchKidVersion, type KidMode } from '../lib/kidMode';
+import { useReplyProjection } from '../hooks/useReplyProjection';
+import type { KidMode } from '../lib/kidMode';
 import { Markdown } from './Markdown';
 import { cn } from './ui/cn';
 
@@ -39,6 +40,11 @@ export function ChatMessage({
   canSpeak,
   speaking,
   onSpeak,
+  scope = 'default',
+  autoReadToken,
+  onAutoSpeak,
+  onStopSpeaking,
+  onViewChange,
 }: {
   role: string;
   content: string;
@@ -49,53 +55,50 @@ export function ChatMessage({
   activity?: ToolActivity;
   canSpeak?: boolean;
   speaking?: boolean;
-  onSpeak?: () => void;
+  onSpeak?: (text: string) => void;
+  scope?: string;
+  autoReadToken?: string | null;
+  onAutoSpeak?: (text: string) => void;
+  onStopSpeaking?: () => void;
+  onViewChange?: () => void;
 }) {
   const useMarkdown = role === 'assistant';
   const kidEligible = role === 'assistant' && !!kid?.enabled && !live && content.trim().length > 12;
 
-  const [kidText, setKidText] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [showOriginal, setShowOriginal] = useState(false);
-  const reqRef = useRef(0);
-
-  // Fetch (or recall) the kid rewrite whenever the message text or the chosen
-  // age/vibe changes. reqRef guards against a stale response overwriting a newer
-  // one (content can change as a streamed message settles).
-  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on kid.age/vibe, not the kid object — its identity can change every render, which would refetch the rewrite in a loop.
+  const projection = useReplyProjection(content, kid, kidEligible, scope);
+  const { canToggle, showingKid } = projection;
+  const callbacks = useRef({ speaking, onStopSpeaking, onAutoSpeak });
+  callbacks.current = { speaking, onStopSpeaking, onAutoSpeak };
+  const previousProjection = useRef(projection.identity);
   useEffect(() => {
-    if (!kidEligible || !kid) {
-      setKidText(null);
-      return;
+    if (previousProjection.current !== projection.identity && callbacks.current.speaking)
+      callbacks.current.onStopSpeaking?.();
+    previousProjection.current = projection.identity;
+  }, [projection.identity]);
+  useEffect(
+    () => () => {
+      if (callbacks.current.speaking) callbacks.current.onStopSpeaking?.();
+    },
+    [],
+  );
+  const narrated = useRef<string | null>(null);
+  useEffect(() => {
+    if (autoReadToken && projection.ready && !live && narrated.current !== autoReadToken) {
+      narrated.current = autoReadToken;
+      callbacks.current.onAutoSpeak?.(projection.text);
     }
-    const id = ++reqRef.current;
-    setLoading(true);
-    fetchKidVersion(content, kid)
-      .then((k) => {
-        if (id === reqRef.current) setKidText(k || null);
-      })
-      .catch(() => {
-        if (id === reqRef.current) setKidText(null);
-      })
-      .finally(() => {
-        if (id === reqRef.current) setLoading(false);
-      });
-  }, [kidEligible, content, kid?.age, kid?.vibe]);
-
-  // A fresh message / mode change starts on the kid view again.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: content and kid.enabled are reset triggers, not values the effect reads.
-  useEffect(() => {
-    setShowOriginal(false);
-  }, [content, kid?.enabled]);
-
-  const canToggle = kidEligible && !!kidText;
-  const showingKid = canToggle && !showOriginal;
+  }, [autoReadToken, projection.ready, projection.text, live]);
+  const toggleView = () => {
+    onViewChange?.();
+    if (speaking) onStopSpeaking?.();
+    projection.toggle();
+  };
 
   function onClick(e: React.MouseEvent) {
     if (!canToggle) return;
     // Don't hijack taps on links inside the rendered markdown.
     if ((e.target as HTMLElement).closest('a, button, details')) return;
-    setShowOriginal((v) => !v);
+    toggleView();
   }
 
   const search =
@@ -122,7 +125,7 @@ export function ChatMessage({
           ? (e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
-                setShowOriginal((v) => !v);
+                toggleView();
               }
             }
           : undefined
@@ -164,14 +167,15 @@ export function ChatMessage({
         </>
       ) : showingKid ? (
         <>
-          <div className="whitespace-pre-wrap">{kidText}</div>
+          <div className="whitespace-pre-wrap">{projection.text}</div>
           <Hint label="🧸 kid mode — tap for the grown-up version" />
         </>
       ) : useMarkdown ? (
         <>
           <Markdown text={content} />
           {canToggle && <Hint label="tap for the kid version" />}
-          {kidEligible && !kidText && loading && <Hint label="✨ making a kid version…" />}
+          {projection.loading && <Hint label="✨ making a kid version…" />}
+          {projection.failed && <Hint label="Kid version unavailable — showing the original." />}
         </>
       ) : (
         content
@@ -183,7 +187,7 @@ export function ChatMessage({
           title={speaking ? 'Stop speaking' : 'Speak this message'}
           onClick={(event) => {
             event.stopPropagation();
-            onSpeak?.();
+            onSpeak?.(projection.text);
           }}
           onKeyDown={(event) => event.stopPropagation()}
           className="mt-1 min-h-9 min-w-9 rounded-md bg-transparent text-muted hover:text-accent"

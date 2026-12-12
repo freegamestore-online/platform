@@ -15,6 +15,7 @@ import { Button, buttonClass } from '../components/ui';
 import { WorkspacePreview } from '../components/WorkspacePreview';
 import { type AIConfig, useAgent } from '../hooks/useAgent';
 import { useAuth } from '../hooks/useAuth';
+import { useAutoReplySpeech } from '../hooks/useAutoReplySpeech';
 import { UUID_RE, useCreateRouteSync } from '../hooks/useCreateRouteSync';
 import { useKeys } from '../hooks/useKeys';
 import { useLegacyDeepLinkMigration } from '../hooks/useLegacyDeepLinkMigration';
@@ -108,41 +109,28 @@ export function Create() {
     navigate,
   });
 
-  const speechRunRef = useRef<{ scope: string; streaming: boolean }>({
+  const autoSpeech = useAutoReplySpeech({
     scope: queueScope,
-    streaming: false,
+    acceptedTurnId: agent.acceptedTurnId,
+    messages: agent.messages,
+    tasks: agent.tasks ?? [],
+    streaming: agent.isStreaming,
+    recovering: agent.recovering,
+    blocked: agent.needsRecovery,
+    enabled: speech.enabled,
+    autoSpeak: speech.autoSpeak,
+    supported: speech.supported,
+    preference: JSON.stringify([
+      speech.mode,
+      speech.apiVoice,
+      speech.voiceURI,
+      speech.kokoroDevice,
+      speech.kokoroVoice,
+      kidMode,
+    ]),
+    speak: speech.speak,
+    cancel: speech.cancel,
   });
-  useEffect(() => {
-    const previous = speechRunRef.current;
-    speechRunRef.current = { scope: queueScope, streaming: agent.isStreaming };
-    if (
-      previous.scope !== queueScope ||
-      !previous.streaming ||
-      agent.isStreaming ||
-      agent.recovering ||
-      !speech.enabled ||
-      !speech.autoSpeak ||
-      !speech.supported
-    )
-      return;
-    const message = [...agent.messages]
-      .reverse()
-      .find((entry) => entry.role === 'assistant' && entry.content.trim());
-    if (message)
-      void speech.speak(
-        `${queueScope}:${message.turnId ?? 'legacy'}:${agent.messages.indexOf(message)}`,
-        message.content,
-      );
-  }, [
-    queueScope,
-    agent.isStreaming,
-    agent.recovering,
-    agent.messages,
-    speech.enabled,
-    speech.autoSpeak,
-    speech.supported,
-    speech.speak,
-  ]);
 
   // Restore the open session's transcript, deploy state and token totals from
   // the agent whenever the open project changes (open from My Games / picker /
@@ -560,7 +548,18 @@ export function Create() {
             setSettingsOpen={setSettingsOpen}
             setPickerOpen={setPickerOpen}
             keys={keys}
-            speech={speech}
+            speech={{
+              ...speech,
+              pendingReply: !!autoSpeech.target,
+              cancel: () => {
+                autoSpeech.clear();
+                speech.cancel();
+              },
+              speak: (id, text) => {
+                autoSpeech.clear();
+                speech.speak(id, text);
+              },
+            }}
           />
           <StatusBar
             isStreaming={agent.isStreaming}
@@ -630,17 +629,24 @@ export function Create() {
               return agent.messages.slice(start).map((m, i) => {
                 const idx = start + i;
                 const live = agent.isStreaming && idx === lastIdx && m.role === 'assistant';
+                const messageKey = `${queueScope}:${m.turnId ?? 'legacy'}:${idx}`;
                 return (
                   <ChatMessage
-                    key={idx}
+                    key={messageKey}
+                    scope={messageKey}
                     role={m.role}
                     content={m.content}
                     activity={m.activity}
                     canSpeak={speech.supported && speech.enabled}
-                    speaking={speech.speakingId === `${queueScope}:${m.turnId ?? 'legacy'}:${idx}`}
-                    onSpeak={() => {
-                      void speech.speak(`${queueScope}:${m.turnId ?? 'legacy'}:${idx}`, m.content);
+                    speaking={speech.speakingId === messageKey}
+                    onSpeak={(text) => {
+                      autoSpeech.clear();
+                      speech.speak(messageKey, text);
                     }}
+                    onStopSpeaking={speech.cancel}
+                    onViewChange={autoSpeech.clear}
+                    autoReadToken={autoSpeech.target === messageKey ? messageKey : null}
+                    onAutoSpeak={(text) => autoSpeech.speak(messageKey, text)}
                     kid={kidMode}
                     live={live}
                   />

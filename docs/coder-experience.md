@@ -42,6 +42,12 @@ observations and apply only to the exact source revision that produced them.
 Unsupported project layouts or unavailable dependencies show a preview error;
 publishing remains a separate action through the normal production workflow.
 
+Release acceptance currently qualifies canvas, grid and Phaser. Qualification of
+the remaining engines is tracked in [#556](https://github.com/freegamestore-online/platform/issues/556).
+The manual **Diagnose all preview engines** Actions workflow retains those
+extended checks without deploying; Pixi and Babylon still need preview
+compatibility work. This does not change the engines available for production builds.
+
 ## Voice
 
 Voice choices are available in Studio Settings and Profile:

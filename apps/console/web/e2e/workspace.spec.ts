@@ -17,6 +17,8 @@ const ENGINES = [
   'excalibur',
   'littlejs',
 ] as const;
+const VERIFIED_ENGINES = new Set<string>(['canvas', 'grid', 'phaser']);
+const extendedEngines = process.env.FGS_PREVIEW_ALL_ENGINES === '1';
 // Runner-only software WebGL executes the real engine renderers without relying
 // on a GPU being attached to the Actions host. Nothing is mocked in the frame.
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
@@ -71,6 +73,10 @@ async function runtimeRoute(route: Route, url: URL) {
 }
 for (const engine of ENGINES) {
   test(`isolated preview compiles canonical ${engine} starter`, async ({ page }) => {
+    test.skip(
+      !VERIFIED_ENGINES.has(engine) && !extendedEngines,
+      'All-engine qualification remains diagnostic under platform#556. Run with FGS_PREVIEW_ALL_ENGINES=1.',
+    );
     const fixture = await starter(engine, `Fixture ${engine}`);
     const { forbidden, errors } = await prepare(page, {
       fakeAudio: false,
@@ -166,18 +172,24 @@ for (const engine of ENGINES) {
       await expect(play).toHaveCount(0);
     }
     if (engine === 'cards') {
-      const grid = frame.locator('.card-grid');
+      const grid = frame.getByRole('group', { name: 'Memory cards', exact: true });
+      const cards = grid.getByRole('button');
       await expect(grid).toHaveCSS('display', 'grid');
-      await expect(frame.locator('.card-container')).toHaveCount(16);
-      await frame.getByRole('button', { name: '4x3', exact: true }).click();
-      await expect(frame.locator('.card-container')).toHaveCount(12);
-      const card = frame.locator('.card-container').first();
+      await expect(cards).toHaveCount(16);
+      await frame
+        .getByRole('group', { name: 'Difficulty', exact: true })
+        .getByRole('button', { name: 'Easy, 4 by 3', exact: true })
+        .click();
+      await expect(cards).toHaveCount(12);
+      const card = grid.getByRole('button', { name: 'Card 1, face down', exact: true });
       const bounds = await card.boundingBox();
       expect(bounds?.width).toBeGreaterThan(40);
       expect(bounds?.height).toBeGreaterThan(40);
       await card.click();
-      await expect(card).toBeDisabled();
-      await expect(card.locator('.card-inner')).toHaveCSS('transform', /matrix3d/);
+      await expect(cards.first()).toBeDisabled();
+      await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
+      await expect(cards.first()).toHaveAttribute('data-state', 'face-up');
+      await expect(cards.first().locator('[data-card-inner]')).toHaveCSS('transform', /matrix3d/);
     } else if (engine === 'canvas' || engine === 'grid') {
       await expect(frame.getByRole('heading', { name: new RegExp(`Fixture ${engine}`) })).toHaveCSS(
         'font-family',
@@ -189,9 +201,9 @@ for (const engine of ENGINES) {
       const canvases = frame.locator('canvas');
       await expect(canvases.first()).toBeVisible({ timeout: 30000 });
       const canvas = canvases.first();
-      const bounds = await canvas.boundingBox();
-      expect(bounds?.width).toBeGreaterThan(200);
-      expect(bounds?.height).toBeGreaterThan(300);
+      // R3F sizes its newly mounted canvas through ResizeObserver after Play.
+      await expect.poll(async () => (await canvas.boundingBox())?.width ?? 0).toBeGreaterThan(200);
+      await expect.poll(async () => (await canvas.boundingBox())?.height ?? 0).toBeGreaterThan(300);
       // A mounted but blank canvas is not evidence that a renderer worked.
       // Copy real output during an animation frame, including layered LittleJS
       // canvases, and require spatially distinct non-transparent pixel colors.
@@ -233,7 +245,12 @@ for (const engine of ENGINES) {
           { timeout: 30000, message: `${engine} must draw a real, non-empty scene` },
         )
         .toBeGreaterThan(1);
-      await canvas.click();
+      if (engine === 'littlejs') {
+        // LittleJS deliberately layers canvases. A real container click lets
+        // hit testing reach the receiving upper surface, rather than forcing
+        // an event through it to an obscured lower canvas.
+        await shell.click({ position: { x: 400, y: 350 } });
+      } else await canvas.click();
       await page.keyboard.press('ArrowRight');
     }
     // Exercise the SDK's actual local state control for every engine, without

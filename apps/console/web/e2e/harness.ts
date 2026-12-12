@@ -79,6 +79,7 @@ export type HarnessOptions = {
   browserSpeech?: boolean;
   fakeAudio?: boolean;
   fakeKokoro?: boolean;
+  kidMode?: boolean;
 };
 
 /** Fail closed: every service request is fulfilled locally or aborted. */
@@ -196,7 +197,7 @@ export async function prepare(page: Page, options: HarnessOptions = {}) {
     return route.abort();
   });
   await page.addInitScript(
-    ({ owner, projectId, browserSpeech, fakeAudio, fakeKokoro }) => {
+    ({ owner, projectId, browserSpeech, fakeAudio, fakeKokoro, kidMode }) => {
       if (location.origin !== 'https://console.freegamestore.online') return;
       localStorage.setItem(`fgs_current_project:${owner}`, projectId);
       localStorage.setItem('fgs_provider', 'anthropic');
@@ -204,7 +205,7 @@ export async function prepare(page: Page, options: HarnessOptions = {}) {
       // exercise the original technical replies and must not request rewrites.
       localStorage.setItem(
         'stores-kid-mode',
-        JSON.stringify({ enabled: false, age: '8', vibe: 'funny' }),
+        JSON.stringify({ enabled: kidMode, age: '8', vibe: 'funny' }),
       );
       const counters = {
         native: [] as string[],
@@ -329,6 +330,7 @@ export async function prepare(page: Page, options: HarnessOptions = {}) {
       browserSpeech: options.browserSpeech !== false,
       fakeAudio: options.fakeAudio !== false,
       fakeKokoro: options.fakeKokoro === true,
+      kidMode: options.kidMode === true,
     },
   );
   return { errors, forbidden };
