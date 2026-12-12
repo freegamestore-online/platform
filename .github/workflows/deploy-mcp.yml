@@ -8,6 +8,9 @@ on:
       - contracts/registry-ownership/**
       - contracts/handoff-delivery/**
       - contracts/canary-session/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/deploy-mcp.yml
   workflow_dispatch:
 

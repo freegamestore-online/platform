@@ -10,6 +10,9 @@ on:
       - contracts/registry-ownership/**
       - contracts/cross-site/**
       - contracts/handoff-delivery/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/deploy-agent.yml
   workflow_dispatch:
 

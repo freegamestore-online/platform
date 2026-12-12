@@ -26,6 +26,15 @@ for (const file of readdirSync(workflows).filter((f) => /^deploy-.*\.yml$/.test(
   const paths = [...yml.matchAll(/^ {6}- (\S+)$/gm)].map((m) => m[1]);
   const service = paths.find((p) => /^(apps|workers)\/[^/]+\/\*\*$/.test(p));
   if (!service) continue;
+  // Root workspace security patches must rebuild consumers even when their own
+  // source is unchanged. The Console has a separate nested workspace/lockfile.
+  if (service.startsWith('workers/') || service === 'apps/admin/**') {
+    test(`${file} redeploys when root installation inputs change`, () => {
+      for (const input of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']) {
+        assert.ok(paths.includes(input), `${file} misses root workspace input ${input}`);
+      }
+    });
+  }
   const used = new Set();
   for (const f of sourceFiles(join(root, service.replace('/**', '')))) {
     for (const m of readFileSync(f, 'utf8').matchAll(/['"](?:\.\.\/)+contracts\/([a-z0-9-]+)\//g)) {

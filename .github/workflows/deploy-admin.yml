@@ -13,6 +13,9 @@ on:
       - contracts/github-oidc/**
       - contracts/handoff-delivery/**
       - contracts/session-jwt/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/deploy-admin.yml
   workflow_dispatch:
 

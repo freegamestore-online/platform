@@ -27,7 +27,8 @@
       "vite": "^6.4.5",
       "undici": "^7.30.1",
       "sharp": "^0.35.5",
-      "@huggingface/transformers@3.8.1>onnxruntime-node": "-"
+      "@huggingface/transformers@3.8.1>onnxruntime-node": "-",
+      "ws@>=8.0.0 <8.23.0": "8.23.0"
     }
   }
 }

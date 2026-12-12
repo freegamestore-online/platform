@@ -11,6 +11,7 @@ on:
       - contracts/canary-session/**
       - contracts/github-oidc/**
       - contracts/handoff-delivery/**
+      - package.json
       - .github/workflows/deploy-auth.yml
   workflow_dispatch:
 
