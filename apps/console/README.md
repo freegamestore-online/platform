@@ -85,3 +85,14 @@ production var or secret.
 
 Push to `main` → GitHub Actions deploys via Cloudflare Pages. The worker uses the
 `CREATORS` + `SESSIONS` KV namespaces (`wrangler.toml`).
+
+## Local voice dependencies
+
+Kokoro voice runs only in the browser worker. The Console workspace removes
+`@huggingface/transformers@3.8.1`'s unused `onnxruntime-node` dependency with a
+narrow pnpm override. Transformers' browser export uses the pinned
+`onnxruntime-web` runtime; its Node runtime and native-binary installer (including
+`tar`) are not required. This workspace does not support running Kokoro inference
+in Node. Keep the pinned browser packages, model revision and local ONNX assets
+unchanged when adjusting this override, and verify the actual browser voice paths
+on GitHub Actions before release.
