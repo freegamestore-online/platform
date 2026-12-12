@@ -130,9 +130,9 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
     // can still be flushing styles, so assert the real starter/SDK presentation
     // before accepting the screenshot or interacting with the game shell.
     await expect(frame.locator('#preview-bootstrap-style')).toHaveCount(0);
-    await expect(frame.locator('style#preview-tailwind-core[type="text/tailwindcss"]')).toHaveText(
-      '@import "tailwindcss";',
-    );
+    await expect(
+      frame.locator('style#preview-tailwind-core[type="text/tailwindcss"]'),
+    ).toHaveJSProperty('textContent', '@import "tailwindcss";');
     const body = frame.locator('body');
     const shell = frame.locator('#root > div').first();
     await expect(body).toHaveCSS('font-family', /Manrope/, { timeout: 30000 });
@@ -161,12 +161,19 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
     // SDK's actual local state control instead of adding a test-only game UI.
     const mute = frame.getByRole('button', { name: 'Mute', exact: true });
     await expect(mute).toBeVisible();
+    await expect(mute).toHaveCSS('display', 'flex');
+    await expect(mute).toHaveCSS('min-width', '44px');
+    await expect(mute).toHaveCSS('min-height', '44px');
     const pressed = await mute.getAttribute('aria-pressed');
     expect(['true', 'false']).toContain(pressed);
     await mute.click();
     await expect(mute).toHaveAttribute('aria-pressed', pressed === 'true' ? 'false' : 'true');
     await mute.click();
     await expect(mute).toHaveAttribute('aria-pressed', pressed!);
+    // SDK 0.19.1 rounds the keyboard focus ring, not the idle transparent button.
+    await mute.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(mute).toBeFocused();
     await expect
       .poll(async () =>
         mute.evaluate((button) => parseFloat(getComputedStyle(button).borderRadius)),

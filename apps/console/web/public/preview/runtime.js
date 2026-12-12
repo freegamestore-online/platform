@@ -1,5 +1,6 @@
 import {
   assertPackageExport,
+  compiledStylesheetUrl,
   expandPackageStylesheet,
   installPreviewCoreStyle,
   packageName,
@@ -85,6 +86,7 @@ async function start(files) {
   send('status', { message: 'Preparing dependencies…' });
   const packages = new Map();
   const dependencyEntries = new Map();
+  const compiledStyles = new Map();
   async function packageInfo(name) {
     if (!packages.has(name)) {
       const range = dependencies[name];
@@ -137,6 +139,40 @@ async function start(files) {
               throw new Error(
                 `Cannot load dependency ${specifier} (${name}@${resolved}, HTTP ${response.status}). Imported by ${importer}. Check its published entry or network access. URL: ${url}`,
               );
+            // Some packages (including older FGS SDKs) use CSS modules. esm.sh
+            // extracts their matching rules beside the exact compiled module.
+            const stylesheet = compiledStylesheetUrl(
+              response.headers.get('X-ESM-Path'),
+              name,
+              resolved,
+            );
+            if (stylesheet && !compiledStyles.has(stylesheet)) {
+              compiledStyles.set(
+                stylesheet,
+                fetch(stylesheet, { credentials: 'omit', redirect: 'error' }).then(
+                  async (styles) => {
+                    if (styles.status === 404) return; // Most pure-JS packages have no extracted CSS.
+                    if (
+                      !styles.ok ||
+                      !/^text\/css(?:;|$)/i.test(styles.headers.get('Content-Type') ?? '')
+                    )
+                      throw new Error(
+                        `Cannot load compiled styles for ${specifier} (HTTP ${styles.status}).`,
+                      );
+                    const css = await styles.text();
+                    if (css.length > 512 * 1024)
+                      throw new Error(
+                        `Compiled styles for ${specifier} exceed the browser preview limit.`,
+                      );
+                    const style = document.createElement('style');
+                    style.dataset.previewDependency = stylesheet;
+                    style.textContent = css;
+                    document.head.append(style);
+                  },
+                ),
+              );
+            }
+            if (stylesheet) await compiledStyles.get(stylesheet);
             await response.arrayBuffer(); // Finish the entry download before module execution.
             return { specifier, importer, url };
           })

@@ -9,6 +9,7 @@ const {
   packageStylesheetPath,
   expandPackageStylesheet,
   installPreviewCoreStyle,
+  compiledStylesheetUrl,
 } = await import(runtimePath);
 
 describe('browser workspace source resolution', () => {
@@ -213,4 +214,23 @@ it('places one real Tailwind core import ahead of SDK documentation before compi
   expect(styles[0]!.textContent).toBe('@import "tailwindcss";');
   expect(styles[1]).toBe(project);
   expect(styles[1]!.textContent).toContain('--color-paper: white');
+});
+
+it('loads extracted CSS only beside the exact immutable esm.sh module build', () => {
+  const build = '/@freegamestore/games@0.19.1/X-ZHJlYWN0LWRvbUAxOS4zLjE/es2022/games.mjs';
+  expect(compiledStylesheetUrl(build, '@freegamestore/games', '0.19.1')).toBe(
+    'https://esm.sh/@freegamestore/games@0.19.1/X-ZHJlYWN0LWRvbUAxOS4zLjE/es2022/games.css',
+  );
+  for (const path of [
+    null,
+    'https://evil.test/styles.mjs',
+    '//evil.test/styles.mjs',
+    `${build}?redirect=evil`,
+    build.replace('0.19.1', '0.20.3'),
+    build.replace('/es2022/', '/../'),
+    build.replace('/es2022/', '/%2e%2e/'),
+    build.replace('/es2022/', '//'),
+    build.replace('.mjs', '.js'),
+  ])
+    expect(compiledStylesheetUrl(path, '@freegamestore/games', '0.19.1')).toBeNull();
 });

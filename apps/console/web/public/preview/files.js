@@ -253,3 +253,21 @@ export function installPreviewCoreStyle(document) {
   core.textContent = '@import "tailwindcss";';
   document.head.prepend(core);
 }
+
+/** A CDN's compiled CSS must match the exact immutable module build, never a caller-selected host. */
+export function compiledStylesheetUrl(path, name, version) {
+  if (
+    typeof path !== 'string' ||
+    !path.startsWith(`/${name}@${version}/`) ||
+    !/^\/[A-Za-z0-9@._/-]+\.mjs$/.test(path)
+  )
+    return null;
+  if (
+    path
+      .slice(1)
+      .split('/')
+      .some((part) => !part || part === '.' || part === '..')
+  )
+    return null;
+  return `https://esm.sh${path.slice(0, -4)}.css`;
+}
