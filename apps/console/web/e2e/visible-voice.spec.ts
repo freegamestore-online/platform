@@ -307,7 +307,7 @@ test('a pending rewrite cannot narrate after an account and route change', async
     await expect.poll(() => waiting).toBe(true);
     otherAccount = true;
     await page.goto(`${origin}/profile`);
-    await expect(page.getByText('@other-creator', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '@other-creator', exact: true })).toBeVisible();
     release();
     await openStudio(page);
     await expect(page.getByText(otherFriendly, { exact: true })).toBeVisible();
