@@ -13,6 +13,7 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - scripts/check-agent-template-guidance.mjs
       - .github/workflows/deploy-agent.yml
   workflow_dispatch:
 
@@ -46,6 +47,10 @@ jobs:
         working-directory: workers/agent
       - run: pnpm test
         working-directory: workers/agent
+      - name: Verify builder guidance against shipping starters
+        run: node scripts/check-agent-template-guidance.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Install voice runtime acceptance dependencies
         run: pnpm --dir apps/console install --frozen-lockfile
       - name: Install Chromium for voice cancellation

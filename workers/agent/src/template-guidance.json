@@ -1,0 +1,153 @@
+{
+  "canvas": {
+    "engine": "canvas",
+    "repository": "template-game-canvas",
+    "rendering": "canvas",
+    "pwa": true,
+    "dependency": null,
+    "files": [
+      "web/src/App.tsx",
+      "web/src/index.css",
+      "web/src/main.tsx",
+      "web/src/types.ts",
+      "web/src/hooks/useHighScore.ts",
+      "web/src/hooks/useControls.ts",
+      "web/src/hooks/useGameLoop.ts",
+      "web/src/lib/canvas.ts"
+    ]
+  },
+  "grid": {
+    "engine": "grid",
+    "repository": "template-game-grid",
+    "rendering": "dom",
+    "pwa": true,
+    "dependency": null,
+    "files": [
+      "web/src/App.tsx",
+      "web/src/index.css",
+      "web/src/main.tsx",
+      "web/src/types.ts",
+      "web/src/hooks/useHighScore.ts",
+      "web/src/hooks/useGrid.ts",
+      "web/src/components/GameGrid.tsx"
+    ]
+  },
+  "cards": {
+    "engine": "cards",
+    "repository": "template-game-cards",
+    "rendering": "dom",
+    "pwa": true,
+    "dependency": null,
+    "files": [
+      "web/src/App.tsx",
+      "web/src/index.css",
+      "web/src/main.tsx",
+      "web/src/types.ts",
+      "web/src/hooks/useHighScore.ts",
+      "web/src/components/Card.tsx",
+      "web/src/components/CardGrid.tsx",
+      "web/src/lib/deck.ts",
+      "web/src/hooks/useTimer.ts"
+    ]
+  },
+  "kaplay": {
+    "engine": "kaplay",
+    "repository": "template-game-kaplay",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "kaplay",
+      "major": 3001
+    },
+    "files": [
+      "web/src/App.tsx",
+      "web/src/index.css",
+      "web/src/main.tsx",
+      "web/src/types.ts",
+      "web/src/hooks/useHighScore.ts",
+      "web/src/game.ts"
+    ]
+  },
+  "phaser": {
+    "engine": "phaser",
+    "repository": "template-game-phaser",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "phaser",
+      "major": 4
+    },
+    "files": [
+      "web/src/App.tsx",
+      "web/src/index.css",
+      "web/src/main.tsx",
+      "web/src/types.ts",
+      "web/src/hooks/useHighScore.ts",
+      "web/src/game.ts"
+    ]
+  },
+  "3d": {
+    "engine": "r3f",
+    "repository": "template-game-3d",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "@react-three/fiber",
+      "major": 9
+    },
+    "files": [
+      "web/src/App.tsx",
+      "web/src/index.css",
+      "web/src/main.tsx",
+      "web/src/types.ts",
+      "web/src/hooks/useHighScore.ts",
+      "web/src/components/Game.tsx",
+      "web/src/lib/logic.ts",
+      "web/src/lib/logic.test.ts"
+    ]
+  },
+  "pixi": {
+    "engine": "pixi",
+    "repository": "template-game-pixi",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "pixi.js",
+      "major": 8
+    },
+    "files": ["web/src/App.tsx", "web/src/index.css", "web/src/main.tsx", "web/src/types.ts", "web/src/hooks/useHighScore.ts"]
+  },
+  "babylon": {
+    "engine": "babylon",
+    "repository": "template-game-babylon",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "@babylonjs/core",
+      "major": 9
+    },
+    "files": ["web/src/App.tsx", "web/src/index.css", "web/src/main.tsx", "web/src/types.ts", "web/src/hooks/useHighScore.ts"]
+  },
+  "excalibur": {
+    "engine": "excalibur",
+    "repository": "template-game-excalibur",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "excalibur",
+      "major": 0
+    },
+    "files": ["web/src/App.tsx", "web/src/index.css", "web/src/main.tsx", "web/src/types.ts", "web/src/hooks/useHighScore.ts"]
+  },
+  "littlejs": {
+    "engine": "littlejs",
+    "repository": "template-game-littlejs",
+    "rendering": "engine",
+    "pwa": true,
+    "dependency": {
+      "name": "littlejsengine",
+      "major": 1
+    },
+    "files": ["web/src/App.tsx", "web/src/index.css", "web/src/main.tsx", "web/src/types.ts", "web/src/hooks/useHighScore.ts"]
+  }
+}

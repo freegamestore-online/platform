@@ -5,6 +5,21 @@ import { serveBrowserPreview } from '../../../../workers/host/src/browser-previe
 import { agent, assets, cors, gameUrl, noOverflow, openStudio, origin, prepare } from './harness';
 
 const preview = `https://preview-${'a'.repeat(32)}.freegamestore.online`;
+const ENGINES = [
+  'canvas',
+  'grid',
+  'cards',
+  'kaplay',
+  'phaser',
+  '3d',
+  'pixi',
+  'babylon',
+  'excalibur',
+  'littlejs',
+] as const;
+// Runner-only software WebGL executes the real engine renderers without relying
+// on a GPU being attached to the Actions host. Nothing is mocked in the frame.
+test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
 type Starter = { repository: string; revision: string; files: Record<string, string> };
 async function starter(engine: string, title: string) {
   const fixture = JSON.parse(
@@ -54,10 +69,11 @@ async function runtimeRoute(route: Route, url: URL) {
   }
   return false;
 }
-for (const engine of ['canvas', 'grid', 'phaser']) {
+for (const engine of ENGINES) {
   test(`isolated preview compiles canonical ${engine} starter`, async ({ page }) => {
     const fixture = await starter(engine, `Fixture ${engine}`);
-    const { forbidden } = await prepare(page, {
+    const { forbidden, errors } = await prepare(page, {
+      fakeAudio: false,
       handler: async (route, url) => {
         if (url.origin === origin && url.pathname === '/preview-harness') {
           await route.fulfill({
@@ -121,8 +137,7 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
       `${fixture.repository}@${fixture.revision}: ${JSON.stringify(outcome)}`,
     ).toMatchObject({ type: 'running' });
     const frame = page.frameLocator('iframe[title="Canonical game"]');
-    if (engine === 'phaser') await expect(frame.locator('canvas')).toHaveCount(1);
-    else
+    if (engine === 'canvas' || engine === 'grid')
       await expect(
         frame.getByRole('heading', { name: new RegExp(`Fixture ${engine}`) }),
       ).toBeVisible();
@@ -142,23 +157,87 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
     await expect(shell).toHaveCSS('display', 'flex');
     await expect(shell).toHaveCSS('height', '600px');
     await expect(shell).toHaveCSS('width', '800px');
-    if (engine === 'phaser') {
-      // Phaser starts its local game loop automatically; there is no Start
-      // button in the pinned canonical source. It must have a usable play area.
-      await expect(frame.locator('canvas')).toBeVisible();
-      const bounds = await frame.locator('canvas').boundingBox();
-      expect(bounds?.width).toBeGreaterThan(200);
-      expect(bounds?.height).toBeGreaterThan(300);
-      await frame.locator('canvas').click();
-    } else {
+    if (engine === '3d') {
+      // The canonical R3F starter is a real game with a menu and local controls.
+      const play = frame.getByRole('button', { name: 'Play', exact: true });
+      await expect(play).toBeVisible();
+      await expect(play).toHaveCSS('min-height', '48px');
+      await play.click();
+      await expect(play).toHaveCount(0);
+    }
+    if (engine === 'cards') {
+      const grid = frame.locator('.card-grid');
+      await expect(grid).toHaveCSS('display', 'grid');
+      await expect(frame.locator('.card-container')).toHaveCount(16);
+      await frame.getByRole('button', { name: '4x3', exact: true }).click();
+      await expect(frame.locator('.card-container')).toHaveCount(12);
+      const card = frame.locator('.card-container').first();
+      const bounds = await card.boundingBox();
+      expect(bounds?.width).toBeGreaterThan(40);
+      expect(bounds?.height).toBeGreaterThan(40);
+      await card.click();
+      await expect(card).toBeDisabled();
+      await expect(card.locator('.card-inner')).toHaveCSS('transform', /matrix3d/);
+    } else if (engine === 'canvas' || engine === 'grid') {
       await expect(frame.getByRole('heading', { name: new RegExp(`Fixture ${engine}`) })).toHaveCSS(
         'font-family',
         /Fraunces/,
         { timeout: 30000 },
       );
     }
-    // These welcome starters have no game Start action. Exercise the canonical
-    // SDK's actual local state control instead of adding a test-only game UI.
+    if (!['canvas', 'grid', 'cards'].includes(engine)) {
+      const canvases = frame.locator('canvas');
+      await expect(canvases.first()).toBeVisible({ timeout: 30000 });
+      const canvas = canvases.first();
+      const bounds = await canvas.boundingBox();
+      expect(bounds?.width).toBeGreaterThan(200);
+      expect(bounds?.height).toBeGreaterThan(300);
+      // A mounted but blank canvas is not evidence that a renderer worked.
+      // Copy real output during an animation frame, including layered LittleJS
+      // canvases, and require spatially distinct non-transparent pixel colors.
+      await expect
+        .poll(
+          async () =>
+            canvases.evaluateAll(
+              (elements) =>
+                new Promise<number>((resolve) => {
+                  requestAnimationFrame(() => {
+                    let greatestPalette = 0;
+                    for (const element of elements) {
+                      const canvas = element as HTMLCanvasElement;
+                      if (!canvas.width || !canvas.height) continue;
+                      const sample = document.createElement('canvas');
+                      sample.width = 32;
+                      sample.height = 32;
+                      const context = sample.getContext('2d', { willReadFrequently: true });
+                      if (!context) continue;
+                      try {
+                        context.drawImage(canvas, 0, 0, 32, 32);
+                        const bytes = context.getImageData(0, 0, 32, 32).data;
+                        const colors = new Set<string>();
+                        for (let i = 0; i < bytes.length; i += 4) {
+                          if (bytes[i + 3])
+                            colors.add(
+                              `${bytes[i]},${bytes[i + 1]},${bytes[i + 2]},${bytes[i + 3]}`,
+                            );
+                        }
+                        greatestPalette = Math.max(greatestPalette, colors.size);
+                      } catch {
+                        // A not-yet-ready or tainted surface is not rendering proof.
+                      }
+                    }
+                    resolve(greatestPalette);
+                  });
+                }),
+            ),
+          { timeout: 30000, message: `${engine} must draw a real, non-empty scene` },
+        )
+        .toBeGreaterThan(1);
+      await canvas.click();
+      await page.keyboard.press('ArrowRight');
+    }
+    // Exercise the SDK's actual local state control for every engine, without
+    // adding test-only gameplay or making a production API request.
     const mute = frame.getByRole('button', { name: 'Mute', exact: true });
     await expect(mute).toBeVisible();
     await expect(mute).toHaveCSS('display', 'flex');
@@ -222,6 +301,7 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
       });
     expect(security).toEqual({ parentBlocked: true, cookies: '', blocked: [true, true, true] });
     expect(forbidden).toEqual([]);
+    expect(errors).toEqual([]);
     await page.screenshot({
       path: test.info().outputPath(`preview-${engine}.png`),
       fullPage: true,

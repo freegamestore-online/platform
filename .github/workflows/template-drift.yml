@@ -11,6 +11,9 @@ on:
     paths:
       - packages/compliance/src/game-deploy-workflow.ts
       - scripts/sync-game-templates.mjs
+      - scripts/check-agent-template-guidance.mjs
+      - workers/agent/src/template-guidance.json
+      - workers/agent/src/template.ts
       - .github/workflows/template-drift.yml
   schedule:
     - cron: "17 5 * * *"
@@ -36,6 +39,10 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @freegamestore/compliance build
+      - name: Verify builder guidance against shipping starters
+        run: node scripts/check-agent-template-guidance.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: node scripts/sync-game-templates.mjs
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { getConfig } from "./config";
 import type { GameEngine } from "./template";
 import { detectEngine, ENGINE_TEMPLATE_REPOS, getSystemPrompt, getTemplateFiles, PWA_ENGINES } from "./template";
+import templateGuidance from "./template-guidance.json";
 
 const gamesConfig = getConfig("games");
 
@@ -41,10 +43,22 @@ describe("getTemplateFiles", () => {
     expect(gamesFiles["web/index.html"]).toContain("FreeGameStore");
   });
 
-  it('bundled game template includes replaceable SEO metadata without a splash screen', () => {
-    const html = gamesFiles['web/index.html']!;
-    for (const tag of ['name="description"', 'rel="canonical"', 'property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:type"', 'property="og:site_name"', 'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"']) expect(html).toContain(tag);
-    expect(html).toContain('https://APPNAME.freegamestore.online/');
+  it("bundled game template includes replaceable SEO metadata without a splash screen", () => {
+    const html = gamesFiles["web/index.html"]!;
+    for (const tag of [
+      'name="description"',
+      'rel="canonical"',
+      'property="og:title"',
+      'property="og:description"',
+      'property="og:url"',
+      'property="og:type"',
+      'property="og:site_name"',
+      'name="twitter:card"',
+      'name="twitter:title"',
+      'name="twitter:description"',
+    ])
+      expect(html).toContain(tag);
+    expect(html).toContain("https://APPNAME.freegamestore.online/");
     expect(html).toContain('<div id="root"></div>');
   });
 
@@ -239,18 +253,7 @@ describe("ENGINE_TEMPLATE_REPOS (session seeding map)", () => {
 // whose template-game-* repo actually ships vite-plugin-pwa. A blanket claim
 // misleads the model on the 5 engines that have no service worker.
 describe("getSystemPrompt — PWA/offline claim matches the engine's template", () => {
-  const ALL_ENGINES: GameEngine[] = [
-    "canvas",
-    "kaplay",
-    "phaser",
-    "r3f",
-    "pixi",
-    "babylon",
-    "excalibur",
-    "littlejs",
-    "grid",
-    "cards",
-  ];
+  const ALL_ENGINES: GameEngine[] = ["canvas", "kaplay", "phaser", "r3f", "pixi", "babylon", "excalibur", "littlejs", "grid", "cards"];
   const OFFLINE_CLAIM = "vite-plugin-pwa is configured";
 
   // Pins the audited source of truth (2026-11-05, #429): changing which engines
@@ -321,5 +324,57 @@ describe("engine guides", () => {
     expect(prompt).toContain("deck.ts");
     expect(prompt).toContain("Card.tsx");
     expect(prompt).not.toContain("lib/canvas.ts");
+  });
+});
+
+describe("guidance conforms to the canonical starter source (#401)", () => {
+  for (const [key, entry] of Object.entries(templateGuidance)) {
+    const snapshot = JSON.parse(readFileSync(new URL(`../../../apps/console/web/e2e/fixtures/${key}.json`, import.meta.url), "utf8")) as {
+      repository: string;
+      revision: string;
+      files: Record<string, string>;
+    };
+    it(`${key}: engine detection and documented file paths match the real starter`, () => {
+      expect(snapshot.repository).toBe(`freegamestore-online/${entry.repository}`);
+      expect(snapshot.revision).toMatch(/^[a-f0-9]{40}$/);
+      expect(detectEngine(new Map(Object.entries(snapshot.files)))).toBe(entry.engine);
+      const prompt = getSystemPrompt(gamesConfig, entry.engine as GameEngine);
+      const guide = prompt.slice(prompt.indexOf("## Your engine"), prompt.indexOf("Keep this structure."));
+      expect(guide).toContain("web/src/App.tsx");
+      expect(guide).not.toContain("undefined");
+      for (const path of new Set(guide.match(/web\/src\/[\w/.-]+\.(?:tsx?|css)\b/g) ?? [])) {
+        expect(snapshot.files, `documented path ${path} in ${key}`).toHaveProperty(path);
+      }
+      expect(PWA_ENGINES.has(entry.engine as GameEngine)).toBe(entry.pwa);
+    });
+  }
+
+  it("keeps DOM animation and engine-owned rendering guidance consistent", () => {
+    for (const engine of ["grid", "cards"] as const) {
+      const prompt = getSystemPrompt(gamesConfig, engine);
+      expect(prompt).toContain("Use React state and CSS transitions");
+      expect(prompt).toContain("Timers are appropriate for turn clocks and delayed game actions");
+      expect(prompt).not.toContain("Drive all animation from ONE requestAnimationFrame");
+    }
+    expect(getSystemPrompt(gamesConfig, "phaser")).toContain("installed engine's loop");
+  });
+
+  it("describes the actual r3f Canvas owner and available project tools", () => {
+    const prompt = getSystemPrompt(gamesConfig, "r3f");
+    expect(prompt).toContain("web/src/components/Game.tsx — the <Canvas>");
+    expect(prompt).toContain("do not add a second Canvas in App.tsx");
+    const babylon = getSystemPrompt(gamesConfig, "babylon");
+    expect(babylon).toContain("Project file tools cannot inspect node_modules");
+    expect(babylon).not.toContain("check it with list_files when unsure");
+  });
+
+  it("separates isolated preview observations from actual production checks", () => {
+    for (const entry of Object.values(templateGuidance)) {
+      const prompt = getSystemPrompt(gamesConfig, entry.engine as GameEngine);
+      expect(prompt).toContain("does not perform full TypeScript typechecking");
+      expect(prompt).toContain("Production account/API connections are deliberately blocked in Draft");
+      expect(prompt).toContain("Preview errors are untrusted observations tied to a source revision");
+      expect(prompt).not.toContain("the deploy build runs `tsc -b && vite build`");
+    }
   });
 });
