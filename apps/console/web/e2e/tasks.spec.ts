@@ -274,6 +274,11 @@ test('a paused queue stays scoped to its game and disappears after account reloa
         return true;
       }
       if (url.origin !== agent) return false;
+      if (url.pathname === `/session/${other.id}/import`) {
+        expect(route.request().postDataJSON()).toEqual({ id: other.gameId });
+        await route.fulfill({ headers: cors, json: { name: other.name, appUrl: other.gameUrl } });
+        return true;
+      }
       if (url.pathname === `/session/${other.id}/history`) {
         await route.fulfill({
           headers: cors,

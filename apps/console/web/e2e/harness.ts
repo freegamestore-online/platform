@@ -200,6 +200,12 @@ export async function prepare(page: Page, options: HarnessOptions = {}) {
       if (location.origin !== 'https://console.freegamestore.online') return;
       localStorage.setItem(`fgs_current_project:${owner}`, projectId);
       localStorage.setItem('fgs_provider', 'anthropic');
+      // Kid-mode rewrites are a separate default-on AI view. These fixtures
+      // exercise the original technical replies and must not request rewrites.
+      localStorage.setItem(
+        'stores-kid-mode',
+        JSON.stringify({ enabled: false, age: '8', vibe: 'funny' }),
+      );
       const counters = {
         native: [] as string[],
         started: 0,

@@ -109,7 +109,10 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
       },
       { preview, files: fixture.files },
     );
-    expect(outcome, `${fixture.repository}@${fixture.revision}`).toMatchObject({ type: 'running' });
+    expect(
+      outcome,
+      `${fixture.repository}@${fixture.revision}: ${JSON.stringify(outcome)}`,
+    ).toMatchObject({ type: 'running' });
     const frame = page.frameLocator('iframe[title="Canonical game"]');
     if (engine === 'phaser') await expect(frame.locator('canvas')).toHaveCount(1);
     else

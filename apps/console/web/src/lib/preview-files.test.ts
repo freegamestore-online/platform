@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 // Public ESM also runs unchanged in the isolated preview origin.
 const runtimePath = '../../public/preview/files.js';
-const { readProject, resolveLocal, previewCss, packageStylesheetPath } = await import(runtimePath);
+const { readProject, resolveLocal, previewCss, packageStylesheetPath, expandPackageStylesheet } =
+  await import(runtimePath);
 
 describe('browser workspace source resolution', () => {
   const files = {
@@ -158,4 +159,33 @@ describe('published game stylesheets', () => {
       packageStylesheetPath('game/unsafe.css', { exports: { './unsafe.css': '../private.css' } }),
     ).toThrow('Unsupported CSS export');
   });
+});
+
+it('ignores SDK import documentation and string content while expanding real package CSS', async () => {
+  const documentedTheme = `/* Import after @import "tailwindcss";
+ * @import "@freegamestore/games/theme.css";
+ */
+@theme { --color-paper: white; }
+.example { content: '@import "example.css";'; }`;
+  const resolveImport = vi.fn(async () => ({
+    url: 'https://cdn.jsdelivr.net/npm/@freegamestore/games@0.19.1/dist/theme.css',
+    source: documentedTheme,
+  }));
+  const expanded = await expandPackageStylesheet(
+    '@import "tailwindcss"; @import "@freegamestore/games/theme.css";',
+    resolveImport,
+  );
+  expect(resolveImport).toHaveBeenCalledExactlyOnceWith('@freegamestore/games/theme.css');
+  expect(expanded).toContain('@theme { --color-paper: white; }');
+  expect(expanded).toContain(`content: '@import "example.css";'`);
+  expect(() => resolveStylesheet({ 'index.css': expanded }, 'index.css', () => '')).not.toThrow();
+});
+
+it('still refuses actual recursive package stylesheet imports', async () => {
+  await expect(
+    expandPackageStylesheet('@import "loop.css";', async () => ({
+      url: 'https://cdn.test/loop.css',
+      source: '@import "loop.css";',
+    })),
+  ).rejects.toThrow('Circular package stylesheet import: loop.css');
 });

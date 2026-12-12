@@ -82,9 +82,17 @@ export function readProject(files) {
   return { html, entry, dependencies, root };
 }
 
+function cssImportTokens(css) {
+  return [
+    ...css.matchAll(
+      /\/\*[\s\S]*?\*\/|@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?([^;]*);|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
+    ),
+  ].filter((match) => match[1]);
+}
+
 export function previewCss(css) {
   // The browser compiler observes rendered SDK components, replacing disk scanning.
-  const unsupported = [...css.matchAll(/@import\s+["']([^"']+)["']/g)]
+  const unsupported = cssImportTokens(css)
     .map((m) => m[1])
     .filter((path) => path !== 'tailwindcss' && !/^https:\/\//.test(path));
   if (unsupported.length)
@@ -98,7 +106,7 @@ export function resolveStylesheet(files, path, assetUrl, stack = []) {
   let css = files[path];
   if (typeof css !== 'string') throw new Error(`Missing stylesheet: ${path}`);
   css = css.replace(
-    /\/\*[\s\S]*?\*\/|@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?([^;]*);/g,
+    /\/\*[\s\S]*?\*\/|@import\s+(?:url\(\s*)?["']([^"']+)["']\s*\)?([^;]*);|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
     (statement, request, conditions) => {
       if (!request || request === 'tailwindcss' || /^https:\/\//.test(request)) return statement;
       if (!request.startsWith('.') && !request.startsWith('/'))
@@ -207,4 +215,31 @@ export function packageStylesheetPath(specifier, pkg) {
       `Unsupported CSS export ${specifier}. Use the published game for this stylesheet.`,
     );
   return target.replace(/^\.?\//, '');
+}
+
+/** Expand actual package imports, skipping CSS comments and quoted example text. */
+export async function expandPackageStylesheet(css, resolveImport, stack = []) {
+  const imports = cssImportTokens(css);
+  // Right-to-left replacements preserve every original match's source offset.
+  for (const item of imports.reverse()) {
+    const request = item[1];
+    if (item[2].trim())
+      throw new Error(
+        `Conditional package stylesheet import ${request} needs the production build.`,
+      );
+    if (
+      request === 'tailwindcss' ||
+      request.startsWith('.') ||
+      request.startsWith('/') ||
+      /^https:/.test(request)
+    )
+      continue;
+    const { url, source } = await resolveImport(request);
+    if (stack.includes(url)) throw new Error(`Circular package stylesheet import: ${request}.`);
+    if (stack.length >= 20)
+      throw new Error('Package stylesheet nesting exceeds the browser preview limit.');
+    const expanded = await expandPackageStylesheet(source, resolveImport, [...stack, url]);
+    css = css.slice(0, item.index) + expanded + css.slice(item.index + item[0].length);
+  }
+  return css;
 }

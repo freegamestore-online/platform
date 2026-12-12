@@ -1,5 +1,6 @@
 import {
   assertPackageExport,
+  expandPackageStylesheet,
   packageName,
   packageStylesheetPath,
   publicAsset,
@@ -156,50 +157,34 @@ async function start(files) {
   send('status', { message: 'Compiling preview…' });
   let hasStyles = false;
   const stylesheets = new Map();
-  async function expandPackageStyles(css, stack = []) {
-    const imports = [...css.matchAll(/@import\s+["']([^"']+)["']\s*;/g)];
-    for (const item of imports) {
-      const request = item[1];
-      if (
-        request === 'tailwindcss' ||
-        request.startsWith('.') ||
-        request.startsWith('/') ||
-        /^https:/.test(request)
-      )
-        continue;
-      const name = packageName(request);
-      const pkg = await packageInfo(name);
-      assertPackageExport(request, pkg, 'a project stylesheet');
-      const url = `https://cdn.jsdelivr.net/npm/${name}@${pkg.version}/${packageStylesheetPath(request, pkg)}`;
-      if (stack.includes(url)) throw new Error(`Circular package stylesheet import: ${request}.`);
-      if (!stylesheets.has(url))
-        stylesheets.set(
-          url,
-          fetch(url, { credentials: 'omit' }).then(async (response) => {
-            if (!response.ok)
-              throw new Error(`Cannot load stylesheet ${request} (HTTP ${response.status}).`);
-            const source = await response.text();
-            if (source.length > 512 * 1024)
-              throw new Error(`Stylesheet ${request} is too large for browser preview.`);
-            // Package CSS relative assets resolve against its immutable CDN directory.
-            return source.replace(/url\(\s*(["']?)([^"')\s]+)\1\s*\)/g, (all, _quote, path) =>
-              /^(?:[a-z]+:|\/\/|#)/i.test(path) ? all : `url("${new URL(path, url).href}")`,
-            );
-          }),
-        );
-      css = css.replace(
-        item[0],
-        await expandPackageStyles(await stylesheets.get(url), [...stack, url]),
+  async function packageStylesheet(request) {
+    const name = packageName(request);
+    const pkg = await packageInfo(name);
+    assertPackageExport(request, pkg, 'a project stylesheet');
+    const url = `https://cdn.jsdelivr.net/npm/${name}@${pkg.version}/${packageStylesheetPath(request, pkg)}`;
+    if (!stylesheets.has(url))
+      stylesheets.set(
+        url,
+        fetch(url, { credentials: 'omit' }).then(async (response) => {
+          if (!response.ok)
+            throw new Error(`Cannot load stylesheet ${request} (HTTP ${response.status}).`);
+          const source = await response.text();
+          if (source.length > 512 * 1024)
+            throw new Error(`Stylesheet ${request} is too large for browser preview.`);
+          // Package CSS relative assets resolve against its immutable CDN directory.
+          return source.replace(/url\(\s*(["']?)([^"')\s]+)\1\s*\)/g, (all, _quote, path) =>
+            /^(?:[a-z]+:|\/\/|#)/i.test(path) ? all : `url("${new URL(path, url).href}")`,
+          );
+        }),
       );
-    }
-    return css;
+    return { url, source: await stylesheets.get(url) };
   }
   const compiledFiles = { ...files };
   await Promise.all(
     Object.entries(files)
       .filter(([path]) => path.endsWith('.css'))
       .map(async ([path, source]) => {
-        compiledFiles[path] = await expandPackageStyles(source);
+        compiledFiles[path] = await expandPackageStylesheet(source, packageStylesheet);
       }),
   );
   const assetUrls = new Map();
