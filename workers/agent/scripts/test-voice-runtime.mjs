@@ -34,8 +34,13 @@ const moduleFor = (name) => [
 const flags = { compatibilityDate: '2025-05-01', compatibilityFlags: ['enable_request_signal'] };
 const runtime = new Miniflare(
   convertV4MiniflareOptions({
+    // The browser needs a real HTTPS origin for production __Host cookies.
+    // Miniflare supplies a local-only development certificate; Node reset
+    // controls retain their direct HTTP socket below. No production TLS is used.
+    https: true,
+    host: '127.0.0.1',
+    port: 0,
     workers: [
-      { name: 'fgs-provider-fixture', modules: moduleFor('provider'), ...flags },
       {
         name: 'fgs-voice-runtime',
         modules: moduleFor('voice'),
@@ -44,6 +49,7 @@ const runtime = new Miniflare(
         d1Databases: { DB: 'fgs-voice-cancellation-fixture' },
         unsafeDirectSockets: [{ host: '127.0.0.1', port: 0 }],
       },
+      { name: 'fgs-provider-fixture', modules: moduleFor('provider'), ...flags },
     ],
   }),
 );
@@ -59,6 +65,8 @@ async function waitFor(label, check, timeout = 7000) {
 }
 try {
   const origin = await runtime.unsafeGetDirectURL('fgs-voice-runtime');
+  const browserOrigin = await runtime.ready;
+  assert.equal(browserOrigin.protocol, 'https:', 'Browser cookie fixture must use HTTPS.');
   const url = (path) => new URL(path, origin);
   assert.equal((await fetch(url('/seed'))).status, 200);
   const readStats = async () => {
@@ -170,18 +178,19 @@ try {
   const { chromium } = browserRequire('@playwright/test');
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage();
+    // Certificate bypass applies only to this isolated Miniflare context.
+    const page = await browser.newPage({ ignoreHTTPSErrors: true });
     await page.context().addCookies([
       {
         name: '__Host-fgs_token',
         value: owner,
-        url: origin.href,
+        url: browserOrigin.href,
         secure: true,
         httpOnly: true,
         sameSite: 'Lax',
       },
     ]);
-    const cookies = await page.context().cookies(origin.href);
+    const cookies = await page.context().cookies(browserOrigin.href);
     assert.ok(
       cookies.some(
         (cookie) =>
@@ -191,9 +200,9 @@ try {
           cookie.path === '/' &&
           cookie.value === owner,
       ),
-      'Chromium must retain a valid host-only Secure session cookie on loopback.',
+      'Chromium must retain a valid host-only Secure session cookie on the local HTTPS origin.',
     );
-    await page.goto(url('/browser').href);
+    await page.goto(new URL('/browser', browserOrigin).href);
     const before = await readStats();
     await page.evaluate(
       ({ owner, speech }) => {
