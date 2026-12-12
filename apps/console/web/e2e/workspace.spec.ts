@@ -77,6 +77,8 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
       async ({ preview, files }) => {
         const frame = document.createElement('iframe');
         frame.title = 'Canonical game';
+        frame.width = '800';
+        frame.height = '600';
         frame.sandbox.add('allow-scripts', 'allow-same-origin');
         frame.src = preview;
         const result = new Promise<{ type: string; error?: string }>((resolve, reject) => {
@@ -124,6 +126,63 @@ for (const engine of ['canvas', 'grid', 'phaser']) {
       await expect(
         frame.getByRole('heading', { name: new RegExp(`Fixture ${engine}`) }),
       ).toBeVisible();
+    // `running` confirms module startup. Tailwind's browser compiler and React
+    // can still be flushing styles, so assert the real starter/SDK presentation
+    // before accepting the screenshot or interacting with the game shell.
+    const body = frame.locator('body');
+    const shell = frame.locator('#root > div').first();
+    await expect(body).toHaveCSS('font-family', /Manrope/, { timeout: 30000 });
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(body).toHaveCSS('margin-top', '0px');
+    await expect(shell).toHaveCSS('position', 'fixed', { timeout: 30000 });
+    await expect(shell).toHaveCSS('display', 'flex');
+    await expect(shell).toHaveCSS('height', '600px');
+    await expect(shell).toHaveCSS('width', '800px');
+    if (engine === 'phaser') {
+      // Phaser starts its local game loop automatically; there is no Start
+      // button in the pinned canonical source. It must have a usable play area.
+      await expect(frame.locator('canvas')).toBeVisible();
+      const bounds = await frame.locator('canvas').boundingBox();
+      expect(bounds?.width).toBeGreaterThan(200);
+      expect(bounds?.height).toBeGreaterThan(300);
+      await frame.locator('canvas').click();
+    } else {
+      await expect(frame.getByRole('heading', { name: new RegExp(`Fixture ${engine}`) })).toHaveCSS(
+        'font-family',
+        /Fraunces/,
+        { timeout: 30000 },
+      );
+    }
+    // These welcome starters have no game Start action. Exercise the canonical
+    // SDK's actual local state control instead of adding a test-only game UI.
+    const mute = frame.getByRole('button', { name: 'Mute', exact: true });
+    await expect(mute).toBeVisible();
+    const pressed = await mute.getAttribute('aria-pressed');
+    expect(['true', 'false']).toContain(pressed);
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', pressed === 'true' ? 'false' : 'true');
+    await mute.click();
+    await expect(mute).toHaveAttribute('aria-pressed', pressed!);
+    await expect
+      .poll(async () =>
+        mute.evaluate((button) => parseFloat(getComputedStyle(button).borderRadius)),
+      )
+      .toBeGreaterThan(0);
+    await test.info().attach('canonical-presentation', {
+      body: JSON.stringify(
+        await shell.evaluate((element) => {
+          const style = getComputedStyle(element);
+          return {
+            width: style.width,
+            height: style.height,
+            position: style.position,
+            display: style.display,
+            font: getComputedStyle(document.body).fontFamily,
+          };
+        }),
+      ),
+      contentType: 'application/json',
+    });
     const security = await page
       .frames()
       .find((item) => item.url() === `${preview}/`)!
