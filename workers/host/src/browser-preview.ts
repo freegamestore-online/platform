@@ -47,7 +47,10 @@ export async function serveBrowserPreview(request: Request, fetchAsset: typeof f
   const expected = ASSETS.get(asset);
   if (!expected) return new Response("Preview asset not found", { status: 404, headers });
   try {
-    const upstream = await fetchAsset(`https://freegamestore-publisher.pages.dev${asset}`, {
+    // Pages canonicalizes index.html to its directory URL. Request that fixed
+    // public HTML URL directly while continuing to reject every redirect.
+    const upstreamAsset = asset === "/preview/index.html" ? "/preview/" : asset;
+    const upstream = await fetchAsset(`https://freegamestore-publisher.pages.dev${upstreamAsset}`, {
       method: request.method,
       redirect: "manual",
       headers: { Accept: expected },

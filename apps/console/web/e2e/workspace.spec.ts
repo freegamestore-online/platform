@@ -30,8 +30,13 @@ async function runtimeRoute(route: Route, url: URL) {
       expect(upstream.headers.get('Cookie')).toBeNull();
       expect(upstream.headers.get('Authorization')).toBeNull();
       const path = new URL(upstream.url).pathname;
-      return new Response(await readFile(resolve(assets, path.slice(1))), {
-        headers: { 'Content-Type': path.endsWith('.html') ? 'text/html' : 'text/javascript' },
+      // Match Pages' canonical index behavior rather than allowing an unavailable
+      // production URL to pass only because it exists in the local artifact.
+      if (path === '/preview/index.html')
+        return new Response(null, { status: 308, headers: { Location: '/preview/' } });
+      const file = path === '/preview/' ? 'preview/index.html' : path.slice(1);
+      return new Response(await readFile(resolve(assets, file)), {
+        headers: { 'Content-Type': file.endsWith('.html') ? 'text/html' : 'text/javascript' },
       });
     });
     await route.fulfill({

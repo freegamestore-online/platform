@@ -52,3 +52,23 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Verify public draft preview assets
+        run: |
+          set -euo pipefail
+          preview_origin=https://preview-00000000000000000000000000000000.freegamestore.online
+          curl -fsS --retry 3 --connect-timeout 10 --max-time 30 \
+            -D "$RUNNER_TEMP/preview-headers" -o "$RUNNER_TEMP/preview.html" "$preview_origin/"
+          grep -Fq '<title>Game draft preview</title>' "$RUNNER_TEMP/preview.html"
+          grep -Fq "connect-src 'self' blob: https://esm.sh https://cdn.jsdelivr.net" "$RUNNER_TEMP/preview-headers"
+          if grep -qi '^set-cookie:' "$RUNNER_TEMP/preview-headers"; then
+            echo '::error::Public preview must not issue account cookies'
+            exit 1
+          fi
+          for asset in runtime.js files.js; do
+            curl -fsS --retry 3 --connect-timeout 10 --max-time 30 \
+              -D "$RUNNER_TEMP/preview-script-headers" -o "$RUNNER_TEMP/preview-$asset" "$preview_origin/preview/$asset"
+            grep -qi '^content-type: text/javascript' "$RUNNER_TEMP/preview-script-headers"
+            test -s "$RUNNER_TEMP/preview-$asset"
+          done
+          status=$(curl -sS --connect-timeout 10 --max-time 30 -o /dev/null -w '%{http_code}' "$preview_origin/auth/me")
+          test "$status" = 404

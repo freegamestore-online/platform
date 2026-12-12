@@ -42,6 +42,39 @@ describe("isolated browser preview", () => {
     expect(response.headers.get("permissions-policy")).toContain("microphone=()");
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
+  it("requests canonical Pages HTML directly for root and explicit HTML paths", async () => {
+    const fetchAsset = vi.fn(async (input: Parameters<typeof fetch>[0]) => {
+      const path = new URL(typeof input === "string" || input instanceof URL ? input : input.url).pathname;
+      if (path === "/preview/index.html") return new Response(null, { status: 308, headers: { Location: "/preview/" } });
+      return new Response("<!doctype html><title>Preview</title>", { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    });
+    for (const method of ["GET", "HEAD"]) {
+      for (const path of ["/", "/preview/index.html"]) {
+        const response = await serveBrowserPreview(
+          new Request(`${origin}${path}?ignored=secret`, { method, headers: { Cookie: "private=1" } }),
+          fetchAsset as typeof fetch,
+        );
+        expect(response.status).toBe(200);
+        expect(response.headers.get("content-type")).toBe("text/html; charset=utf-8");
+        expect(fetchAsset).toHaveBeenLastCalledWith("https://freegamestore-publisher.pages.dev/preview/", {
+          method,
+          redirect: "manual",
+          headers: { Accept: "text/html" },
+        });
+        expect(await response.text()).toBe(method === "HEAD" ? "" : "<!doctype html><title>Preview</title>");
+      }
+    }
+    expect(fetchAsset).toHaveBeenCalledTimes(4);
+  });
+  it("does not follow unexpected redirects even from the fixed canonical HTML URL", async () => {
+    const fetchAsset = vi.fn(async () => new Response(null, { status: 308, headers: { Location: "/auth/handoff" } }));
+    expect((await serveBrowserPreview(new Request(origin), fetchAsset as typeof fetch)).status).toBe(503);
+    expect(fetchAsset).toHaveBeenCalledExactlyOnceWith("https://freegamestore-publisher.pages.dev/preview/", {
+      method: "GET",
+      redirect: "manual",
+      headers: { Accept: "text/html" },
+    });
+  });
   it("refuses arbitrary paths and writes without contacting Pages", async () => {
     const fetchAsset = vi.fn();
     for (const path of ["/auth/handoff", "/assets/secret.js", "/service-worker.js", "/preview/missing.js"])
