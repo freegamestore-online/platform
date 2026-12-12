@@ -133,6 +133,39 @@ for (const width of [1280, 390]) {
               (window as unknown as { voiceSmoke: { workerLoads: number } }).voiceSmoke.workerLoads,
           ),
         ).toBe(0);
+        // A clipped control can hide beyond a card without changing document.scrollWidth.
+        // Check every vault action's actual rectangle, including the connected-provider editor.
+        const providerCards = page.getByRole('group', { name: / provider$/ });
+        await expect(providerCards).toHaveCount(5);
+        for (const card of await providerCards.all()) {
+          await card.scrollIntoViewIfNeeded();
+          for (const button of await card.getByRole('button').all()) {
+            await expect(button).toBeVisible();
+            const box = await button.boundingBox();
+            expect(box, `${await button.innerText()} has a layout box`).not.toBeNull();
+            expect(box!.x).toBeGreaterThanOrEqual(0);
+            expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+            expect(box!.y).toBeGreaterThanOrEqual(0);
+            expect(box!.y + box!.height).toBeLessThanOrEqual(900);
+          }
+        }
+        const connectedProvider = page.getByRole('group', {
+          name: 'Anthropic provider',
+          exact: true,
+        });
+        await connectedProvider.scrollIntoViewIfNeeded();
+        await connectedProvider.getByRole('button', { name: 'Replace', exact: true }).click();
+        for (const control of [
+          connectedProvider.getByLabel('API key for Anthropic', { exact: true }),
+          connectedProvider.getByRole('button', { name: 'Save', exact: true }),
+          connectedProvider.getByRole('button', { name: 'Cancel', exact: true }),
+        ]) {
+          const box = await control.boundingBox();
+          expect(box).not.toBeNull();
+          expect(box!.x).toBeGreaterThanOrEqual(0);
+          expect(box!.x + box!.width).toBeLessThanOrEqual(width);
+        }
+        await connectedProvider.getByRole('button', { name: 'Cancel', exact: true }).click();
         await noOverflow(page);
         await page.screenshot({
           path: test.info().outputPath('voice-settings.png'),

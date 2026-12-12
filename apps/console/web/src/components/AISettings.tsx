@@ -37,8 +37,8 @@ export function AISettings() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold">AI Providers</h3>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <h3 className="shrink-0 text-lg font-bold">AI Providers</h3>
         <p className="text-xs text-muted">
           Stored encrypted on the platform — never in your browser
         </p>
@@ -94,21 +94,24 @@ function ProviderRow({
   onCancel: () => void;
 }) {
   return (
-    <div className="p-4 rounded-xl border border-line bg-panel">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
+    <fieldset
+      aria-label={`${p.name} provider`}
+      className="min-w-0 p-4 rounded-xl border border-line bg-panel"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
             <strong className="text-sm">{p.name}</strong>
             {p.free && <Badge tone="success">Free</Badge>}
             {hasKey && p.optionalKey && <Badge tone="accent">Your quota</Badge>}
             {hasKey && !p.free && <Badge tone="accent">Connected</Badge>}
           </div>
-          <p className="text-xs mt-0.5 text-muted">{p.description}</p>
+          <p className="text-xs mt-0.5 text-muted break-words">{p.description}</p>
           <div className="flex flex-wrap gap-1 mt-2">
             {(MODEL_OPTIONS[p.type] ?? []).slice(0, 4).map((m) => (
               <span
                 key={m.value}
-                className="text-xs px-1.5 py-0.5 rounded bg-paper border border-line text-muted"
+                className="max-w-full break-words text-xs px-1.5 py-0.5 rounded bg-paper border border-line text-muted"
               >
                 {m.label}
               </span>
@@ -122,9 +125,9 @@ function ProviderRow({
         </div>
 
         {(!p.free || p.optionalKey) && (
-          <div className="shrink-0">
+          <div className="w-full min-w-0 sm:w-auto sm:shrink-0">
             {hasKey && !isEditing ? (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-muted">••• saved</span>
                 <Button variant="ghost" size="sm" onClick={onStartEdit} disabled={busy}>
                   Replace
@@ -148,14 +151,14 @@ function ProviderRow({
       </div>
 
       {isEditing && (
-        <div className="flex gap-2 mt-3">
+        <div className="flex flex-wrap gap-2 mt-3">
           <Input
             type="password"
             value={inputValue}
             onChange={(e) => onInputChange(e.target.value)}
             placeholder={p.keyPlaceholder}
             aria-label={`API key for ${p.name}`}
-            className="flex-1 font-mono"
+            className="w-full min-w-0 font-mono sm:w-auto sm:flex-1"
             onKeyDown={(e) => {
               if (e.key === 'Enter') onSave();
               if (e.key === 'Escape') onCancel();
@@ -174,6 +177,6 @@ function ProviderRow({
           </Button>
         </div>
       )}
-    </div>
+    </fieldset>
   );
 }
