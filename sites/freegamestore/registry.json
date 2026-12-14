@@ -2870,6 +2870,24 @@
       "firstPublished": "2026-12-14T19:07:58.567Z",
       "status": "pending",
       "provisionedSha": "051dc957943a87960f6585ff499db0563da50633"
+    },
+    {
+      "id": "e2e-create-console-mxnnaolv-test",
+      "name": "E2E Create Canary",
+      "category": "arcade",
+      "icon": "🕹️",
+      "iconBg": "#ecfdf5",
+      "description": "canary",
+      "appUrl": "https://e2e-create-console-mxnnaolv-test.freegamestore.online",
+      "repo": "freegamestore-online/e2e-create-console-mxnnaolv-test",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "FreeGameStore",
+      "creatorSub": "canary:freegamestore-online/platform",
+      "engine": "canvas",
+      "firstPublished": "2026-12-14T19:08:00.044Z",
+      "status": "pending",
+      "provisionedSha": "e8ee65921b8f3be46d16899a9df18b2efcd6ca80"
     }
   ]
 }
