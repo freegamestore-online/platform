@@ -1,0 +1,35 @@
+# Drift guard for game deploys (#452). Fails if any registry game repo still has
+# `--no-frozen-lockfile` in its deploy workflow or carries the update-deps cron.
+# Red here means: run `node scripts/fleet-lockfile-fix.mjs --apply` (or fix the
+# listed repo by hand). Reads the public game repos with the job's token; no secret.
+name: Lockfile drift
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/fleet-lockfile-fix.mjs
+      - sites/freegamestore/registry.json
+      - .github/workflows/lockfile-drift.yml
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lockfile-drift
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: node scripts/fleet-lockfile-fix.mjs --check
+        env:
+          GH_TOKEN: ${{ github.token }}
