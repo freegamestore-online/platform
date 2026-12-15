@@ -177,3 +177,22 @@ describe('violation reports', () => {
     expect(res.status).toBe(204);
   });
 });
+
+describe('framing (#454, #466)', () => {
+  const allowed = (csp: string) => tokens(directives(csp).get('frame-ancestors'));
+
+  it('lets only the store pages and the game itself embed a game, in both policies', () => {
+    for (const csp of [securityHeaders({ revalidate: true }).get('content-security-policy')!, STRICT_CSP]) {
+      const ancestors = allowed(csp);
+      expect(ancestors).toEqual([
+        "'self'",
+        'https://freegamestore.online',
+        'https://console.freegamestore.online',
+        'https://freegamestore.pages.dev',
+      ]);
+      // No wildcard, so a sibling game (https://chess.freegamestore.online) cannot frame another.
+      expect(ancestors.some((a) => a.includes('*'))).toBe(false);
+      expect(ancestors).not.toContain('https://chess.freegamestore.online');
+    }
+  });
+});
