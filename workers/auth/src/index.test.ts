@@ -1217,3 +1217,83 @@ test('POST /logout from the storefront answers with CORS headers, for its /signo
   assert.equal(res.headers.get('Access-Control-Allow-Credentials'), 'true');
   assert.equal(res.headers.getSetCookie().length, 2);
 });
+
+// --- /me gives a game a per-game pseudonym, not the account id (#441) ---
+
+async function gameMe(origin: string | null, extra: Record<string, unknown> = {}, env: object = {}) {
+  const token = await jwtSign(
+    {
+      sub: 'github:7',
+      name: 'Grace',
+      login: 'grace',
+      avatar: 'https://avatars.githubusercontent.com/u/7?v=4',
+      exp: nowSec() + 3600,
+      ...extra,
+    },
+    SECRET,
+  );
+  const headers: Record<string, string> = { Cookie: `__Host-fgs_token=${token}` };
+  if (origin) headers.Origin = origin;
+  const res = await handleMe(
+    new Request('https://auth.freegamestore.online/me', { headers }),
+    { ...ME_ENV, ...env } as unknown as Parameters<typeof handleMe>[1],
+  );
+  assert.equal(res.status, 200);
+  return (await res.json()) as Record<string, unknown>;
+}
+
+test('/me from a game origin: pseudonymous id, no login, no legacyId, no id-bearing avatar (#441)', async () => {
+  const body = await gameMe('https://chess.freegamestore.online');
+  assert.match(String(body.id), /^p_[A-Za-z0-9_-]{22}$/);
+  assert.notEqual(body.id, 'github:7');
+  assert.equal('login' in body, false);
+  assert.equal('legacyId' in body, false);
+  assert.equal(body.avatar, null);
+  assert.equal(body.name, 'Grace');
+  assert.equal(JSON.stringify(body).includes('github:7'), false);
+});
+
+test('/me: the same player gets different ids in different games, a stable id in one (#441)', async () => {
+  const chess = await gameMe('https://chess.freegamestore.online');
+  const chessAgain = await gameMe('https://chess.freegamestore.online');
+  const snake = await gameMe('https://snake.freegamestore.online');
+  assert.equal(chess.id, chessAgain.id);
+  assert.notEqual(chess.id, snake.id);
+});
+
+test('/me: another player gets another id in the same game (#441)', async () => {
+  const a = await gameMe('https://chess.freegamestore.online');
+  const b = await gameMe('https://chess.freegamestore.online', { sub: 'github:42' });
+  assert.notEqual(a.id, b.id);
+});
+
+test('/me: PAIRWISE_SECRET changes the ids (#441)', async () => {
+  const a = await gameMe('https://chess.freegamestore.online');
+  const b = await gameMe('https://chess.freegamestore.online', {}, { PAIRWISE_SECRET: 'other-key' });
+  assert.notEqual(a.id, b.id);
+});
+
+test('/me: legacyId only when ME_LEGACY_ID=true (#441)', async () => {
+  const body = await gameMe('https://chess.freegamestore.online', {}, { ME_LEGACY_ID: 'true' });
+  assert.equal(body.legacyId, 'github:7');
+  assert.match(String(body.id), /^p_/);
+  assert.equal('login' in body, false);
+});
+
+test('/me: a non-GitHub avatar is kept for games (#441)', async () => {
+  const body = await gameMe('https://chess.freegamestore.online', { avatar: 'https://lh3.example/pic.png' });
+  assert.equal(body.avatar, 'https://lh3.example/pic.png');
+});
+
+test('/me: first-party origins and no-Origin calls still get the full response (#441)', async () => {
+  for (const origin of [
+    'https://freegamestore.online',
+    'https://console.freegamestore.online',
+    'https://admin.freegamestore.online',
+    null,
+  ]) {
+    const body = await gameMe(origin);
+    assert.equal(body.id, 'github:7', String(origin));
+    assert.equal(body.login, 'grace');
+  }
+});

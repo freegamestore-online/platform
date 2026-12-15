@@ -53,3 +53,16 @@ pnpm test
 ```
 
 Uses Node's built-in `node:test` runner — no extra dependencies.
+
+### Per-game player ids (#441)
+
+`GET /me` called from a published game (a `*.freegamestore.online` origin that is not the store, console, admin, agent, mcp or auth) returns
+`{ id, name, avatar }` where `id` is `p_` plus a truncated HMAC of the account id and the game's origin. It is stable within a game and
+different in every other game. `login` is omitted, and a GitHub avatar URL (which embeds the GitHub id) is returned as `null`. First-party pages
+and worker-to-worker calls (`X-FGS-Token`) still get the real `id`, `login` and (worker path only) `email`.
+
+Optional settings, neither in `wrangler.toml`:
+
+- `PAIRWISE_SECRET`: HMAC key. Falls back to `JWT_SECRET`. Changing it changes every game's player ids.
+- `ME_LEGACY_ID=true`: also return the old shared `legacyId` so a game can migrate saved data. It restores the cross-game join key, so use it
+  only for a short migration window.

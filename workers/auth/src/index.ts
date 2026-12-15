@@ -21,6 +21,14 @@ interface Env {
   GITHUB_CLIENT_ID: string;
   GITHUB_CLIENT_SECRET: string;
   JWT_SECRET: string;
+  /** HMAC key for the per-game pseudonymous ids `/me` returns to game origins
+   *  (#441). Optional: falls back to a domain-separated use of JWT_SECRET.
+   *  Changing it changes every game's player ids. */
+  PAIRWISE_SECRET?: string;
+  /** Transition switch (#441): set to `true` to also return the old shared
+   *  `legacyId` to game origins so a game can migrate saved data. It restores the
+   *  cross-game join key, so leave it unset except for a short migration window. */
+  ME_LEGACY_ID?: string;
   /** Local development only (#486): one extra origin trusted with credentials,
    *  e.g. `http://localhost:5173` in `.dev.vars`. Unset in production. */
   DEV_ORIGIN?: string;
@@ -402,6 +410,49 @@ export async function handleCallback(request: Request, env: Env): Promise<Respon
   return loginRedirect(redirect, token, env.JWT_SECRET);
 }
 
+/** Pages that are part of the store itself and may see the real account id. */
+const FIRST_PARTY_ORIGINS = new Set([
+  'https://freegamestore.online',
+  CONSOLE_ORIGIN,
+  'https://admin.freegamestore.online',
+  'https://agent.freegamestore.online',
+  'https://mcp.freegamestore.online',
+  'https://auth.freegamestore.online',
+]);
+
+/** True when a browser call to /me comes from a published game (#441). */
+function isGameOrigin(origin: string, env: Env): boolean {
+  if (!origin || !ALLOWED_ORIGIN.test(origin)) return false;
+  if (FIRST_PARTY_ORIGINS.has(origin)) return false;
+  return !(env.DEV_ORIGIN && origin === env.DEV_ORIGIN);
+}
+
+/**
+ * Stable per-game player id: HMAC(key, sub + origin), truncated. The same
+ * player gets a different id in every game, so two games cannot join their
+ * records on it, and it cannot be mapped back to a GitHub id (#441).
+ */
+export async function pairwiseId(
+  sub: unknown,
+  origin: string,
+  env: Pick<Env, 'JWT_SECRET' | 'PAIRWISE_SECRET'>,
+): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(env.PAIRWISE_SECRET || env.JWT_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = new Uint8Array(
+    await crypto.subtle.sign('HMAC', key, enc.encode(['fgs-pairwise-v1', String(sub), origin].join('\n'))),
+  );
+  let bin = '';
+  for (const b of mac.slice(0, 16)) bin += String.fromCharCode(b);
+  return `p_${btoa(bin).split('+').join('-').split('/').join('_').split('=').join('')}`;
+}
+
 export async function handleMe(request: Request, env: Env): Promise<Response> {
   // Accept the token from the cookie (browser) OR an Authorization Bearer
   // (worker-to-worker, e.g. agent/admin verifying an fgs_token — Workers can't
@@ -455,6 +506,26 @@ export async function handleMe(request: Request, env: Env): Promise<Response> {
   // e.g. the admin worker resolving the signed-in user for its allowlist), never
   // to a game subdomain calling /me with the browser cookie over broad CORS.
   const includeEmail = !!request.headers.get('X-FGS-Token');
+
+  // A published game gets a per-game pseudonym instead of the account id (#441):
+  // `sub` is the same in every game and maps to a GitHub login, so it would let
+  // games track a player across the store. No `login`, and no avatar URL that
+  // embeds the GitHub id (avatars.githubusercontent.com/u/<id>).
+  const origin = request.headers.get('Origin') ?? '';
+  if (!includeEmail && isGameOrigin(origin, env)) {
+    const avatar =
+      typeof payload.avatar === 'string' && !/[/]u[/][0-9]+/.test(payload.avatar) ? payload.avatar : null;
+    return json(
+      {
+        id: await pairwiseId(payload.sub, origin, env),
+        name: payload.name,
+        avatar,
+        ...(env.ME_LEGACY_ID === 'true' ? { legacyId: payload.sub } : {}),
+      },
+      200,
+      request,
+    );
+  }
 
   return json(
     // `login` is the GitHub username (distinct from `id`/`sub` = "github:<id>").
