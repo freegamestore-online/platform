@@ -1,7 +1,7 @@
 import { WorkerEntrypoint } from 'cloudflare:workers';
 import { OAuthProvider } from '@cloudflare/workers-oauth-provider';
 import { MCP_ACCESS_TOKEN_TTL_SECONDS } from './oauth-config.js';
-import { McpServer, type ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { McpServer, type RegisteredTool, type ToolCallback } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { McpAgent } from 'agents/mcp';
 import type { z } from 'zod';
 import authHandler, { refuseRevokedGrant } from './auth-handler.js';
@@ -10,10 +10,12 @@ import { githubIdFromSub, ownershipFacts, readRegistryGames } from './github.js'
 import { type GuardEnv, withBoundedBody, withOriginPolicy, withRateLimits } from './guards.js';
 import { errMsg } from './http.js';
 import type { SafetyContext } from './safety.js';
+import { isAdminTool, probePlatformAdmin } from './tools/admin-visibility.js';
 import { registerAdminTools } from './tools/admin.js';
 import { registerBuildSessionTools } from './tools/build-session.js';
 import { registerCatalogTools } from './tools/catalog.js';
 import { registerGameFilesTools } from './tools/game-files.js';
+import { TOOL_META } from './tools/tool-meta.js';
 import {
   createRegistrationContext,
   type Env,
@@ -36,8 +38,22 @@ export class FgsMcpAgent extends McpAgent<Env, unknown, McpProps> {
     version: '0.1.0',
   });
 
+  /** Registered admin_* tools, hidden from tools/list unless the user is an admin. */
+  private adminTools: RegisteredTool[] = [];
+  private adminCheckedFor: string | undefined;
+
+  /** Show admin_* tools only to a verified platform admin (#514). */
+  private async syncAdminVisibility(): Promise<void> {
+    const token = this.session.token;
+    if (this.adminCheckedFor === token) return;
+    this.adminCheckedFor = token;
+    const admin = await probePlatformAdmin(this.env.AGENT_BASE, token);
+    for (const t of this.adminTools) admin ? t.enable() : t.disable();
+  }
+
   async setAuth(props: McpProps): Promise<void> {
     this.props = props;
+    await this.syncAdminVisibility();
     try {
       await (
         this as unknown as { ctx: { storage: { put(k: string, v: unknown): Promise<void> } } }
@@ -109,6 +125,10 @@ export class FgsMcpAgent extends McpAgent<Env, unknown, McpProps> {
    * Zod schema. Do not loosen this to `unknown[]` — that silently turns every
    * destructured handler parameter into `any`.
    *
+   * Title and annotations come from TOOL_META (tools/tool-meta.ts); a tool with
+   * no entry cannot register. admin_* tools start disabled and are enabled only
+   * for a verified admin (syncAdminVisibility).
+   *
    * NOTE: test/safety.test.mjs discovers the registered tool set by matching
    * this call by name. Renaming it means updating that regex too.
    */
@@ -128,7 +148,17 @@ export class FgsMcpAgent extends McpAgent<Env, unknown, McpProps> {
         return errText(`${name} failed: ${errMsg(err)}`);
       }
     }) as ToolCallback<Args>;
-    this.server.tool(name, description, paramsSchema, guarded);
+    const meta = TOOL_META[name];
+    if (!meta) throw new Error(`Tool ${name} has no title/annotations in TOOL_META`);
+    const handle = this.server.registerTool(
+      name,
+      { title: meta.title, description, inputSchema: paramsSchema, annotations: meta.annotations },
+      guarded,
+    );
+    if (isAdminTool(name)) {
+      handle.disable();
+      this.adminTools.push(handle);
+    }
   }
 
   async init(): Promise<void> {
@@ -147,6 +177,7 @@ export class FgsMcpAgent extends McpAgent<Env, unknown, McpProps> {
     registerGameFilesTools(ctx);
     registerBuildSessionTools(ctx);
     registerAdminTools(ctx);
+    await this.syncAdminVisibility();
   }
 }
 

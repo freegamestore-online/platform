@@ -16,7 +16,7 @@
   "tools": [
     {
       "name": "list_games",
-      "description": "List your published games (requires FGS session token)"
+      "description": "List your published games"
     },
     {
       "name": "deploy_status",
