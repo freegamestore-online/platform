@@ -51,3 +51,27 @@ To bypass hooks for a single operation:
 Remove the installed hook files to opt out entirely. CI independently runs the
 same lint command on every PR and main push; hooks are a local convenience, not
 a safety dependency.
+
+## Cross-store parity checklist
+
+FreeGameStore and FreeAppStore keep fixing the same bug in one store and not
+the other. Parity means **each store gets its own implementation of the same
+fix**. It never means shared code, packages, keys, secrets or infra. The FAS
+mirror of this list is `freeappstore-online/platform#533`. When you fix one of
+these in FGS, check the FAS counterpart (and the other way round) and link it
+in the issue.
+
+| Area | FGS | FAS counterpart | FGS state |
+|---|---|---|---|
+| CLI `lib/github.ts`, `lib/style.ts` | local copy | local copy | keep behaviour in sync by hand |
+| CLI unused GitHub token / logout | #455 | freeappstore-online/platform#481 | done |
+| CLI `API_BASE` persistence | #98 | freeappstore-online/platform#520 | done |
+| Host CSP / framing | 7ed001f, #454 | freeappstore-online/platform#477 | partial: framing done; CSP report-only live, enforcement awaits `csp_violation` reports |
+| Agent `fetch_url` SSRF (+ redirects) | #451 | freeappstore-online/platform#474 | done |
+| MCP rate and body-size limits | #445 | `workers/mcp/src/ratelimit.ts`, `request-limits.ts` in FAS | done |
+| MCP Origin validation | #445 | freeappstore-online/platform#524 | done |
+| Reserved ids | #487, #482 | freeappstore-online/platform#515 | one list in `contracts/registry-ownership/v1/contract.ts`; #482 (FAS ids) proposed as divergent, awaiting a decision |
+| Compliance checks | #492 | freeappstore-online/platform#479 | done; FGS keeps its own `packages/compliance` |
+
+A row is finished when its issue is closed or the divergence is accepted in
+writing on the issue. Update this table in the same commit as the fix.
