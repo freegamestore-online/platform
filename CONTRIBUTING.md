@@ -66,7 +66,7 @@ in the issue.
 | CLI `lib/github.ts`, `lib/style.ts` | local copy | local copy | keep behaviour in sync by hand |
 | CLI unused GitHub token / logout | #455 | freeappstore-online/platform#481 | done |
 | CLI `API_BASE` persistence | #98 | freeappstore-online/platform#520 | done |
-| Host CSP / framing | 7ed001f, #454 | freeappstore-online/platform#477 | partial: framing done; CSP report-only live, enforcement awaits `csp_violation` reports |
+| Host CSP / framing | 7ed001f, b6c7582, #454 | freeappstore-online/platform#477 | done: framing fixed, default CSP enforced without `https:`/`unsafe-inline`/`unsafe-eval` (per-game allowlists in `workers/host/src/csp.ts`), `strictCsp` opt-in, report-only monitoring |
 | Agent `fetch_url` SSRF (+ redirects) | #451 | freeappstore-online/platform#474 | done |
 | MCP rate and body-size limits | #445 | `workers/mcp/src/ratelimit.ts`, `request-limits.ts` in FAS | done |
 | MCP Origin validation | #445 | freeappstore-online/platform#524 | done |
