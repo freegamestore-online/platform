@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { applyStrictCsp, cspReportResponse, parseReports, REPORT_ONLY_CSP, STRICT_CSP } from '../csp';
+import {
+  applyStrictCsp,
+  cspReportResponse,
+  EVAL_GAMES,
+  INLINE_GAMES,
+  parseReports,
+  REPORT_ONLY_CSP,
+  STRICT_CSP,
+} from '../csp';
 import { __clearRouteCache, securityHeaders } from '../host';
 import worker from '../index';
 import { publicGame } from '../seo';
@@ -31,8 +39,6 @@ describe('report-only candidate (#454)', () => {
   });
 
   it('drops unsafe-eval and the https: wildcards, which the enforced policy keeps', () => {
-    const enforced = directives(securityHeaders({ revalidate: true }).get('content-security-policy')!);
-    expect(enforced.get('script-src')).toContain("'unsafe-eval'");
     expect(tokens(rep.get('script-src'))).not.toContain("'unsafe-eval'");
     expect(tokens(rep.get('script-src'))).not.toContain('https:');
     expect(tokens(rep.get('connect-src'))).not.toContain('https:');
@@ -93,7 +99,9 @@ describe('registry opt-in', () => {
     for (const value of [undefined, false, 'true', 1]) {
       vi.mocked(publicGame).mockResolvedValue({ strictCsp: value } as never);
       const csp = (await hit()).headers.get('content-security-policy')!;
-      expect(csp, String(value)).toContain("'unsafe-eval'");
+      const script = directives(csp).get('script-src');
+      expect(script, String(value)).not.toContain("'unsafe-eval'");
+      expect(script, String(value)).not.toContain("'unsafe-inline'");
     }
   });
 
@@ -194,5 +202,59 @@ describe('framing (#454, #466)', () => {
       expect(ancestors.some((a) => a.includes('*'))).toBe(false);
       expect(ancestors).not.toContain('https://chess.freegamestore.online');
     }
+  });
+});
+
+describe('per-game script allowances (#454)', () => {
+  const EVAL = ['breakout', 'orb-cascade', 'spaceshooter', 'fireboyandwatergirl', 'lavaman-and-icegirl'];
+  async function cspFor(slug: string, game: object = {}) {
+    const route = { slug, zone: 'freegamestore.online', r2_prefix: `games/${slug}`, store: 'games' };
+    const obj = { body: 'x', httpEtag: '"v1"', size: 1, range: { offset: 0, length: 1 } };
+    const env = {
+      DB: { prepare: () => ({ bind: () => ({ first: async () => route }) }) },
+      APPS: { get: async () => obj, head: async () => obj },
+    };
+    vi.mocked(publicGame).mockResolvedValue(game as never);
+    const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as unknown as ExecutionContext;
+    const res = await worker.fetch(new Request(`https://${slug}.freegamestore.online/game.js`), env as never, ctx);
+    return directives(res.headers.get('content-security-policy')!);
+  }
+
+  it('a regular game gets no https: wildcard, no unsafe-inline, no unsafe-eval', async () => {
+    const csp = await cspFor('tidy');
+    for (const name of ['script-src', 'connect-src']) expect(tokens(csp.get(name))).not.toContain('https:');
+    expect(tokens(csp.get('script-src'))).not.toContain("'unsafe-inline'");
+    expect(tokens(csp.get('script-src'))).not.toContain("'unsafe-eval'");
+  });
+
+  it('the five engine games keep unsafe-eval and nothing else extra', async () => {
+    expect([...EVAL_GAMES].sort()).toEqual([...EVAL].sort());
+    for (const slug of EVAL) {
+      const script = tokens((await cspFor(slug)).get('script-src'));
+      expect(script, slug).toContain("'unsafe-eval'");
+      expect(script, slug).not.toContain("'unsafe-inline'");
+      expect(script, slug).not.toContain('https:');
+    }
+  });
+
+  it('chess and puzzle get unsafe-inline only', async () => {
+    expect([...INLINE_GAMES].sort()).toEqual(['chess', 'puzzle']);
+    for (const slug of ['chess', 'puzzle']) {
+      const script = tokens((await cspFor(slug)).get('script-src'));
+      expect(script, slug).toContain("'unsafe-inline'");
+      expect(script, slug).not.toContain("'unsafe-eval'");
+    }
+  });
+
+  it('strictCsp still wins over an allowance and is unchanged', async () => {
+    const csp = await cspFor('breakout', { strictCsp: true });
+    expect(csp.get('script-src')).toBe(directives(STRICT_CSP).get('script-src'));
+  });
+
+  it('frame-ancestors, form-action reporting and object-src are untouched for allowance games', async () => {
+    const csp = await cspFor('breakout');
+    expect(csp.get('frame-ancestors')).toBe(directives(STRICT_CSP).get('frame-ancestors'));
+    expect(csp.get('object-src')).toBe("object-src 'none'");
+    expect(csp.get('base-uri')).toBe("base-uri 'self'");
   });
 });

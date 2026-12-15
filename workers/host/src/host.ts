@@ -1,4 +1,4 @@
-import { FRAME_ANCESTORS, reportingHeaders } from "./csp";
+import { DEFAULT_CONNECT_SRC, DEFAULT_SCRIPT_SRC, FRAME_ANCESTORS, reportingHeaders } from "./csp";
 
 export interface Env {
   DB: D1Database;
@@ -232,13 +232,13 @@ export function securityHeaders(opts: { revalidate: boolean; crossOriginIsolated
   //     content anyway; this upgrades them instead of failing.
   const csp = [
     "default-src 'self' https: data: blob:",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https: blob:",
+    DEFAULT_SCRIPT_SRC,
     "worker-src 'self' blob: data:",
     "style-src 'self' 'unsafe-inline' https:",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data: https:",
     "media-src 'self' data: blob: https:",
-    "connect-src 'self' https: wss: data: blob:",
+    DEFAULT_CONNECT_SRC,
     "frame-src 'self' https:",
     FRAME_ANCESTORS,
     "base-uri 'self'",

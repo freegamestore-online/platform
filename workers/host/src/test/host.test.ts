@@ -266,13 +266,19 @@ describe("securityHeaders", () => {
 
   it.each([
     ["default-src", "default-src 'self' https: data: blob:"],
-    ["script-src", "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https: blob:"],
+    [
+      "script-src",
+      "script-src 'self' 'wasm-unsafe-eval' blob: https://api.freegamestore.online https://static.cloudflareinsights.com https://www.googletagmanager.com https://plausible.io",
+    ],
     ["worker-src", "worker-src 'self' blob: data:"],
     ["style-src", "style-src 'self' 'unsafe-inline' https:"],
     ["img-src", "img-src 'self' data: blob: https:"],
     ["font-src", "font-src 'self' data: https:"],
     ["media-src", "media-src 'self' data: blob: https:"],
-    ["connect-src", "connect-src 'self' https: wss: data: blob:"],
+    [
+      "connect-src",
+      "connect-src 'self' data: blob: https://api.freegamestore.online https://auth.freegamestore.online https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://plausible.io",
+    ],
     ["frame-src", "frame-src 'self' https:"],
     [
       "frame-ancestors",
@@ -281,7 +287,7 @@ describe("securityHeaders", () => {
     ["base-uri", "base-uri 'self'"],
     ["object-src", "object-src 'none'"],
     ["upgrade-insecure-requests", "upgrade-insecure-requests"],
-  ])("CSP %s is exactly the default-open value", (name, value) => {
+  ])("CSP %s is exactly the enforced default value (#454)", (name, value) => {
     expect(directive(name)).toBe(value);
   });
 
@@ -289,10 +295,15 @@ describe("securityHeaders", () => {
     expect((html.get("content-security-policy") ?? "").split(";")).toHaveLength(13);
   });
 
-  it("CSP still reaches the platform and the analytics vendors through https:/wss:", () => {
-    expect(directive("connect-src")).toContain(" https:");
-    expect(directive("connect-src")).toContain(" wss:");
-    expect(directive("script-src")).toContain(" https:");
+  it("CSP reaches the platform and analytics by name, not through an https:/wss: wildcard (#454)", () => {
+    for (const name of ["script-src", "connect-src"]) {
+      const tokens = directive(name)?.split(" ") ?? [];
+      expect(tokens, name).not.toContain("https:");
+      expect(tokens, name).not.toContain("wss:");
+      expect(tokens, name).toContain("https://api.freegamestore.online");
+    }
+    expect(directive("script-src")).not.toContain("'unsafe-inline'");
+    expect(directive("script-src")).not.toContain("'unsafe-eval'");
     // Regression: must NOT reference a sibling store's origin.
     expect(html.get("content-security-policy")).not.toContain("freeappstore.online");
   });
@@ -503,10 +514,11 @@ describe("live header check script stays in step with the host (#369)", () => {
     const { headerProblems } = await import("../../../../scripts/check-game-headers.mjs");
     const old = new Headers({
       "permissions-policy": "geolocation=(), microphone=(), camera=(), payment=()",
-      "content-security-policy": "script-src 'self'; connect-src 'self' https://*.freegamestore.online",
+      "content-security-policy": "script-src 'self'; connect-src 'self' https: https://*.freegamestore.online",
     });
     const problems = headerProblems(old) as string[];
     expect(problems).toContain("permissions-policy microphone=(), want (self)");
-    expect(problems).toContain("csp connect-src lacks https:");
+    expect(problems).toContain("csp connect-src lacks https://api.freegamestore.online");
+    expect(problems).toContain("csp connect-src has https:");
   });
 });

@@ -2,8 +2,10 @@
  * Content-Security-Policy for hosted games (#454).
  *
  * Three layers:
- *  - the ENFORCED default stays open (host.ts, #369): a game may load scripts and
- *    call APIs on any https host. A fleet scan on 2026-11-07 (141 live games)
+ *  - the ENFORCED default (host.ts) is closed: scripts and fetches only to the game,
+ *    the platform and the analytics vendors, no inline script, no eval, except for
+ *    the games listed in EVAL_GAMES and INLINE_GAMES. (It was open under #369.)
+ *    Scan notes: A fleet scan on 2026-11-07 (141 live games)
  *    found no external script host except the platform's own analytics loader and
  *    no wss: use, but 5 games (breakout, orb-cascade on Pixi; spaceshooter,
  *    fireboyandwatergirl, lavaman-and-icegirl on Phaser) ship `eval` / `new
@@ -38,6 +40,43 @@ const ANALYTICS_CONNECT = [
   "https://www.googletagmanager.com",
   "https://plausible.io",
 ];
+
+/**
+ * Enforced default (#454): scripts and fetches go to the game itself, the
+ * platform API/auth and the analytics vendors, not to any https: host, and no
+ * inline script or eval. The few games that need more are listed below.
+ */
+export const DEFAULT_SCRIPT_SRC = `script-src 'self' 'wasm-unsafe-eval' blob: ${API} ${ANALYTICS_SCRIPT.join(" ")}`;
+export const DEFAULT_CONNECT_SRC = `connect-src 'self' data: blob: ${API} ${AUTH} ${ANALYTICS_CONNECT.join(" ")}`;
+
+/** Games whose engine chunk ships `eval` / `new Function` (fleet scan 2026-11-07:
+ *  Pixi and Phaser builds). They keep 'unsafe-eval'; every other game loses it. */
+export const EVAL_GAMES: ReadonlySet<string> = new Set([
+  "breakout",
+  "orb-cascade",
+  "spaceshooter",
+  "fireboyandwatergirl",
+  "lavaman-and-icegirl",
+]);
+
+/** Games whose index.html carries an inline <script> (scan 2026-12-16: a theme
+ *  bootstrap in chess and puzzle, plus puzzle's service-worker registration). */
+export const INLINE_GAMES: ReadonlySet<string> = new Set(["chess", "puzzle"]);
+
+/** Add the per-game script-src allowances to an open-default policy. */
+export function applyGameAllowances(headers: Headers, slug: string): void {
+  const extra = [EVAL_GAMES.has(slug) && "'unsafe-eval'", INLINE_GAMES.has(slug) && "'unsafe-inline'"].filter(Boolean);
+  if (extra.length === 0) return;
+  const csp = headers.get("content-security-policy");
+  if (!csp) return;
+  headers.set(
+    "content-security-policy",
+    csp
+      .split("; ")
+      .map((d) => (d.startsWith("script-src ") ? `${d} ${extra.join(" ")}` : d))
+      .join("; "),
+  );
+}
 
 /** Only the game itself, the storefront (apex and Pages previews) and the
  *  console's /create preview may embed a game (#466). */

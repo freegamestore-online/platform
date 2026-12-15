@@ -17,7 +17,7 @@ import {
   collectEvents,
   corsHeaders,
 } from "./analytics";
-import { applyStrictCsp, cspReportResponse } from "./csp";
+import { applyGameAllowances, applyStrictCsp, cspReportResponse, EVAL_GAMES, INLINE_GAMES } from "./csp";
 import { isBrowserPreviewHost, serveBrowserPreview } from "./browser-preview";
 import {
   buildSyntheticVersion,
@@ -126,10 +126,12 @@ export default {
         } catch {
           response = serviceUnavailable();
         }
-        if (game?.crossOriginIsolated === true || game?.strictCsp === true) {
+        const allowances = EVAL_GAMES.has(route.slug) || INLINE_GAMES.has(route.slug);
+        if (game?.crossOriginIsolated === true || game?.strictCsp === true || allowances) {
           const headers = new Headers(response.headers);
-          isolationHeaders(headers, game.crossOriginIsolated === true);
-          if (game.strictCsp === true) applyStrictCsp(headers);
+          isolationHeaders(headers, game?.crossOriginIsolated === true);
+          if (game?.strictCsp === true) applyStrictCsp(headers);
+          else applyGameAllowances(headers, route.slug);
           return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
         }
         return response;

@@ -42,12 +42,22 @@ export const EXPECTED_OPEN = [
 
 export const EXPECTED_CLOSED = ['payment', 'browsing-topics'];
 
-/** CSP sources a game must have; a missing one means a default-open regression. */
+/** CSP sources a game must have (#454: the platform by name, not an https: wildcard). */
 export const EXPECTED_CSP = {
-  'script-src': ["'self'", 'https:', "'wasm-unsafe-eval'"],
-  'connect-src': ["'self'", 'https:', 'wss:'],
+  'script-src': ["'self'", "'wasm-unsafe-eval'", 'https://api.freegamestore.online'],
+  'connect-src': [
+    "'self'",
+    'https://api.freegamestore.online',
+    'https://auth.freegamestore.online',
+  ],
   'worker-src': ["'self'", 'blob:'],
   'media-src': ["'self'", 'https:', 'blob:'],
+};
+
+/** Sources a game must NOT have: the https:/wss: wildcards the default dropped (#454). */
+export const FORBIDDEN_CSP = {
+  'script-src': ['https:'],
+  'connect-src': ['https:', 'wss:'],
 };
 
 /** Problems with one response's headers, as human-readable lines. */
@@ -85,6 +95,9 @@ export function headerProblems(headers) {
       continue;
     }
     for (const s of want) if (!have.includes(s)) problems.push(`csp ${name} lacks ${s}`);
+  }
+  for (const [name, banned] of Object.entries(FORBIDDEN_CSP)) {
+    for (const s of banned) if (csp.get(name)?.includes(s)) problems.push(`csp ${name} has ${s}`);
   }
   return problems;
 }
