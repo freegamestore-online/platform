@@ -20,6 +20,7 @@
     figure svg { width: 100%; height: auto; display: block; border-radius: 0.6rem; }
     figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.5rem; }
     figcaption strong { color: var(--ink); }
+    .mockup-label { font-size: 0.8rem; color: var(--muted); font-style: italic; margin: 0.25rem 0 0; }
     table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem; overflow: hidden; font-size: 0.92rem; }
     th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
     th { background: #f1f5f9; }
@@ -31,11 +32,11 @@
 <body>
 <main>
   <h1>SDK Visual Refresh – Before/After</h1>
-  <p class="lede">Showcase for <a href="https://github.com/freegamestore-online/platform/issues/211">#211</a>, part of epic <a href="https://github.com/freegamestore-online/platform/issues/195">#195</a>. The mockups below show how the SDK changes Mosaic Rush, Sort Puzzle and Snake.</p>
+  <p class="lede">Showcase for <a href="https://github.com/freegamestore-online/platform/issues/211">#211</a>, part of epic <a href="https://github.com/freegamestore-online/platform/issues/195">#195</a>. Mosaic Rush has live before and after captures. Sort Puzzle and Snake have labelled mockups until they adopt the new SDK chrome (#212).</p>
 
   <div class="notice">
-    <strong>Representative mockups, not live screenshots.</strong>
-    The SDK pieces are built: StartScreen (#205), GameResultScreen (#206), the feel kit (#207), the topbar CSS module and motion tokens (#208), and the design tokens (#209). The template update (#210) is still open, and no game has adopted the refreshed SDK yet, so the "after" panels show what the SDK provides, not a captured game. Live screenshots will replace them once the games adopt it. Full details are in <a href="before-after.md">before-after.md</a>.
+    <strong>Live captures for Mosaic Rush; labelled mockups for Sort Puzzle and Snake.</strong>
+    The SDK pieces are built: StartScreen (#205), GameResultScreen (#206), the feel kit (#207), the topbar CSS module and motion tokens (#208), and the design tokens (#209). All ten templates now use them (#210). Mosaic Rush adopted them first, and its real captures are in the game repo (see below). Sort Puzzle and Snake depend on the SDK but have not adopted the new chrome yet, so their panels are mockups and are labelled as such. Full details are in <a href="before-after.md">before-after.md</a>.
   </div>
 
   <h2>What changed in the SDK</h2>
@@ -52,8 +53,9 @@
   </table>
 
   <h2>Mosaic Rush (the pilot)</h2>
+  <p class="refs">Live captures (start, midgame and cleared screens, phone and desktop, light and dark, before and after): <a href="https://github.com/freegamestore-online/mosaic-rush/tree/main/docs/showcase/mosaic-rush">mosaic-rush/docs/showcase/mosaic-rush</a>. The panels below are a representative summary.</p>
   <div class="pair">
-    <figure>
+    <figure data-game="mosaic-rush" data-panel="before">
       <svg viewBox="0 0 320 200" role="img" aria-label="Mosaic Rush before: flat grey board, plain status line">
         <title>Before – Mosaic Rush (representative mockup)</title>
         <rect width="320" height="200" fill="#d9d9d9"/>
@@ -69,7 +71,7 @@
       </svg>
       <figcaption><strong>Before.</strong> Inline-styled topbar; a plain status line and a flat button.</figcaption>
     </figure>
-    <figure>
+    <figure data-game="mosaic-rush" data-panel="after">
       <svg viewBox="0 0 320 200" role="img" aria-label="Mosaic Rush after: dark card with stats, score pill, confetti, accent button">
         <title>After – Mosaic Rush (representative mockup)</title>
         <defs>
@@ -100,7 +102,7 @@
 
   <h2>Sort Puzzle</h2>
   <div class="pair">
-    <figure>
+    <figure data-game="sort-puzzle" data-panel="before">
       <svg viewBox="0 0 320 200" role="img" aria-label="Sort Puzzle before: plain tubes, static game-over card">
         <title>Before – Sort Puzzle (representative mockup)</title>
         <rect width="320" height="200" fill="#d9d9d9"/>
@@ -111,8 +113,9 @@
         <text x="110" y="170" font-family="Arial" font-size="12" fill="#555">Game over — 0 moves</text>
       </svg>
       <figcaption><strong>Before.</strong> Default topbar with inline styles; a static game-over card.</figcaption>
+      <p class="mockup-label">Representative mockup – SDK visual refresh, to be replaced with live captures once game adopts new SDK chrome</p>
     </figure>
-    <figure>
+    <figure data-game="sort-puzzle" data-panel="after">
       <svg viewBox="0 0 320 200" role="img" aria-label="Sort Puzzle after: tubes with layered colour, result card with stats and move count">
         <title>After – Sort Puzzle (representative mockup)</title>
         <defs>
@@ -142,12 +145,13 @@
         <text x="261" y="144" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#ffffff">Again</text>
       </svg>
       <figcaption><strong>After.</strong> Token-driven topbar and tubes; a result card with the move count and a focused action.</figcaption>
+      <p class="mockup-label">Representative mockup – SDK visual refresh, to be replaced with live captures once game adopts new SDK chrome</p>
     </figure>
   </div>
 
   <h2>Snake (classic)</h2>
   <div class="pair">
-    <figure>
+    <figure data-game="snake" data-panel="before">
       <svg viewBox="0 0 320 200" role="img" aria-label="Snake before: flat grid, static game-over card with score">
         <title>Before – Snake (representative mockup)</title>
         <rect width="320" height="200" fill="#d9d9d9"/>
@@ -160,8 +164,9 @@
         <text x="100" y="167" font-family="Arial" font-size="11" fill="#333">Game over · Score 12</text>
       </svg>
       <figcaption><strong>Before.</strong> A flat board, a score in the topbar, and a static game-over card.</figcaption>
+      <p class="mockup-label">Representative mockup – SDK visual refresh, to be replaced with live captures once game adopts new SDK chrome</p>
     </figure>
-    <figure>
+    <figure data-game="snake" data-panel="after">
       <svg viewBox="0 0 320 200" role="img" aria-label="Snake after: rounded board, score popup, particle burst, result card">
         <title>After – Snake (representative mockup)</title>
         <defs>
@@ -186,6 +191,7 @@
         <text x="275" y="144" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#ffffff">Play again</text>
       </svg>
       <figcaption><strong>After.</strong> Rounded board with a score popup and particle burst on food; an animated result card with best score.</figcaption>
+      <p class="mockup-label">Representative mockup – SDK visual refresh, to be replaced with live captures once game adopts new SDK chrome</p>
     </figure>
   </div>
 

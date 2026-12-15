@@ -2,10 +2,12 @@
 
 Showcase for issue [#211](https://github.com/freegamestore-online/platform/issues/211), part of epic [#195](https://github.com/freegamestore-online/platform/issues/195).
 
-> **Status: representative mockups, not live screenshots.**
-> The SDK pieces listed below are built and released to the repo: #205 (StartScreen), #206 (GameResultScreen), #207 (feel kit), #208 (GameTopbar CSS module and motion tokens), and #209 (design tokens). The template update (#210) is still open, and no game has adopted the refreshed SDK yet. The "after" panels show what the SDK provides once a game adopts it. They are not captures of the games. The live screenshots will replace them when the games adopt the SDK.
+> **Status: Mosaic Rush has live captures; Sort Puzzle and Snake have labelled mockups.**
+> The SDK pieces are built: #205 (StartScreen), #206 (GameResultScreen), #207 (feel kit), #208 (GameTopbar CSS module and motion tokens), #209 (design tokens). All ten templates use them (#210).
+> Mosaic Rush adopted them first. Its real before and after captures are in [`freegamestore-online/mosaic-rush` `docs/showcase/mosaic-rush/`](https://github.com/freegamestore-online/mosaic-rush/tree/main/docs/showcase/mosaic-rush): start, midgame and cleared screens, on phone and desktop, in light and dark.
+> Sort Puzzle and Snake depend on the SDK but have not adopted the new chrome, so their panels are labelled "Representative mockup – SDK visual refresh, to be replaced with live captures once game adopts new SDK chrome". Their game adoption is tracked in #212.
 
-Each mockup is an inline SVG labelled "Representative mockup – SDK visual refresh" in [`index.html`](index.html).
+Each panel is an inline SVG in [`index.html`](index.html). The Sort Puzzle and Snake panels carry the mockup label above.
 
 ## What changed in the SDK
 
@@ -63,5 +65,5 @@ Snake is the classic game in the showcase. It was chosen because it is the most 
 
 ## Not included
 
-- No live screenshots. This needs a browser run against adopted games, which waits on #210 and the game adoption.
+- No live captures of Sort Puzzle or Snake. They need those games to adopt the new chrome first (#212), then a browser run.
 - No change to `sites/freegamestore/`. The site has no showcase or gallery page to link from, and the storefront is generated from the registry.
