@@ -19,7 +19,7 @@ jobs:
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 24
+          node-version: 22
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -35,3 +35,6 @@ jobs:
       # Platform UI styling ratchet (ADR-001, platform#396): fails if runtime CSS
       # injection or static inline styles rise above scripts/ui-lint-baseline.json.
       - run: node scripts/lint-platform-ui.mjs
+      # Design-system lint (#435): banned token aliases in .css/.tsx/.jsx, dark-mode
+      # and theme-key rules. It existed but no workflow ever ran it.
+      - run: bash scripts/check-design-system.sh .
