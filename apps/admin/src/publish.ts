@@ -526,6 +526,14 @@ export async function substituteTemplatePlaceholders(
           ),
     },
     { path: 'web/src/App.tsx', rewrite: (s) => s.replace(/APPNAME/g, () => escapeJsx(name)) },
+    // The template's own test reads the same localStorage key App.tsx writes
+    // (`APPNAME-best`), so it must be rewritten the same way or the two drift apart.
+    // Left alone, its APPNAME failed the first deploy's "No template placeholders"
+    // check on every new game from 2026-12-15 (template-game-canvas 7ec9f79; #430).
+    {
+      path: 'web/src/App.test.tsx',
+      rewrite: (s) => s.replace(/APPNAME/g, () => escapeJsx(name)),
+    },
     // pixi/babylon templates render the title from a local Shell component.
     {
       path: 'web/src/components/Shell.tsx',

@@ -127,6 +127,52 @@ describe('provisioning', () => {
     expect(new Function(`return ({${vite}})`)()).toEqual({ name: hostile, short_name: hostile });
   });
 
+  // #430: template-game-canvas's App.test.tsx reads localStorage "APPNAME-best", the same
+  // key App.tsx writes. It was not in the rewrite list, so every new game's first deploy
+  // failed "No template placeholders", and the two files must agree on the key.
+  it('rewrites the template App.test.tsx with the same key as App.tsx', async () => {
+    const files: Record<string, string> = {
+      'web/src/App.tsx': 'useHighScore("APPNAME-best")',
+      'web/src/App.test.tsx': 'localStorage.getItem("APPNAME-best")',
+    };
+    const blobs: string[] = [];
+    const paths: Record<string, string> = {};
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      if (url.includes('/git/ref/heads/main')) return Response.json({ object: { sha: 'head' } });
+      if (url.includes('/git/commits/head')) return Response.json({ tree: { sha: 'base' } });
+      const content = /\/contents\/(.+)$/.exec(url)?.[1];
+      if (method === 'GET' && content) {
+        return files[content] !== undefined
+          ? Response.json({ content: btoa(files[content]!) })
+          : new Response('{}', { status: 404 });
+      }
+      if (method === 'POST' && url.endsWith('/git/blobs')) {
+        blobs.push(JSON.parse(String(init?.body)).content);
+        return Response.json({ sha: `b${blobs.length - 1}` }, { status: 201 });
+      }
+      if (method === 'POST' && url.endsWith('/git/trees')) {
+        for (const t of JSON.parse(String(init?.body)).tree)
+          paths[t.path] = blobs[Number(t.sha.slice(1))]!;
+        return Response.json({ sha: 'tree' }, { status: 201 });
+      }
+      if (method === 'POST' && url.endsWith('/git/commits'))
+        return Response.json({ sha: 'commit' }, { status: 201 });
+      return Response.json({ ref: 'refs/heads/main' });
+    });
+    const step = await substituteTemplatePlaceholders(
+      { GITHUB_TOKEN: 't' } as never,
+      'org',
+      'g',
+      'E2E Create Canary',
+    );
+    expect(step.status).toBe('ok');
+    expect(paths['web/src/App.tsx']).toBe('useHighScore("E2E Create Canary-best")');
+    expect(paths['web/src/App.test.tsx']).toBe('localStorage.getItem("E2E Create Canary-best")');
+    for (const text of Object.values(paths)) expect(text).not.toContain('APPNAME');
+  });
+
   // #532: the templates' own self-check holds the literal APPNAME and fails a new
   // game's first `fgs check`, so the naming commit drops it.
   describe('the template-only compliance.yml (#532)', () => {
