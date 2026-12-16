@@ -382,7 +382,7 @@ manifest and payment SDKs. A link to the creator's own donation page is fine.
 
 ## Privacy rules
 
-- ZERO analytics, tracking, cookies
+- ZERO analytics, tracking or cookies in your game's own code. The one exception is platform analytics: the host injects it (`api.freegamestore.online/v1/analytics.js`) and its own event ingest is cookie-less and stores no IP address. Do not add your own analytics, tracking scripts or cookies.
 - All user data in localStorage
 - No third-party scripts except Google Fonts CDN
 
