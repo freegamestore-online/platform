@@ -431,11 +431,22 @@ async function apply(plan, generated, wait) {
   return { ...plan, sha, run: run.url, result: `reverted (run ${run.conclusion})` };
 }
 
+/**
+ * Game repos the fleet skips, with the reason. Remove an entry to put the repo back in.
+ * Exported for the tests.
+ */
+export const EXCLUDED_GAMES = {
+  // trade-food: not in registry.json, site 404, deploy CI failing. Skipped until the owner
+  // registers and fixes it, or archives it (#212).
+  'trade-food': 'not in registry.json, site 404, deploy CI failing',
+};
+
 /** True for org repos that are games; false for platform/infra, templates, e2e fixtures and dot-repos. */
 export function isGameRepo(name) {
   return Boolean(
     name &&
       !['platform', 'ci-workflows', 'brand', 'public'].includes(name) &&
+      !Object.hasOwn(EXCLUDED_GAMES, name) &&
       !name.startsWith('template-') &&
       !name.startsWith('e2e-') &&
       !name.startsWith('.'),
@@ -463,7 +474,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const args = process.argv.slice(2);
   const applyChanges = args.includes('--apply');
   const wait = args.includes('--wait');
-  const repos = args.includes('--all') ? allGameRepos() : args.filter((a) => !a.startsWith('--'));
+  const named = args.includes('--all') ? allGameRepos() : args.filter((a) => !a.startsWith('--'));
+  const repos = named.filter((r) => !Object.hasOwn(EXCLUDED_GAMES, r));
+  for (const r of named)
+    if (Object.hasOwn(EXCLUDED_GAMES, r))
+      console.log(`${r}	excluded	skip		${EXCLUDED_GAMES[r]}`);
   if (!repos.length) throw new Error('Name repos or pass --all');
   const { GAME_DEPLOY_WORKFLOW } = await import(
     pathToFileURL(join(ROOT, 'packages/compliance/dist/index.js'))

@@ -7,6 +7,7 @@ import {
   COMMIT_MESSAGE,
   CSS_COMMIT_MESSAGE,
   classify,
+  EXCLUDED_GAMES,
   ensureSdkCss,
   GAMES_SDK,
   isGameRepo,
@@ -259,4 +260,13 @@ test('isGameRepo keeps games and drops platform, infra, templates, e2e and dot r
     assert.equal(isGameRepo(name), false, name);
   }
   for (const name of ['tenwise', 'beat-star']) assert.equal(isGameRepo(name), true, name);
+});
+
+test('an excluded game is never treated as a fleet game (#212)', () => {
+  assert.ok(Object.hasOwn(EXCLUDED_GAMES, 'trade-food'));
+  for (const [name, reason] of Object.entries(EXCLUDED_GAMES)) {
+    assert.equal(isGameRepo(name), false, name);
+    assert.ok(reason.length > 0, `${name} needs a reason`);
+  }
+  assert.equal(isGameRepo('zap-drills'), true);
 });
