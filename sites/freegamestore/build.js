@@ -1124,6 +1124,7 @@ const filesToCopy = [
   'quality.js',
   'get-started.js',
   'analytics.js',
+  'ideas.js',
   'favicon.svg',
   'wordmark-dark.svg',
   'favicon-16x16.png',

@@ -169,6 +169,14 @@ test("a leader's installs are a K/M/B figure, never free text", () => {
   }
 });
 
+test("every script the build cache-busts is also copied into dist (ideas.js was missing)", () => {
+  const src = readFileSync(join(ROOT, "build.js"), "utf8");
+  const assets = [...src.match(/const JS_ASSETS = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  const copied = [...src.match(/const filesToCopy = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.ok(assets.includes("ideas.js"), "ideas.js is a versioned asset");
+  for (const f of assets) assert.ok(copied.includes(f), `${f} is versioned in the HTML but never copied to dist`);
+});
+
 test("renderIdeasPage fills every placeholder and escapes a hostile idea", () => {
   const data = {
     researchDate: "2026-10-15",
