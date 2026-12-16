@@ -37,6 +37,13 @@ export const RESERVED_GAME_IDS = new Set([
   'leaderboard',
   'host',
   'platform',
+  // FreeAppStore first-party sign-in ids (#482). FAS refuses sign-in for these app_ids
+  // outside its own origins, so a game using one could never sign in.
+  'store',
+  'fas-admin',
+  'cli',
+  'keys',
+  'legacy',
 ]);
 
 /**
