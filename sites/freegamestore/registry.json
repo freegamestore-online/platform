@@ -2855,24 +2855,6 @@
       "status": "live",
       "provisionedSha": "d53681069184698415e303ab7377aa8ff09417d7",
       "lastUpdated": "2026-12-10T00:53:46Z"
-    },
-    {
-      "id": "e2e-create-console-mxq7v6t8-test",
-      "name": "E2E Create Canary",
-      "category": "arcade",
-      "icon": "🕹️",
-      "iconBg": "#ecfdf5",
-      "description": "canary",
-      "appUrl": "https://e2e-create-console-mxq7v6t8-test.freegamestore.online",
-      "repo": "freegamestore-online/e2e-create-console-mxq7v6t8-test",
-      "hostedOn": "r2",
-      "type": "standalone",
-      "developer": "FreeGameStore",
-      "creatorSub": "canary:freegamestore-online/platform",
-      "engine": "canvas",
-      "firstPublished": "2026-12-16T14:19:21.300Z",
-      "status": "pending",
-      "provisionedSha": "ba9368ff2a8031b952b30f9f7ef5fdfb5b7701f5"
     }
   ]
 }
