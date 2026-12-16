@@ -2873,6 +2873,24 @@
       "firstPublished": "2026-12-16T23:29:13.600Z",
       "status": "pending",
       "provisionedSha": "606b302c6443663e440d22985068b0766f2153ba"
+    },
+    {
+      "id": "e2e-create-console-mxqrigqd-test",
+      "name": "E2E Create Canary",
+      "category": "arcade",
+      "icon": "🕹️",
+      "iconBg": "#ecfdf5",
+      "description": "canary",
+      "appUrl": "https://e2e-create-console-mxqrigqd-test.freegamestore.online",
+      "repo": "freegamestore-online/e2e-create-console-mxqrigqd-test",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "FreeGameStore",
+      "creatorSub": "canary:freegamestore-online/platform",
+      "engine": "canvas",
+      "firstPublished": "2026-12-16T23:29:20.051Z",
+      "status": "pending",
+      "provisionedSha": "8f769d204ac582081449ce95670631a2a13c1725"
     }
   ]
 }
