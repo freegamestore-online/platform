@@ -25,7 +25,7 @@ type RuleId =
   | 'per-screen-dark-override'
   | 'feature-classes';
 
-const BANNED_ALIASES = ['--surface', '--border', '--glass', '--dock', '--error'];
+export const BANNED_ALIASES = ['--surface', '--border', '--glass', '--dock', '--error'];
 const HEX_RE = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/;
 const TOKEN_SELECTOR_RE =
   /^(?::root|html|\.dark|\[data-theme[^\]]*\])(?:\[[^\]]*\]|:not\([^)]*\))*$/;

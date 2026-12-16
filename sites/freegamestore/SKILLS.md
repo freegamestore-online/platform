@@ -344,7 +344,7 @@ Checks for this land as warnings first (`css-discipline`, `opaque-surface`), the
 
 - **Fonts**: Manrope (body) + Fraunces (display, 700-800)
 - **Accent**: Emerald (#10b981)
-- **CSS Variables**: `--paper`, `--ink`, `--muted`, `--line`, `--panel`, `--glass`, `--dock`, `--accent`
+- **CSS Variables**: a game must declare `--bg`, `--ink` and `--accent` (the "Brand tokens defined" check fails without them, so never remove `--bg`). Also use `--paper`, `--panel`, `--muted`, `--line` and `--danger`. Retired aliases that `css-discipline` flags: `--surface`, `--border`, `--glass`, `--dock`, `--error` (use `--danger`, not `--error`).
 - **Dark mode**: `prefers-color-scheme: dark`
 - **Layout**: GameShell + GameTopbar (fullscreen, no sidebar)
 

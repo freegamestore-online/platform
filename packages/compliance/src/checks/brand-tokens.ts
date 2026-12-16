@@ -2,6 +2,10 @@ import type { FileSource } from '../lib/file-source.js';
 import { isGameProject } from '../lib/project-type.js';
 import type { CheckResult } from '../types.js';
 
+/** Tokens a game must declare. SKILLS.md lists the same set (#423). */
+export const GAME_REQUIRED_TOKENS = ['--bg', '--ink', '--accent'];
+export const APP_REQUIRED_TOKENS = ['--paper', '--ink', '--accent'];
+
 /**
  * Verifies the canonical CSS custom properties are *defined* in the
  * project's theme CSS. This is the inverse of `no-brand-overrides`:
@@ -22,7 +26,7 @@ import type { CheckResult } from '../types.js';
  */
 export async function checkBrandTokens(source: FileSource): Promise<CheckResult> {
   const isGame = await isGameProject(source);
-  const required = isGame ? ['--bg', '--ink', '--accent'] : ['--paper', '--ink', '--accent'];
+  const required = isGame ? GAME_REQUIRED_TOKENS : APP_REQUIRED_TOKENS;
   const found = new Set<string>();
 
   for await (const path of source.list()) {
