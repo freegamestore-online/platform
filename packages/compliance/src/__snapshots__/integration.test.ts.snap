@@ -145,6 +145,11 @@ exports[`failing-app snapshot > matches snapshot for full result shape 1`] = `
     ],
   },
   {
+    "detail": "no node_modules/, dist/ or .DS_Store tracked",
+    "name": "No committed build artifacts",
+    "status": "pass",
+  },
+  {
     "detail": "1 console.log() call(s) across 1 file(s): web/src/tracking.ts",
     "name": "No console.log",
     "status": "warn",

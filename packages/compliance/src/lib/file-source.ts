@@ -25,6 +25,11 @@ export interface FileSource {
   /** Names of direct children of `dir`. Returns null if dir missing.
    *  Optional — only bundle-size needs directory enumeration. */
   listDir?(dir: string): Promise<string[] | null>;
+  /** Every path git tracks (or, for the in-memory agent source, every file the
+   *  session holds), noise dirs included. `list()` hides node_modules and dist, so
+   *  it cannot tell a committed one from a build output; this can. Null when it is
+   *  unknown (a directory that is not a git checkout). Optional. */
+  listTracked?(): Promise<string[] | null>;
 }
 
 /**
@@ -69,6 +74,9 @@ export function mapFileSource(files: Map<string, string>): FileSource {
       const text = files.get(path);
       if (text === undefined) return null;
       return new TextEncoder().encode(text);
+    },
+    async listTracked() {
+      return [...files.keys()];
     },
     async listDir(dir) {
       const prefix = dir.endsWith('/') ? dir : `${dir}/`;

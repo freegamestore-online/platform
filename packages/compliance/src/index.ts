@@ -13,6 +13,7 @@ import { checkLicenseMit } from './checks/license-mit.js';
 import { checkManifest } from './checks/manifest.js';
 import { checkNoAnyTypes } from './checks/no-any-types.js';
 import { checkNoBrandOverrides } from './checks/no-brand-overrides.js';
+import { checkNoCommittedArtifacts } from './checks/no-committed-artifacts.js';
 import { checkNoConsoleLog } from './checks/no-console-log.js';
 import { checkNoCookies } from './checks/no-cookies.js';
 import { checkNoEnvProduction } from './checks/no-env-production.js';
@@ -48,6 +49,7 @@ import { isGameProject } from './lib/project-type.js';
 import { runChecksFromFiles, runChecksOn } from './run-checks.js';
 import type { CheckResult } from './types.js';
 
+export { findCommittedArtifacts } from './checks/no-committed-artifacts.js';
 export { GAME_CI_WORKFLOW, GAME_DEPLOY_WORKFLOW } from './game-deploy-workflow.js';
 // Game metadata: shared categories and viewports across CLI, console, admin, auditor.
 export {
@@ -105,6 +107,7 @@ export {
   checkMaskableIcon,
   checkNoAnyTypes,
   checkNoBrandOverrides,
+  checkNoCommittedArtifacts,
   checkNoConsoleLog,
   checkNoCookies,
   checkNoEnvProduction,

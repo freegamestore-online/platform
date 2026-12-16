@@ -23,6 +23,10 @@ export { checkLicenseMit } from './checks/license-mit.js';
 export { checkManifest } from './checks/manifest.js';
 export { checkNoAnyTypes } from './checks/no-any-types.js';
 export { checkNoBrandOverrides } from './checks/no-brand-overrides.js';
+export {
+  checkNoCommittedArtifacts,
+  findCommittedArtifacts,
+} from './checks/no-committed-artifacts.js';
 export { checkNoConsoleLog } from './checks/no-console-log.js';
 export { checkNoCookies } from './checks/no-cookies.js';
 export { checkNoEnvProduction } from './checks/no-env-production.js';

@@ -105,6 +105,7 @@ describe('failing-app fixture', () => {
       'Audio respects platform mute',
       'Game naming conventions',
       'Games SDK version',
+      'No committed build artifacts',
       'No excessive inline styles',
       'No explicit any types',
       'No hardcoded colors',

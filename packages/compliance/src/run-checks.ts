@@ -23,6 +23,7 @@ import { checkLicenseMit } from './checks/license-mit.js';
 import { checkManifest } from './checks/manifest.js';
 import { checkNoAnyTypes } from './checks/no-any-types.js';
 import { checkNoBrandOverrides } from './checks/no-brand-overrides.js';
+import { checkNoCommittedArtifacts } from './checks/no-committed-artifacts.js';
 import { checkNoConsoleLog } from './checks/no-console-log.js';
 import { checkNoCookies } from './checks/no-cookies.js';
 import { checkNoEnvProduction } from './checks/no-env-production.js';
@@ -68,6 +69,7 @@ export async function runChecksOn(source: FileSource): Promise<CheckResult[]> {
     // Platform rules (hard fail)
     checkLicenseMit(source),
     checkNoEnvProduction(source),
+    checkNoCommittedArtifacts(source),
     checkNoPlaceholders(source),
     checkNoTracking(source),
     checkNoPaymentSdk(source),

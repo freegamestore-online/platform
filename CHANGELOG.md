@@ -7,6 +7,9 @@ versioned independently; releases publish via `.github/workflows/publish.yml`
 
 ## [Unreleased]
 
+### Added
+- `@freegamestore/compliance`: `No committed build artifacts` (hard fail). Reads what git tracks (`FileSource.listTracked()`) and fails on `node_modules/` or `dist/` at any depth and `.DS_Store` (#434). Not a gate for games until the CLI that game CI runs is bumped; `scripts/fleet-committed-artifacts.mjs` lists the games that would fail.
+
 ### Fixed
 - `@freegamestore/games` 0.20.3: `useLeaderboard` loads under React StrictMode (`vite dev`, e2e); its unmount guard
   was never reset on mount (#529).

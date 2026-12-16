@@ -7,9 +7,13 @@
  * node-free, so bundling for Cloudflare Workers never hits node:fs.
  */
 
+import { execFile } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
+import { promisify } from 'node:util';
 import { type FileSource, SKIP_DIRS } from './file-source.js';
+
+const execFileAsync = promisify(execFile);
 
 /**
  * Walks the directory tree once on first list() iteration; uses node:fs
@@ -41,6 +45,17 @@ export function fsFileSource(repoDir: string): FileSource {
         return new Uint8Array(buf);
       } catch {
         return null;
+      }
+    },
+    async listTracked() {
+      try {
+        const { stdout } = await execFileAsync('git', ['ls-files', '-z'], {
+          cwd: repoDir,
+          maxBuffer: 64 * 1024 * 1024,
+        });
+        return stdout.split('\0').filter(Boolean);
+      } catch {
+        return null; // not a git checkout, or git is missing
       }
     },
     async listDir(dir) {
