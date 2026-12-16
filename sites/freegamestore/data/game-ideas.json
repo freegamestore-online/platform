@@ -1,5 +1,5 @@
 {
-  "researchDate": "2026-10-15",
+  "researchDate": "2026-11-05",
   "ideas": [
     {
       "id": "block-puzzle",
@@ -1664,6 +1664,2112 @@
           "name": "Shogi",
           "store": "play",
           "installs": "1M+"
+        }
+      ]
+    },
+    {
+      "id": "endless-runner",
+      "name": "Endless runner",
+      "category": "arcade",
+      "pitch": "One-thumb, instant restart, \"one more run\". Subway Surfers has 1B+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the kaplay engine, with local saves and a daily seed.",
+      "mechanic": "auto-run, dodge/collect on a track",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 5,
+      "engine": "kaplay",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Don't copy \"Subway Surfers\"/\"Temple Run\" names, the graffiti/temple themes, or character/hoverboard art. Auto-run-and-dodge is a generic mechanic.",
+      "fgsGames": [
+        "partial:racing",
+        "partial:neon-runner",
+        "partial:race",
+        "partial:a-jungle-race"
+      ],
+      "sources": [
+        "play",
+        "apple",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Subway Surfers",
+          "installs": "1B+",
+          "rating": 4.5,
+          "reviews": "41.4M",
+          "chart": "#22 US Casual",
+          "store": "play"
+        },
+        {
+          "name": "Temple Run 2",
+          "installs": "1B+",
+          "rating": 4.1,
+          "reviews": "9.8M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "rhythm-tile-tap",
+      "name": "Rhythm tile-tap",
+      "category": "arcade",
+      "pitch": "Music + reflex, endless free song list. Magic Tiles 3 has 500M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "tap falling tiles on the beat",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 5,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Songs are the IP risk. \"Magic Tiles\"/\"Piano Tiles\" are trademarks. Use only public-domain compositions synthesised in WebAudio — never recordings or MIDI of copyrighted songs.",
+      "fgsGames": [
+        "partial:beat-star",
+        "partial:cascade-keys"
+      ],
+      "sources": [
+        "play",
+        "apple",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Magic Tiles 3",
+          "installs": "500M+",
+          "rating": 4.6,
+          "reviews": "3.57M",
+          "chart": "#19 US Casual",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "fruit-object-slicing",
+      "name": "Fruit / object slicing",
+      "category": "arcade",
+      "pitch": "Tactile swipe, combos, juicy feedback. Fruit Ninja has 500M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the pixi engine, with local saves.",
+      "mechanic": "swipe to slice, avoid bombs",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 5,
+      "engine": "pixi",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Fruit Ninja\" is Halfbrick's trademark; avoid the name and the ninja/blade/dojo trade dress. Slicing is a generic mechanic.",
+      "fgsGames": [
+        "partial:slicing-game",
+        "partial:bladeblast",
+        "partial:sliceit"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Fruit Ninja",
+          "installs": "500M+",
+          "rating": 4.4,
+          "reviews": "5.3M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "rhythm-runner",
+      "name": "Rhythm-runner",
+      "category": "arcade",
+      "pitch": "Twitch-precise, rage-replay loop, music-timed. Geometry Dash Lite has 500M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves and a daily seed.",
+      "mechanic": "beat-synced auto-run, tap to jump/flip",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 5,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Geometry Dash\" is RobTop's trademark; avoid the name, the cube avatar and copied levels/soundtrack. Rhythm auto-run is generic. Author original levels + PD music.",
+      "fgsGames": [
+        "partial:platformer",
+        "partial:beat-star"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Geometry Dash Lite",
+          "installs": "500M+",
+          "rating": 4.6,
+          "reviews": "7.77M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "io-arena",
+      "name": ".io arena",
+      "category": "arcade",
+      "pitch": "Competitive \"just one more\", simple rules. slither.io has 500M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the pixi engine, with local saves.",
+      "mechanic": "grow by eating / capturing territory vs many players",
+      "difficulty": "easy",
+      "decision": "build-now-rooms-later",
+      "demand": 5,
+      "engine": "pixi",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [
+        "realtime-rooms"
+      ],
+      "caveats": "\"slither.io\"/\"Agar.io\"/\"Paper.io\" are trademarks; avoid names and Voodoo/Miniclip trade dress. Mechanics are generic.",
+      "fgsGames": [
+        "partial:slither",
+        "partial:snake",
+        "partial:snake-io"
+      ],
+      "sources": [
+        "play",
+        "apple",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "slither.io",
+          "installs": "500M+",
+          "rating": 3.8,
+          "reviews": "6.54M",
+          "store": "play"
+        },
+        {
+          "name": "Paper.io 2",
+          "installs": "100M+",
+          "rating": 3.8,
+          "reviews": "2.54M",
+          "chart": "#18 US Casual",
+          "store": "play"
+        },
+        {
+          "name": "Agar.io",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "helix-descending-ball-smash",
+      "name": "Helix / descending-ball smash",
+      "category": "arcade",
+      "pitch": "One-tap, satisfying smash, 20-second sessions. Stack Ball has 500M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the babylon engine, with local saves.",
+      "mechanic": "drop a ball through rotating rings",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 5,
+      "engine": "babylon",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Helix Jump\"/\"Stack Ball\" are Voodoo/Azur trademarks; the mechanic (ball + rotating platform stack) is generic.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Stack Ball",
+          "installs": "500M+",
+          "rating": 4.8,
+          "reviews": "1.13M",
+          "store": "play"
+        },
+        {
+          "name": "Helix Jump",
+          "installs": "100M+",
+          "rating": 4.1,
+          "reviews": "4.14M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "fixed-vertical-shoot-em-up",
+      "name": "Fixed / vertical shoot-'em-up",
+      "category": "arcade",
+      "pitch": "Clear goal, escalating waves, power-ups. Galaxy Attack has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the phaser engine, with local saves.",
+      "mechanic": "ship at bottom, waves descend",
+      "difficulty": "easy",
+      "decision": "upgrade-existing",
+      "demand": 4,
+      "engine": "phaser",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Space Invaders\" is Taito's trademark and its alien sprites are protected; don't reuse the name or those exact sprites. A generic fixed/vertical shooter is fine.",
+      "fgsGames": [
+        "spaceinvaders",
+        "spaceshooter",
+        "math-invaders"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Galaxy Attack",
+          "installs": "100M+",
+          "rating": 4.5,
+          "reviews": "2.52M",
+          "store": "play"
+        },
+        {
+          "name": "Space Invaders",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "lane-crosser-hopper",
+      "name": "Lane-crosser hopper",
+      "category": "arcade",
+      "pitch": "Charming, bite-size, high-score chase.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "cross endless roads/rivers, step by step",
+      "difficulty": "easy",
+      "decision": "upgrade-existing",
+      "demand": 2,
+      "engine": "kaplay",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Crossy Road\" (Hipster Whale) and \"Frogger\" (Konami) are trademarks; the voxel block-animal look is Crossy Road trade dress. Use a generic hopper (FGS \"Road Hopper\" name is already generic).",
+      "fgsGames": [
+        "frogger",
+        "crossy-school",
+        "crossy-rivers",
+        "endlesshighway"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Crossy Road",
+          "store": "play"
+        },
+        {
+          "name": "Frogger",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "jetpack-auto-run-side-scroller",
+      "name": "Jetpack / auto-run side-scroller",
+      "category": "arcade",
+      "pitch": "Smooth one-touch control, coins + missions. Jetpack Joyride has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "hold to rise, collect, dodge",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Jetpack Joyride\" is Halfbrick's trademark; avoid the name and the Barry Steakfries character. Hold-to-fly auto-run is generic.",
+      "fgsGames": [
+        "partial:platformer",
+        "partial:neon-runner"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Jetpack Joyride",
+          "installs": "100M+",
+          "rating": 4.1,
+          "reviews": "4.73M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "brick-breaker-breakout",
+      "name": "Brick-breaker / Breakout",
+      "category": "arcade",
+      "pitch": "Timeless, satisfying clears, level progression. Bricks Breaker Quest has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the pixi engine, with local saves.",
+      "mechanic": "bounce a ball to clear bricks",
+      "difficulty": "easy",
+      "decision": "upgrade-existing",
+      "demand": 4,
+      "engine": "pixi",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Breakout mechanic is generic; \"Arkanoid\" is Taito's trademark — avoid its name and power-up trade dress.",
+      "fgsGames": [
+        "breakout",
+        "brick-blast"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Bricks Breaker Quest",
+          "installs": "100M+",
+          "rating": 4.0,
+          "reviews": "606K",
+          "store": "play"
+        },
+        {
+          "name": "Breakout/Arkanoid",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "rolling-ball-hole-physics",
+      "name": "Rolling-ball / hole physics",
+      "category": "arcade",
+      "pitch": "Physics satisfaction, short runs. Going Balls has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the babylon engine, with local saves.",
+      "mechanic": "roll or absorb through a course/city",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "babylon",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Going Balls\"/\"Hole.io\" are trademarks; roll-a-ball and absorb-the-city are generic mechanics.",
+      "fgsGames": [
+        "partial:orb-cascade",
+        "partial:crystal-orbit"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Going Balls",
+          "installs": "100M+",
+          "rating": 4.3,
+          "reviews": "987K",
+          "store": "play"
+        },
+        {
+          "name": "Hole.io",
+          "chart": "AppMagic ~121M 2025",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "flappy-style-one-tap-flyer",
+      "name": "Flappy-style one-tap flyer",
+      "category": "arcade",
+      "pitch": "Brutally simple, instantly shareable failure.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "tap to flap through gaps",
+      "difficulty": "easy",
+      "decision": "upgrade-existing",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Flappy Bird\" name; the green pipe art is Nintendo (Mario) trade dress — don't reuse it. FGS \"Pipe Flyer\" name is generic; check its pipe art isn't Mario-green.",
+      "fgsGames": [
+        "flappy",
+        "stacky-birdy"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Flappy Bird",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "vertical-doodle-jumper",
+      "name": "Vertical doodle-jumper",
+      "category": "arcade",
+      "pitch": "Endless climb, one-axis control. Doodle Jump has 50M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "auto-bounce upward, steer by tilt/tap",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Doodle Jump\" is Lima Sky's trademark and Lima Sky has aggressively enforced the word \"Doodle\"; avoid the name and the Doodler character. Mechanic is generic.",
+      "fgsGames": [
+        "partial:pixeljump"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Doodle Jump",
+          "installs": "50M+",
+          "rating": 3.9,
+          "reviews": "1.09M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "survivor-like-bullet-heaven",
+      "name": "Survivor-like / bullet-heaven",
+      "category": "action",
+      "pitch": "Deep run-to-run progression, \"just one more run\", readable even with hundreds of entities.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "auto-attack, dodge hordes, pick upgrades, roguelite run",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "auth",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Highest-value buildable gap. Mechanic is generic; avoid Survivor.io / Vampire Survivors names and their specific weapon-evolution art. Original sprites synthesised or CC0.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Survivor.io",
+          "chart": "AppMagic ~37M 2025",
+          "store": "play"
+        },
+        {
+          "name": "Vampire Survivors",
+          "installs": "1M+",
+          "rating": 4.3,
+          "reviews": "81.8K",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "top-down-twin-stick-arena-roguelite",
+      "name": "Top-down twin-stick arena roguelite",
+      "category": "action",
+      "pitch": "Stop-to-shoot tension, ability drafts, bite-size rooms. Archero has 50M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "auto-fire, aim/dodge, room clears, abilities",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "auth",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid Archero name and hero/skill art. The \"stand still to aim, move to dodge\" rule is not protectable.",
+      "fgsGames": [
+        "partial:tanks"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Archero",
+          "installs": "50M+",
+          "rating": 4.2,
+          "store": "play"
+        },
+        {
+          "name": "Archero 2",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "1v1-fighter",
+      "name": "1v1 fighter",
+      "category": "action",
+      "pitch": "Deep but readable combat, progression, nostalgia for the fighting genre. Shadow Fight 2 has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "versus brawler: combos, blocks, special meter; stickman or sprite",
+      "difficulty": "medium",
+      "decision": "build-now-rooms-later",
+      "demand": 4,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [
+        "realtime-rooms"
+      ],
+      "caveats": "Mechanics generic. Avoid Shadow Fight / Mortal Kombat / Street Fighter names, characters and fatality-style trade dress. Silhouette-style original fighters are safe.",
+      "fgsGames": [
+        "partial:platformer",
+        "partial:fireboyandwatergirl",
+        "partial:zombie"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Shadow Fight 2",
+          "installs": "100M+",
+          "rating": 4.5,
+          "reviews": "16.7M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "action-strategy-lane-battler-mini-beat-em-up",
+      "name": "Action-strategy lane battler / mini beat-'em-up",
+      "category": "action",
+      "pitch": "Easy-to-grasp push-your-lane tension; stickman charm; endless/campaign modes. Stick War has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "spawn units, push to the enemy base",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic genre. Avoid the Stick War name and its specific unit designs. Original stick/sprite units.",
+      "fgsGames": [
+        "partial:monster-attack",
+        "partial:zombie",
+        "partial:zombie-attack",
+        "partial:command"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Stick War",
+          "installs": "100M+",
+          "rating": 4.8,
+          "reviews": "3.23M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "rope-swing-momentum-physics",
+      "name": "Rope-swing / momentum physics",
+      "category": "action",
+      "pitch": "Satisfying momentum physics, one-touch, short levels, oddly hypnotic. Stickman Hook has 10M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves.",
+      "mechanic": "swing, release, fling across gaps",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Pendulum-swing mechanic is generic. Avoid the Stickman Hook name and Madbox's exact level/skin styling. Plain stick figure is fine.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Stickman Hook",
+          "installs": "10M+",
+          "rating": 4.0,
+          "reviews": "558K",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "hill-climb-physics-racer",
+      "name": "Hill-climb physics racer",
+      "category": "racing",
+      "pitch": "Physics \"just one more hill\" loop, procedural terrain, tiny inputs (gas/brake).",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the littlejs engine, with local saves and a daily seed.",
+      "mechanic": "2D side-view, fuel + flips, bumpy terrain",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "littlejs",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic 2D physics racer. Don't use the name \"Hill Climb Racing\" or the red-buggy/driver trade dress. Highest-value driving gap.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Hill Climb Racing",
+          "store": "play"
+        },
+        {
+          "name": "Hill Climb Racing 2",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "moto-traffic-rider",
+      "name": "Moto / traffic rider",
+      "category": "racing",
+      "pitch": "Speed + near-miss tension, endless, overtaking bonuses.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the 3d engine, with local saves and a daily seed.",
+      "mechanic": "first-person or chase-cam bike weaving live traffic",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "3d",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Traffic Rider\"/\"Traffic Racer\" names and copied HUD. Use original bike art.",
+      "fgsGames": [
+        "partial:racing"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Traffic Rider",
+          "store": "play"
+        },
+        {
+          "name": "Traffic Racer",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "kart-racer-vs-ai",
+      "name": "Kart racer vs AI",
+      "category": "racing",
+      "pitch": "Pick-up-and-play, item chaos, beat-the-AI; family appeal. Beach Buggy Racing has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the 3d engine, with local saves and a daily seed.",
+      "mechanic": "lap circuit, pickups/weapons, boost",
+      "difficulty": "medium",
+      "decision": "upgrade-existing",
+      "demand": 4,
+      "engine": "3d",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Do not copy \"Mario Kart\" characters, items (shells/bananas) or trade dress — Nintendo IP. Original karts/pickups only.",
+      "fgsGames": [
+        "kart-racers"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Beach Buggy Racing",
+          "installs": "100M+",
+          "rating": 4.5,
+          "store": "play"
+        },
+        {
+          "name": "Mario Kart Tour",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "top-down-2d-lap-racer",
+      "name": "Top-down 2D lap racer",
+      "category": "racing",
+      "pitch": "Cheap to render, readable, satisfying cornering; ideal daily time-trial host.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "seen-from-above circuit, drift cornering",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. \"Micro Machines\" is a trademark — use an original name.",
+      "fgsGames": [
+        "partial:kart-racers"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": []
+    },
+    {
+      "id": "drag-racer",
+      "name": "Drag racer",
+      "category": "racing",
+      "pitch": "Short 10–20s sessions, shift-timing skill, deep upgrade grind; best monetiser in the genre.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "straight-line, perfect-shift timing, build/tune car",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic drag mechanic. Avoid \"CSR\"/\"No Limit\" names and licensed real-car models; use original cars.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "apple",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "CSR franchise",
+          "chart": "#1 US racing revenue Q",
+          "store": "apple"
+        },
+        {
+          "name": "No Limit Drag Racing 2",
+          "chart": "#3 US racing revenue Q",
+          "store": "apple"
+        }
+      ]
+    },
+    {
+      "id": "one-touch-drift",
+      "name": "One-touch drift",
+      "category": "racing",
+      "pitch": "Single-input, instantly learnable, score-chase; classic hyper-casual hit shape.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "hold-to-turn, keep the line on curves",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic one-tap mechanic. Avoid specific titles' names/art.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Drift Max",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "daily-seeded-time-trial-with-leaderboard-ghost",
+      "name": "Daily seeded time-trial with leaderboard ghost",
+      "category": "racing",
+      "pitch": "Daily \"beat the track / beat the ghost\" ritual; shareable time; 2-minute session.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "Daily seeded time-trial with leaderboard ghost",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed"
+      ],
+      "requires": [],
+      "caveats": "Fully generic. Best fit for FGS's primitive set and a clean catalog gap — ship on the top-down 2D racer (rank 5).",
+      "fgsGames": [
+        "partial:race",
+        "partial:a-jungle-race"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Demand proxy",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "drift-simulator",
+      "name": "Drift simulator",
+      "category": "racing",
+      "pitch": "Dedicated drift community, deep physics, car customisation.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the 3d engine, with local saves.",
+      "mechanic": "3D, tandem/score drifting, real-ish physics",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "3d",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic drifting. Avoid \"CarX\" name and licensed cars. Lower priority: asset weight fights the bundle cap.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "CarX Drift Racing 2",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "jet-ski-boat-racer",
+      "name": "Jet-ski / boat racer",
+      "category": "racing",
+      "pitch": "Novelty of water handling + stunt boosts; console-quality niche.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the 3d engine, with local saves and a daily seed.",
+      "mechanic": "water physics, wake jumps, stunts",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "3d",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Riptide GP\" name/art. Mid-tier, niche demand.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Riptide GP2",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "3d-auto-runner-race-vs-ai",
+      "name": "3D auto-runner race vs AI",
+      "category": "racing",
+      "pitch": "Runner simplicity + \"finish ahead of rivals\" framing + training/upgrade meta.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the 3d engine, with local saves and a daily seed.",
+      "mechanic": "lane runner where you place 1st",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "3d",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Pocket Champs\" branding. 600 KB tier, lower priority.",
+      "fgsGames": [
+        "partial:racing",
+        "partial:race",
+        "partial:a-jungle-race"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Pocket Champs",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "top-down-pursuit-getaway-chase",
+      "name": "Top-down pursuit / getaway chase",
+      "category": "racing",
+      "pitch": "Short, punishing, high-score arcade loop; very cheap to build.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "evade or outrun, crash-dodge",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic chase mechanic. Avoid \"PAKO\" name. Niche but very low build cost.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "PAKO – Car Chase Simulator",
+          "rating": 3.9,
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "arcade-football-soccer",
+      "name": "Arcade football/soccer",
+      "category": "sports",
+      "pitch": "The world's biggest sport; a single flick/aim mechanic reads instantly and skips the full-pitch sim. Soccer Superstar has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "penalty, free-kick, flick-shot, head-to-head",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic mechanic + original art. No real leagues, clubs, kits or players (FIFA/EA FC, real national teams, named footballers). Avoid \"Soccer Stars\"/\"Football Strike\" branding. Head-to-head online needs rooms.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Soccer Superstar",
+          "installs": "100M+",
+          "rating": 4.7,
+          "reviews": "3.58M",
+          "store": "play"
+        },
+        {
+          "name": "Football Strike",
+          "reviews": "3.72M",
+          "store": "play"
+        },
+        {
+          "name": "Head Ball 2",
+          "reviews": "2.6M",
+          "store": "play"
+        },
+        {
+          "name": "Soccer Stars",
+          "rating": 4.5,
+          "reviews": "2.38M",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "basketball-arcade",
+      "name": "Basketball arcade",
+      "category": "sports",
+      "pitch": "One-thumb \"flick the ball through the hoop\", endless high-score chase, 30-second sessions. Basketball Stars has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "free-throw / hoops / dunk / flick-to-shoot",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. No NBA / real teams / real players (no LeBron, no franchise logos). Avoid \"Basketball Stars\"/\"Dunk Shot\" names and Ketchapp trade dress.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Basketball Stars",
+          "installs": "100M+",
+          "rating": 4.8,
+          "reviews": "1.75M",
+          "store": "play"
+        },
+        {
+          "name": "Dunk Shot",
+          "installs": "10M+",
+          "rating": 4.4,
+          "reviews": "146K",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "archery-target-shooting",
+      "name": "Archery / target shooting",
+      "category": "sports",
+      "pitch": "Pure skill, aim-and-release, satisfying bullseye feedback, accuracy leaderboard. Archery Master 3D has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "aim + power, moving targets",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Archery King\"/\"Archery Master\" names. Olympic/\"Olympics\" branding is protected (IOC) — don't use it.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Archery Master 3D",
+          "installs": "100M+",
+          "rating": 4.4,
+          "reviews": "925K",
+          "store": "play"
+        },
+        {
+          "name": "Archery King",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "golf-mini-golf",
+      "name": "Golf / mini-golf",
+      "category": "sports",
+      "pitch": "Shot-power meter + aim is a deep, readable one-screen mechanic; mini-golf adds puzzle holes. Golf Clash has 10M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "putting, flick, shot-power + wind",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. No PGA / real courses / real golfers. Avoid \"Golf Clash\"/\"Golf Rival\" branding. Head-to-head online needs rooms.",
+      "fgsGames": [
+        "partial:minigolf"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Golf Clash",
+          "installs": "10M+",
+          "rating": 4.3,
+          "reviews": "2.14M",
+          "store": "play"
+        },
+        {
+          "name": "Golf Rival",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "cricket",
+      "name": "Cricket",
+      "category": "sports",
+      "pitch": "Massive demand in India/South Asia; a timing-based \"tap to bat\" mini-mode is simple and addictive. World Cricket Championship 2 has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "batting / tap-timing, bowling",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. No real leagues/teams/players (no IPL, no national teams, no named cricketers). Avoid \"Stick Cricket\"/\"WCC\" branding.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "World Cricket Championship 2",
+          "installs": "100M+",
+          "rating": 3.7,
+          "reviews": "3.36M",
+          "store": "play"
+        },
+        {
+          "name": "WCC3",
+          "rating": 4.3,
+          "reviews": "552K",
+          "store": "play"
+        },
+        {
+          "name": "Stick Cricket Classic",
+          "rating": 4.4,
+          "reviews": "238K",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "darts",
+      "name": "Darts",
+      "category": "sports",
+      "pitch": "Aim + a little physics, clean 501/cricket rulesets, quick turns, strong pub-game nostalgia. Darts of Fury has 10M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "Darts",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Darts and 501/cricket rules are public domain. Avoid \"Darts of Fury\"/\"Darts Club\" names.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Darts of Fury",
+          "installs": "10M+",
+          "rating": 4.7,
+          "reviews": "388K",
+          "store": "play"
+        },
+        {
+          "name": "Darts Club",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "flip-diving-trick-dunk-backflip",
+      "name": "Flip diving / trick-dunk / backflip",
+      "category": "sports",
+      "pitch": "Timing taps to chain flips/twists, \"one more go\" risk-reward, instantly shareable fails. Flip Diving has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "ragdoll trick-timing",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic trick-timing mechanic. Use original ragdoll art; avoid \"Flip Diving\"/\"Flip Master\" names.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Flip Diving",
+          "installs": "100M+",
+          "rating": 4.5,
+          "reviews": "988K",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "tennis-table-tennis",
+      "name": "Tennis / table tennis",
+      "category": "sports",
+      "pitch": "Simple timed-swing + placement; a step up from the bare Pong paddle already in the catalog. Stick Tennis has 10M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "swing + aim, beyond Pong",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. No real tournaments/players (no Wimbledon, no named pros). Avoid \"Tennis Clash\"/\"Stick Tennis\" branding.",
+      "fgsGames": [
+        "partial:pong"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Stick Tennis",
+          "installs": "10M+",
+          "rating": 4.0,
+          "reviews": "179K",
+          "store": "play"
+        },
+        {
+          "name": "Mini Tennis",
+          "rating": 4.5,
+          "reviews": "57.7K",
+          "store": "play"
+        },
+        {
+          "name": "Tennis Clash",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "baseball-home-run-batting",
+      "name": "Baseball home-run / batting",
+      "category": "sports",
+      "pitch": "One-button swing timing + upgrade loop; Home-Run-Derby format is pure arcade. Super Hit Baseball has 1M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "swing-timing, Home Run Derby",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. No MLB / real teams / real players. \"Yankees\"/\"MLB\" and club logos are off-limits. Avoid \"Super Hit Baseball\"/\"Baseball Boy\" names.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Super Hit Baseball",
+          "installs": "1M+",
+          "rating": 4.3,
+          "reviews": "54.7K",
+          "store": "play"
+        },
+        {
+          "name": "Baseball Boy!",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "bowling",
+      "name": "Bowling",
+      "category": "sports",
+      "pitch": "Aim-and-roll with spin; forgiving, satisfying 10-pin scoring; broad age appeal. 3D Bowling has 100M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 600 KB cap on the 3d engine, with local saves.",
+      "mechanic": "aim + power + spin",
+      "difficulty": "medium",
+      "decision": "upgrade-existing",
+      "demand": 4,
+      "engine": "3d",
+      "bundleTier": 600,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Bowling King\" branding and the PBA (Professional Bowlers Association) name/marks.",
+      "fgsGames": [
+        "bowling"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "3D Bowling",
+          "installs": "100M+",
+          "rating": 4.7,
+          "reviews": "1.15M",
+          "store": "play"
+        },
+        {
+          "name": "Bowling King",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "boxing-arcade-combat-sport",
+      "name": "Boxing / arcade combat-sport",
+      "category": "sports",
+      "pitch": "Timing dodge/jab/combo loop; quick rounds; upgrade progression.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "Boxing / arcade combat-sport",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Boxing Star\" branding; no real boxers, promotions or sanctioning bodies (no named fighters, no \"WBC\"). Install figures here are unverified.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Boxing Star",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "curling-shuffleboard-lawn-bowls",
+      "name": "Curling / shuffleboard / lawn bowls",
+      "category": "sports",
+      "pitch": "Low-skill-floor aim-and-slide, good for daily-target and 2-player hot-seat.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "slide-and-aim",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic/public-domain sports. Avoid Olympic (\"curling at the Olympics\") branding.",
+      "fgsGames": [
+        "partial:penfight"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": []
+    },
+    {
+      "id": "roguelike-dungeon-crawler",
+      "name": "Roguelike dungeon crawler",
+      "category": "rpg",
+      "pitch": "Infinite procedural replay from a tiny codebase; \"just one more run\"; classic form factor.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "procedural, turn-based, tile/ASCII",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Mechanics are generic. Shattered Pixel Dungeon is GPL (copyleft) — study it, don't copy its code into an MIT repo. Original tiles/names.",
+      "fgsGames": [
+        "partial:maze-racer"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Soul Knight",
+          "store": "play"
+        },
+        {
+          "name": "Shattered Pixel Dungeon",
+          "installs": "5M+",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "virtual-pet-creature-raiser",
+      "name": "Virtual pet / creature raiser",
+      "category": "rpg",
+      "pitch": "Nurture loop + daily check-in habit; broad/young audience; idle-friendly.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the kaplay engine, with local saves and a daily seed.",
+      "mechanic": "care + stat growth + idle",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "kaplay",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid \"Talking Tom\"/\"Tamagotchi\"/\"Pou\" characters; original creature art.",
+      "fgsGames": [
+        "partial:the-cycle-of-life",
+        "partial:monster-attack",
+        "partial:fish-life",
+        "partial:digicritter"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "My Talking Tom 2",
+          "chart": "AppMagic ~122M 2025",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "single-player-roguelike-deckbuilder",
+      "name": "Single-player roguelike deckbuilder",
+      "category": "rpg",
+      "pitch": "Deep build-a-deck runs; high replay from a small content set; cult following.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the cards engine, with local saves and a daily seed.",
+      "mechanic": "Slay-the-Spire-like",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "cards",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Do not copy Slay the Spire's cards, relics, art or \"Spire\" name — specific card sets and art are copyrightable. The build-a-deck roguelike *mechanic* is generic; author original cards.",
+      "fgsGames": [
+        "partial:royal-heist"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Slay the Spire mobile",
+          "store": "play"
+        },
+        {
+          "name": "Meteorfall",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "text-choice-adventure",
+      "name": "Text / choice adventure",
+      "category": "rpg",
+      "pitch": "Pure text/UI = tiny bundle; strong retention from serialized stories; broad demographics.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "CYOA, branching story",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Mechanic is generic. Content must be original (no fan-fiction of licensed IP). Reigns' swipe-left/right framing is fine as a generic UI.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Episode",
+          "store": "play"
+        },
+        {
+          "name": "Choices",
+          "store": "play"
+        },
+        {
+          "name": "Reigns",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "single-player-auto-battler",
+      "name": "Single-player auto-battler",
+      "category": "rpg",
+      "pitch": "Think-then-watch; low APM; synergy puzzle; FGS can run the PvP-free PvE version.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the cards engine, with local saves and a daily seed.",
+      "mechanic": "draft units, auto-resolve rounds",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "cards",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic mechanic. Original units/art; avoid \"Super Auto Pets\"/\"Backpack Battles\" naming.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Super Auto Pets",
+          "store": "play"
+        },
+        {
+          "name": "Backpack Battles",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "turn-based-tactics-on-a-grid",
+      "name": "Turn-based tactics on a grid",
+      "category": "rpg",
+      "pitch": "Chess-like depth with RPG flavour; deterministic; readable on a grid.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the grid engine, with local saves and a daily seed.",
+      "mechanic": "SRPG skirmish",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "grid",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Mechanics generic. Avoid \"Fire Emblem\"/\"Final Fantasy Tactics\" units and names; original sprites or shapes.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": []
+    },
+    {
+      "id": "merge-to-power-up-rpg",
+      "name": "Merge-to-power-up RPG",
+      "category": "rpg",
+      "pitch": "Satisfying tactile merging + visible power growth; very learnable.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the grid engine, with local saves.",
+      "mechanic": "merge units/weapons to level the hero",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "grid",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic merge mechanic. The large titles layer gacha/live-ops (not buildable); ship the single-player merge-growth loop only.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": []
+    },
+    {
+      "id": "survival-craft-lite",
+      "name": "Survival-craft-lite",
+      "category": "rpg",
+      "pitch": "Gather → craft → upgrade → survive loop; strong retention. Grim Soul has 10M+ Play installs.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "gather / craft / defend, single biome",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic. Avoid licensed survival IP; keep the asset set tiny to fit the bundle.",
+      "fgsGames": [
+        "partial:survive"
+      ],
+      "sources": [
+        "play",
+        "apple",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Grim Soul",
+          "installs": "10M+",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "afk-auto-combat-idle-rpg",
+      "name": "AFK / auto-combat idle RPG",
+      "category": "rpg",
+      "pitch": "\"Set it and check back\" + gear/stage progression; low effort, high retention.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "non-gacha \"hero grows while idle\"",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Build the loop without gacha/paid summons (those need payments + server). Original heroes/art.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": []
+    },
+    {
+      "id": "single-player-tower-defense",
+      "name": "Single-player tower defense",
+      "category": "strategy",
+      "pitch": "Deep single-player campaigns, \"just one more wave\", fully offline.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "place towers, survive waves",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 5,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Bloons, Plants vs Zombies, Kingdom Rush are trademarks with distinctive art. Use the generic mechanic with original towers/enemies/names.",
+      "fgsGames": [
+        "partial:zombie",
+        "partial:zombie-attack",
+        "partial:command"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Plants vs Zombies 2",
+          "store": "play"
+        },
+        {
+          "name": "Kingdom Rush",
+          "store": "play"
+        },
+        {
+          "name": "Bloons TD 6",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "merge-summon-defense",
+      "name": "Merge / summon defense",
+      "category": "strategy",
+      "pitch": "Merge-mechanic dopamine + defense tension; huge revenue proof.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "merge units to defend a lane/board",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 4,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Generic merge+defend mechanic is fine. Rush Royale's co-op/PvP is the paid hook — ship the single-player PvE mode; PvP needs rooms (see below).",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Rush Royale",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "turn-based-4x-lite-single-player-conquest",
+      "name": "Turn-based 4X-lite / single-player conquest",
+      "category": "strategy",
+      "pitch": "A whole 4X loop in 20 minutes; the single-player vs-AI mode is the entry point and needs no server.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "expand, explore, exploit a small map vs AI",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Polytopia's art/tribes are its IP. Use generic tiles/units. Full 4X MMO (Rise of Kingdoms etc.) is not buildable — see below. Online/async play needs rooms + state store.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "The Battle of Polytopia",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "daily-chess-puzzle-chess-tactics-strategy",
+      "name": "Daily chess puzzle / chess tactics strategy",
+      "category": "strategy",
+      "pitch": "Short daily tactics hit; a proven ritual for a huge chess audience; perfect date-seed fit.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "Daily chess puzzle / chess tactics strategy",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 3,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Rules are public domain. Lichess puzzle DB is CC0 — ship a curated subset (watch bundle size). Don't copy Chess.com branding.",
+      "fgsGames": [
+        "partial:chess",
+        "partial:puzzle"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Chess.com",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "territory-area-control-conquest",
+      "name": "Territory / area-control conquest",
+      "category": "strategy",
+      "pitch": "Classic \"paint the map\" tension; works turn-based offline against AI or on one device.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves.",
+      "mechanic": "claim regions, vs AI or hot-seat",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Risk\" is a Hasbro trademark. Use an original name/map (\"Conquest\", generic hex world). Don't copy Antiyoy/Slay assets; the mechanic is generic.",
+      "fgsGames": [
+        "partial:connect4",
+        "partial:reversi"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "RISK",
+          "rating": 4.4,
+          "store": "play"
+        },
+        {
+          "name": "Open-source precedents",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "swipe-card-decision-strategy",
+      "name": "Swipe-card decision strategy",
+      "category": "strategy",
+      "pitch": "One-thumb, tiny footprint, strong narrative hook, naturally daily/seeded.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "balance competing meters, Reigns-like",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Mechanic (swipe left/right to decide, keep 4 meters alive) is generic. Write original scenarios; don't copy Reigns' art/writing.",
+      "fgsGames": [],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Reigns",
+          "store": "play"
+        }
+      ]
+    },
+    {
+      "id": "deduction-minesweeper-logic-strategy",
+      "name": "Deduction / minesweeper-logic strategy",
+      "category": "strategy",
+      "pitch": "Pure deductive reasoning; endless generated, guaranteed-solvable boards.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "pure-logic solving, no guessing",
+      "difficulty": "easy",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "\"Minesweeper\" is generic; Hexcells/Tametsi are specific products — use original presentation.",
+      "fgsGames": [
+        "partial:minesweeper"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": []
+    },
+    {
+      "id": "network-route-builder",
+      "name": "Network / route builder",
+      "category": "strategy",
+      "pitch": "Elegant optimisation under rising pressure; minimalist art keeps the bundle tiny.",
+      "fgsEdge": "Ships free, MIT and ad-free inside the 300 KB cap on the canvas engine, with local saves and a daily seed.",
+      "mechanic": "grow an efficient network, Mini Metro-like",
+      "difficulty": "medium",
+      "decision": "build-now",
+      "demand": 2,
+      "engine": "canvas",
+      "bundleTier": 300,
+      "primitives": [
+        "localStorage",
+        "seed",
+        "sounds"
+      ],
+      "requires": [],
+      "caveats": "Mechanic is generic; Mini Metro's exact transit-map styling is its look. Use original minimalist art.",
+      "fgsGames": [
+        "partial:line-link",
+        "partial:flowarrow"
+      ],
+      "sources": [
+        "play",
+        "fgs-research"
+      ],
+      "leaders": [
+        {
+          "name": "Mini Metro",
+          "store": "play"
         }
       ]
     }

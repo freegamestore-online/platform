@@ -133,6 +133,42 @@ test("the shipped data/game-ideas.json is valid", () => {
   assert.ok(data.ideas.length >= 40, `expected ≥40 ideas, got ${data.ideas.length}`);
 });
 
+test("the extended dataset (#408) covers every category with evidence, caveats and sources", () => {
+  const data = JSON.parse(readFileSync(join(ROOT, "data", "game-ideas.json"), "utf8"));
+  assert.ok(data.ideas.length >= 95, `expected ~100 ideas, got ${data.ideas.length}`);
+  const ids = data.ideas.map((i) => i.id);
+  assert.equal(new Set(ids).size, ids.length, "ids are unique");
+  for (const cat of CATEGORIES) {
+    const n = data.ideas.filter((i) => i.category === cat).length;
+    assert.ok(n >= 3, `category ${cat} has ${n} ideas, expected at least 3`);
+  }
+  for (const i of data.ideas) {
+    assert.ok(i.caveats && i.caveats.length > 0, `${i.id} needs an IP caveat`);
+    assert.ok(Array.isArray(i.sources) && i.sources.length > 0, `${i.id} needs a source`);
+  }
+});
+
+test("every game an idea points at exists in the registry", () => {
+  const data = JSON.parse(readFileSync(join(ROOT, "data", "game-ideas.json"), "utf8"));
+  const registry = JSON.parse(readFileSync(join(ROOT, "registry.json"), "utf8")).games;
+  const known = new Set(registry.map((g) => g.id));
+  for (const i of data.ideas) {
+    for (const ref of i.fgsGames || []) {
+      const id = ref.replace(/^partial:/, "");
+      assert.ok(known.has(id), `${i.id} points at unknown game ${id}`);
+    }
+  }
+});
+
+test("a leader's installs are a K/M/B figure, never free text", () => {
+  const data = JSON.parse(readFileSync(join(ROOT, "data", "game-ideas.json"), "utf8"));
+  for (const i of data.ideas) {
+    for (const l of i.leaders) {
+      if (l.installs != null) assert.match(l.installs, /^\d+(?:\.\d+)?[KMB]\+?$/, `${i.id}/${l.name} installs`);
+    }
+  }
+});
+
 test("renderIdeasPage fills every placeholder and escapes a hostile idea", () => {
   const data = {
     researchDate: "2026-10-15",
