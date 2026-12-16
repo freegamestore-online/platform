@@ -2812,7 +2812,7 @@
       "creatorGithubId": "299975127",
       "engine": "kaplay",
       "firstPublished": "2026-12-10T00:36:51.555Z",
-      "status": "pending",
+      "status": "live",
       "provisionedSha": "a697440832d8c348c768128cfd66081904199e92",
       "lastUpdated": "2026-12-10T00:37:07Z"
     },
@@ -2832,7 +2832,7 @@
       "creatorGithubId": "367183402",
       "engine": "kaplay",
       "firstPublished": "2026-12-10T00:48:24.104Z",
-      "status": "pending",
+      "status": "live",
       "provisionedSha": "71bcb4ba5a148a4b0de6e6f77aabd9b0720bd5e3",
       "lastUpdated": "2026-12-10T00:48:41Z"
     },
