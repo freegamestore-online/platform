@@ -1,5 +1,9 @@
 # @freegamestore/games
 
+## Unreleased
+
+- **`GameTopbar` rules overlay no longer leaks Esc to the game, and reports its open state (#422).** New optional `onRulesOpenChange(open)` lets a real-time game pause and ignore input while the rules are up. Esc now only closes the overlay; before, it also reached the game and paused it. Additive; the About panel is unchanged.
+
 ## 0.20.3
 
 Drop-in for 0.20.2.

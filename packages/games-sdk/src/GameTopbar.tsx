@@ -52,6 +52,14 @@ export interface GameTopbarProps {
   rules?: ReactNode;
 
   /**
+   * Called with `true` when the rules overlay opens and `false` when it closes
+   * (also when the topbar unmounts while it is open). Use it to pause a
+   * real-time game and ignore input while the overlay is up (#422). The overlay
+   * swallows every key, including Esc, so the game never sees them.
+   */
+  onRulesOpenChange?: (open: boolean) => void;
+
+  /**
    * Optional extra content for the About panel (credits, a one-line pitch,
    * links). The About (i) button is ALWAYS shown regardless — it also displays
    * the game's deployed version + timestamp, read from `/version.json`. Pass
@@ -156,6 +164,7 @@ export function GameTopbar({
   stats,
   actions,
   rules,
+  onRulesOpenChange,
   about,
   onPlayPause,
   paused,
@@ -164,6 +173,17 @@ export function GameTopbar({
   const [showRules, setShowRules] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const sound = useSound();
+
+  // Report the overlay's open state to the game. The latest callback is read
+  // through a ref so a new inline function each render does not re-fire it.
+  const onRulesOpenChangeRef = useRef(onRulesOpenChange);
+  onRulesOpenChangeRef.current = onRulesOpenChange;
+  const rulesOpen = showRules && rules !== undefined;
+  useEffect(() => {
+    if (!rulesOpen) return;
+    onRulesOpenChangeRef.current?.(true);
+    return () => onRulesOpenChangeRef.current?.(false);
+  }, [rulesOpen]);
 
   const scorePill: GameTopbarStat[] =
     showScore && score !== undefined ? [{ label: 'Score', value: score, accent: true }] : [];
@@ -474,7 +494,9 @@ function RulesOverlay({
     // reaching game key handlers (which would continue game input while playing)
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // Close the overlay only: Esc must not also reach the game (it pauses).
         e.preventDefault();
+        e.stopPropagation();
         onClose();
       } else {
         // Prevent any other key events from reaching the game

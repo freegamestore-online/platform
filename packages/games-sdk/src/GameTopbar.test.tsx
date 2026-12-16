@@ -121,6 +121,58 @@ describe('GameTopbar', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  describe('rules overlay and the game (#422)', () => {
+    it('reports open and closed through onRulesOpenChange', () => {
+      const onChange = vi.fn();
+      render(<GameTopbar rules={<p>Rules</p>} onRulesOpenChange={onChange} />);
+      expect(onChange).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Game rules' }));
+      expect(onChange).toHaveBeenLastCalledWith(true);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      expect(onChange).toHaveBeenLastCalledWith(false);
+      expect(onChange).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not re-fire when the parent passes a new callback each render', () => {
+      const first = vi.fn();
+      const { rerender } = render(<GameTopbar rules={<p>Rules</p>} onRulesOpenChange={first} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Game rules' }));
+      const second = vi.fn();
+      rerender(<GameTopbar rules={<p>Rules</p>} onRulesOpenChange={second} />);
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).not.toHaveBeenCalled();
+    });
+
+    it('reports closed when the topbar unmounts with the overlay open', () => {
+      const onChange = vi.fn();
+      const { unmount } = render(<GameTopbar rules={<p>Rules</p>} onRulesOpenChange={onChange} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Game rules' }));
+      unmount();
+      expect(onChange).toHaveBeenLastCalledWith(false);
+    });
+
+    it('keeps Esc and other keys away from the game while the overlay is open', () => {
+      const gameKey = vi.fn();
+      window.addEventListener('keydown', gameKey);
+      render(<GameTopbar rules={<p>Rules</p>} />);
+
+      fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+      expect(gameKey).toHaveBeenCalledTimes(1); // overlay closed: the game gets keys
+
+      fireEvent.click(screen.getByRole('button', { name: 'Game rules' }));
+      fireEvent.keyDown(document.body, { key: 'ArrowLeft' });
+      fireEvent.keyDown(document.body, { key: 'Escape' }); // closes the overlay only
+      expect(gameKey).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('dialog')).toBeNull();
+
+      fireEvent.keyDown(document.body, { key: 'Escape' }); // overlay gone: the game pauses again
+      expect(gameKey).toHaveBeenCalledTimes(2);
+      window.removeEventListener('keydown', gameKey);
+    });
+  });
+
   it('opens the About overlay from its button and closes it with the close button', () => {
     render(<GameTopbar title="Demo Game" />);
     fireEvent.click(screen.getByRole('button', { name: 'About this game' }));
