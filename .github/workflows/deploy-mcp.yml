@@ -80,3 +80,39 @@ jobs:
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
           ./mcp-publisher login github-oidc
           ./mcp-publisher publish
+
+  # Distribution archives (#516): build the Gemini extension and the ChatGPT plugin zips
+  # from workers/mcp/distribution and attach them to GitHub Releases, replacing the files
+  # on each run so the release always carries the version on main. Uses only this job's
+  # GITHUB_TOKEN (contents: write); no new secret. Optional, like the registry job.
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Build the archives
+        run: node workers/mcp/scripts/pack.mjs dist-distribution
+      - name: Attach the Gemini extension to its release
+        run: |
+          set -euo pipefail
+          tag=gemini-extension-v1
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" \
+            --title "FreeGameStore Gemini extension" \
+            --notes "Gemini CLI extension for the FreeGameStore MCP server (https://mcp.freegamestore.online/mcp). Install: gemini extensions install https://github.com/freegamestore-online/platform"
+          gh release upload "$tag" dist-distribution/freegamestore-gemini-extension.zip --clobber
+      - name: Attach the ChatGPT plugin to its release
+        run: |
+          set -euo pipefail
+          tag=openai-plugin-v1
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --target "$GITHUB_SHA" \
+            --title "FreeGameStore ChatGPT plugin package" \
+            --notes "Listing package for the OpenAI Apps directory. Not validated by OpenAI yet."
+          gh release upload "$tag" dist-distribution/freegamestore-openai-plugin.zip --clobber
