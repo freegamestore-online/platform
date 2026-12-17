@@ -747,11 +747,39 @@ test("the storefront's permission catalog matches the compliance package's (#370
   assert.deepEqual(fromStorefront, fromCompliance);
 });
 
+/**
+ * Registry games with no entry in game-permissions.json. A game first published
+ * AFTER the file's last scan has not had its turn yet (the scan runs nightly),
+ * so it is not a gap: failing here blocked every storefront deploy until the
+ * next scan (#538). A game published before the scan and still missing is a gap.
+ */
+function unscannedGames(registry, data) {
+  const scannedAt = Date.parse(data.generatedAt);
+  return registry.games
+    .filter((g) => !data.games[g.id])
+    .filter((g) => {
+      const published = Date.parse(g.firstPublished);
+      return !(Number.isFinite(scannedAt) && Number.isFinite(published) && published > scannedAt);
+    })
+    .map((g) => g.id);
+}
+
 test("the backfilled game-permissions.json covers every registry game (#370)", () => {
   const registry = JSON.parse(readFileSync(REAL_REGISTRY, "utf8"));
   const data = JSON.parse(readFileSync(join(REPO_ROOT, "game-permissions.json"), "utf8"));
-  const missing = registry.games.map((g) => g.id).filter((id) => !data.games[id]);
-  assert.deepEqual(missing, []);
+  assert.deepEqual(unscannedGames(registry, data), []);
+});
+
+test("a game published since the last scan does not block the deploy (#538)", () => {
+  const data = { generatedAt: "2026-11-13T02:00:00Z", games: { old: {} } };
+  const game = (id, firstPublished) => ({ id, firstPublished });
+  // Published after the scan: waits for the next one.
+  assert.deepEqual(unscannedGames({ games: [game("old", "2026-01-01T00:00:00Z"), game("fresh", "2026-11-13T09:00:00Z")] }, data), []);
+  // Published before the scan and still missing: the scan failed for it, so it is a gap.
+  assert.deepEqual(unscannedGames({ games: [game("stuck", "2026-11-11T00:00:00Z")] }, data), ["stuck"]);
+  // No usable dates: be strict.
+  assert.deepEqual(unscannedGames({ games: [{ id: "nodate" }] }, data), ["nodate"]);
+  assert.deepEqual(unscannedGames({ games: [game("x", "2026-11-13T09:00:00Z")] }, { generatedAt: "garbage", games: {} }), ["x"]);
 });
 
 // --- #364: the analytics page keeps the tag form when stats are unavailable ---
