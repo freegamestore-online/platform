@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 const runtimePath = '../../public/preview/files.js';
 const {
   readProject,
+  previewLimitation,
   resolveLocal,
   previewCss,
   packageStylesheetPath,
@@ -233,4 +234,58 @@ it('loads extracted CSS only beside the exact immutable esm.sh module build', ()
     build.replace('.mjs', '.js'),
   ])
     expect(compiledStylesheetUrl(path, '@freegamestore/games', '0.19.1')).toBeNull();
+});
+
+// platform#556: the ten canonical starters, from the immutable fixtures the runner uses.
+describe('canonical starters in the browser preview', () => {
+  const ENGINES = [
+    'canvas',
+    'grid',
+    'phaser',
+    '3d',
+    'cards',
+    'kaplay',
+    'pixi',
+    'babylon',
+    'excalibur',
+    'littlejs',
+  ];
+  const fixture = async (engine: string) =>
+    (await import(`../../e2e/fixtures/${engine}.json`)).default.files as Record<string, string>;
+
+  it.each(ENGINES.filter((e) => e !== 'pixi' && e !== 'babylon'))(
+    'reads the %s starter: entry, React and engine dependencies resolve',
+    async (engine) => {
+      const files = await fixture(engine);
+      const project = readProject(files);
+      expect(project.entry).toMatch(/main\.tsx$/);
+      expect(Object.hasOwn(files, project.entry)).toBe(true);
+      expect(project.dependencies.react).toBeDefined();
+      expect(previewLimitation(files, project.dependencies)).toBeNull();
+    },
+  );
+
+  it('reports an honest, actionable limitation for the Pixi starter instead of previewing it', async () => {
+    const files = await fixture('pixi');
+    expect(() => readProject(files)).toThrow(/Pixi.*eval.*published game/);
+  });
+
+  it('lets a Pixi game that ships the CSP-safe build through', async () => {
+    const files = await fixture('pixi');
+    const safe = {
+      ...files,
+      'web/src/main.tsx': `import 'pixi.js/unsafe-eval';\n${files['web/src/main.tsx']}`,
+    };
+    expect(() => readProject(safe)).not.toThrow();
+  });
+
+  it('reports an honest, actionable limitation for the Babylon starter', async () => {
+    const files = await fixture('babylon');
+    expect(() => readProject(files)).toThrow(/Babylon.*cannot be previewed.*published game/);
+  });
+
+  it('does not flag games that merely mention the engines', () => {
+    expect(previewLimitation({}, { react: '^19.0.0' })).toBeNull();
+    expect(previewLimitation({ 'a.ts': 'pixi' }, { phaser: '^3' })).toBeNull();
+  });
 });

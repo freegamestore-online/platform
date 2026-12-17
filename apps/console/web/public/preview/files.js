@@ -43,6 +43,26 @@ export function packageName(specifier) {
     : specifier.split('/')[0];
 }
 
+/**
+ * Starters the isolated preview cannot run yet. Reported up front as a limitation
+ * instead of compiling, loading and then showing Ready over a blank or broken frame
+ * (platform#556). Evidence is the all-engine runner diagnosis of 2026-12-12; the CSP
+ * is not loosened to make these pass.
+ */
+export function previewLimitation(files, dependencies) {
+  if (dependencies['pixi.js']) {
+    // Pixi's default build compiles shaders with eval, which the preview CSP forbids.
+    const csp = Object.values(files).some(
+      (text) => typeof text === 'string' && text.includes('pixi.js/unsafe-eval'),
+    );
+    if (!csp)
+      return 'This Pixi game needs eval for its renderer, which the isolated preview does not allow, so it cannot be previewed yet. Open the published game to play it.';
+  }
+  if (Object.keys(dependencies).some((name) => name.startsWith('@babylonjs/')))
+    return 'Babylon.js games cannot be previewed yet: their module graph does not load in the isolated preview (createUniformBuffer fails). Open the published game to play it.';
+  return null;
+}
+
 export function readProject(files) {
   const htmlPath = files['web/index.html'] !== undefined ? 'web/index.html' : 'index.html';
   const html = files[htmlPath];
@@ -79,6 +99,8 @@ export function readProject(files) {
     throw new Error(
       'This browser preview currently supports React apps. Use the live app for other frameworks.',
     );
+  const limitation = previewLimitation(files, dependencies);
+  if (limitation) throw new Error(limitation);
   return { html, entry, dependencies, root };
 }
 
