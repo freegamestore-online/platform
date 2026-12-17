@@ -128,7 +128,7 @@ test('scheduled workflow publishes only changes and explicitly dispatches the ex
     new URL('../.github/workflows/scan-game-permissions.yml', import.meta.url),
     'utf8',
   );
-  assert.match(workflow, /cron: '0 2 \* \* \*'/);
+  assert.match(workflow, /cron: '0 2 \* \* 1'/); // weekly, Mondays (#547)
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /contents: write/);
   assert.match(workflow, /actions: write/);

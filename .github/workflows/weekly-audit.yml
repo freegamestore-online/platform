@@ -1,8 +1,7 @@
 name: Weekly platform audit
 
+# Manual only (#547): no schedule.
 on:
-  schedule:
-    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:

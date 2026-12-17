@@ -2,10 +2,10 @@ name: Fleet health
 
 # Probes every game in the registry for the failure modes that have silently
 # taken the catalog down (lockfile drift → no deploy, CI red, down, registry
-# drift). Runs daily and on demand; the report lands in the job summary.
+# drift). Runs weekly (#547) and on demand; the report lands in the job summary.
 on:
   schedule:
-    - cron: "0 13 * * *" # daily 13:00 UTC
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC
   workflow_dispatch:
 
 # Read-only probe: it checks out this repo and queries the fleet, never writing.

@@ -1,11 +1,11 @@
 name: Prod smoke
 
-# Runs every 30 minutes + on demand. Hits live endpoints to verify
+# Runs once a day (#547) + on demand. Hits live endpoints to verify
 # core FGS services are up and responding.
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
 permissions: {}

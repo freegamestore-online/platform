@@ -15,8 +15,6 @@ on:
       - workers/agent/src/template-guidance.json
       - workers/agent/src/template.ts
       - .github/workflows/template-drift.yml
-  schedule:
-    - cron: "17 5 * * *"
   workflow_dispatch:
 
 permissions:

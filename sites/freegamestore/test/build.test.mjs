@@ -749,7 +749,7 @@ test("the storefront's permission catalog matches the compliance package's (#370
 
 /**
  * Registry games with no entry in game-permissions.json. A game first published
- * AFTER the file's last scan has not had its turn yet (the scan runs nightly),
+ * AFTER the file's last scan has not had its turn yet (the scan runs weekly),
  * so it is not a gap: failing here blocked every storefront deploy until the
  * next scan (#538). A game published before the scan and still missing is a gap.
  */
