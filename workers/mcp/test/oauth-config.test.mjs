@@ -15,3 +15,11 @@ test('the OAuth provider is configured S256-only, so discovery metadata stops ad
   const src = await readFile(resolve(root, 'src/index.ts'), 'utf8');
   assert.match(src, /new OAuthProvider\(\{[\s\S]*allowPlainPKCE:\s*false[\s\S]*\}\)/);
 });
+
+test('no scopes are advertised, and the decision is documented (#515)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(resolve(root, 'src/index.ts'), 'utf8');
+  assert.doesNotMatch(src, /scopesSupported/);
+  const review = await readFile(resolve(root, 'MCP-REVIEW.md'), 'utf8');
+  assert.match(review, /defines none/);
+});

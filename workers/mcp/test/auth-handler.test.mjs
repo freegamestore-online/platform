@@ -493,6 +493,23 @@ test('GET /callback renders the consent page naming the client and the account',
   assert.equal(env.OAUTH_KV._store.size, 1);
 });
 
+// #515: OpenAI and Claude require users to be told what a connector can do before they allow it.
+test('GET /callback lists what the connector can do and how to revoke it', async () => {
+  const env = makeEnv();
+  const { reqId, csrf } = await startFlow(env);
+  const html = await (await consent(env, reqId, cookies(csrf, `fgs_token=${GRACE}`))).text();
+  for (const phrase of [
+    /read your games, their deploy status, files and your build sessions/,
+    /create games and write or replace files in games you own/,
+    /delete a game you own or discard a build session, only after an explicit confirmation/,
+    /VibeCode agent/,
+    /cannot touch games you do not own/,
+    /revoke access/,
+  ]) {
+    assert.match(html, phrase);
+  }
+});
+
 test('GET /callback HTML-escapes the client name and the login', async () => {
   // Registration is open, so the client name is attacker-chosen text.
   const env = makeEnv({

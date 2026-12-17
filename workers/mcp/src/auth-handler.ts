@@ -244,6 +244,7 @@ function consentPage(reqId: string, clientName: string, login: string): string {
     h1{font-size:22px;margin:0 0 12px}
     p{line-height:1.5;margin:0 0 20px;color:#9ca3af}
     strong{color:#f9fafb}
+    ul{margin:0 0 20px;padding-left:20px;color:#9ca3af;line-height:1.5}
     .actions{display:flex;gap:12px}
     button{flex:1;padding:10px 16px;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;border:1px solid transparent}
     button.allow{background:#22c55e;color:#052e16}
@@ -254,7 +255,14 @@ function consentPage(reqId: string, clientName: string, login: string): string {
   <main>
     <h1>Connect FreeGameStore MCP</h1>
     <p><strong>${client}</strong> wants to use FreeGameStore MCP tools as <strong>${user}</strong>.</p>
-    <p>It will be able to create, edit, and publish games owned by this account.</p>
+    <p>If you allow it, this connection can:</p>
+    <ul>
+      <li>read your games, their deploy status, files and your build sessions;</li>
+      <li>create games and write or replace files in games you own, which deploys them;</li>
+      <li>delete a game you own or discard a build session, only after an explicit confirmation;</li>
+      <li>hand a prompt to the VibeCode agent, which can use an AI key saved to your account.</li>
+    </ul>
+    <p>It cannot touch games you do not own. You can revoke access from your assistant's connector settings at any time.</p>
     <form method="POST" action="/callback">
       <input type="hidden" name="reqId" value="${htmlEscape(reqId)}">
       <div class="actions">

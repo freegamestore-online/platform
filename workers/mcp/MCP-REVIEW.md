@@ -84,3 +84,17 @@ FAS canonical impl: `~/dev/stores/fas/mcp/src/{index.ts,github.ts}` and its
 `docs/mcp.html` / `SKILLS.md` MCP section. Two live FAS demos:
 `mcp-live-demo.freeappstore.online` (client-authored) and
 `dice-roller-mcp.freeappstore.online` (agent-authored).
+
+## Authorization decisions for directory review (#515)
+
+- **Scopes.** The server defines none: `scopesSupported` is not set, so the authorization-server
+  metadata has no `scopes_supported`, and every connection has the same access. What it can do is
+  bounded by ownership (games the signed-in account owns) and by confirmation on destructive tools.
+  The consent page lists those capabilities in words instead.
+- **Client registration.** Dynamic client registration (`/register`, 10 requests per minute per IP) is
+  kept. `client_id_metadata_document_supported` stays false: the OAuth provider library does not
+  offer it, so CIMD is not available to turn on. Unused registrations are not yet cleaned up on a TTL.
+- **Not done in code, and why.** The reviewer sign-in for one demo account (design: platform#515,
+  2026-11-07) needs a hashed password Worker secret and a seeded `demo-*` account, both Serge's to
+  create through `ops`. Real-client verification (claude.ai, Claude Code, ChatGPT Developer Mode, Grok)
+  and endpoint latency against the 10 s and 30 s limits need live accounts.
