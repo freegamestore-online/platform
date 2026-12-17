@@ -18,6 +18,13 @@ const ENGINES = [
   'littlejs',
 ] as const;
 const VERIFIED_ENGINES = new Set<string>(['canvas', 'grid', 'phaser']);
+// Documented exceptions (platform#556): the preview refuses these two starters up front
+// with an actionable message instead of reporting Ready. They are not claimed as working.
+const KNOWN_LIMITATIONS: Record<string, string> = {
+  pixi: 'This Pixi game needs eval for its renderer, which the isolated preview does not allow, so it cannot be previewed yet.',
+  babylon:
+    'Babylon.js games cannot be previewed yet: their module graph does not load in the isolated preview (createUniformBuffer fails).',
+};
 const extendedEngines = process.env.FGS_PREVIEW_ALL_ENGINES === '1';
 // Runner-only software WebGL executes the real engine renderers without relying
 // on a GPU being attached to the Actions host. Nothing is mocked in the frame.
@@ -138,6 +145,19 @@ for (const engine of ENGINES) {
       },
       { preview, files: fixture.files },
     );
+    const limitation = KNOWN_LIMITATIONS[engine];
+    if (limitation) {
+      // Honest limitation, never a false Ready: an error carrying the documented message.
+      expect(
+        outcome.type,
+        `${fixture.repository}@${fixture.revision}: ${JSON.stringify(outcome)}`,
+      ).toBe('error');
+      expect(outcome.error).toContain(limitation);
+      expect(outcome.error).toMatch(/published game/);
+      expect(forbidden).toEqual([]);
+      expect(errors).toEqual([]);
+      return;
+    }
     expect(
       outcome,
       `${fixture.repository}@${fixture.revision}: ${JSON.stringify(outcome)}`,
