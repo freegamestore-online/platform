@@ -38,3 +38,17 @@ test('the issue 546 brand proposal is archived as an external FreeAppStore propo
     ),
   );
 });
+
+// #349: the Triple Tile Match plan records that nothing is published and why there is no registry entry.
+test('the Triple Tile Match plan says it is unpublished and has no hand-written registry entry', () => {
+  const plan = readFileSync(join(DIR, '..', 'game-plans', 'triple-tile-match.md'), 'utf8');
+  assert.match(plan, /not published/i);
+  assert.match(plan, /fgs publish/);
+  const registry = JSON.parse(
+    readFileSync(join(DIR, '..', '..', 'sites', 'freegamestore', 'registry.json'), 'utf8'),
+  );
+  assert.equal(
+    registry.games.some((g) => g.id === 'triple-tile-match'),
+    false,
+  );
+});
