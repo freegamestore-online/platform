@@ -87,7 +87,8 @@ test('failed refresh retains previous permissions and still scans later games', 
       options.putGame('new-game', 'navigator.geolocation.getCurrentPosition(showPosition);');
     },
   });
-  assert.deepEqual(result.failed, ['chess']);
+  assert.deepEqual(result.skipped, ['chess']);
+  assert.deepEqual(result.failed, []);
   const data = JSON.parse(readFileSync(options.outputPath, 'utf8'));
   assert.deepEqual(data.games.chess, { declared: {}, detected: [] });
   assert.deepEqual(data.games['new-game'].detected, ['location']);
@@ -129,24 +130,45 @@ test('a cached clone that cannot be refreshed is re-cloned once (#560)', async (
   assert.deepEqual(result.failed, []);
 });
 
-test('the reason a game could not be scanned is reported (#560)', async (t) => {
+test('an uncloneable game is a warning with its reason, not a failure (#560)', async (t) => {
   const options = fixture(t);
   const messages = [];
-  const original = console.error;
-  console.error = (m) => messages.push(String(m));
+  const original = console.warn;
+  console.warn = (m) => messages.push(String(m));
   t.after(() => {
-    console.error = original;
+    console.warn = original;
   });
-  await scanGames({
+  const result = await scanGames({
     ...options,
     runGit: () => {
       throw new Error('fatal: repository not found');
     },
   });
-  assert.match(messages.join('\n'), /could not scan: chess \(fatal: repository not found\)/);
+  assert.deepEqual(result.skipped, ['chess']);
+  assert.deepEqual(result.failed, []);
+  assert.match(
+    messages.join('\n'),
+    /WARNING: could not scan chess \(fatal: repository not found\), skipping/,
+  );
 });
 
-test('CLI exits nonzero after a partial failure and processes every selected game offline', (t) => {
+test('a game that was cloned but cannot be analysed is still a failure (#560)', async (t) => {
+  const options = fixture(t);
+  const result = await scanGames({
+    ...options,
+    runGit: () => {},
+    compliance: {
+      ...compliance,
+      detectPermissions: async () => {
+        throw new Error('unreadable source');
+      },
+    },
+  });
+  assert.deepEqual(result.failed, ['chess']);
+  assert.deepEqual(result.skipped, []);
+});
+
+test('CLI warns and exits 0 when one game cannot be cloned, and exits 1 when every clone fails', (t) => {
   const options = fixture(t);
   const script = join(options.root, 'scripts/scan-game-permissions.mjs');
   mkdirSync(join(options.root, 'scripts'));
@@ -177,11 +199,28 @@ test('CLI exits nonzero after a partial failure and processes every selected gam
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', bootstrap], {
     encoding: 'utf8',
   });
-  assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stderr, /could not scan: broken/);
+  // One uncloneable game is a warning: the run still succeeds (#560).
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    result.stderr,
+    /WARNING: could not scan broken \(.*offline clone failure.*\), skipping/,
+  );
   const data = JSON.parse(readFileSync(join(site, 'game-permissions.json'), 'utf8'));
   assert.deepEqual(data.games.chess, { declared: {}, detected: [] });
   assert.equal(data.games.broken, undefined);
+
+  // Every selected clone failing is an outage, not a skip: that run must fail.
+  const outage = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      bootstrap.replace(`'--clones'`, `'--only', 'broken', '--clones'`),
+    ],
+    { encoding: 'utf8' },
+  );
+  assert.equal(outage.status, 1, outage.stderr);
+  assert.match(outage.stderr, /WARNING: could not scan broken/);
 });
 
 test('scheduled workflow publishes only changes and explicitly dispatches the existing deploy workflow', () => {
