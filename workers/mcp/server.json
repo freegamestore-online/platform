@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.freegamestore-online/mcp",
-  "description": "Build, publish, and improve games on FreeGameStore from your editor: create_game/update_files (your model authors) or agent_build/edit_game (the VibeCode agent authors), plus deploy status, SDK docs, game info, session history, and a redacted per-account audit log.",
+  "description": "Create, edit and publish browser games on FreeGameStore from your AI assistant or editor.",
   "repository": {
     "url": "https://github.com/freegamestore-online/platform",
     "source": "github",

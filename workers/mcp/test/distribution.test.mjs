@@ -89,3 +89,8 @@ test('the deploy workflow republishes to the MCP Registry on a version change, k
   assert.match(job, /HEAD\^:workers\/mcp\/server\.json/);
   assert.doesNotMatch(job, /secrets\./, 'no long-lived secret');
 });
+
+test('server.json description fits the registry limit (it rejected 100+ chars with a 422)', () => {
+  assert.ok(server.description.length <= 100, `${server.description.length} chars`);
+  assert.match(server.name, /^io\.github\.[\w-]+\/[\w-]+$/);
+});
