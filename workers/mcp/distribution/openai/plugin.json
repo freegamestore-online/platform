@@ -1,6 +1,6 @@
 {
   "name": "freegamestore",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "displayName": "FreeGameStore",
   "shortDescription": "Build and publish web games",
   "longDescription": "Create, edit and publish browser games on FreeGameStore from your assistant. List your games, check deploy status, read and update game files, and hand a build to the VibeCode agent. Every game is a public, open-source repository served at its own address. All games on the store are suitable for ages 13 and over.",

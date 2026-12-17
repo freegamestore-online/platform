@@ -1,6 +1,6 @@
 {
   "name": "freegamestore",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Create, edit and publish browser games on FreeGameStore.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
