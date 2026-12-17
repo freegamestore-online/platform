@@ -18,7 +18,7 @@
 // The repos are only read: nothing in them is installed or run.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -44,6 +44,28 @@ export async function scanRepo(dir, compliance) {
   return { declared, detected };
 }
 
+/**
+ * Make `dir` a current shallow clone of `repo`. A cached directory that cannot be
+ * refreshed (an interrupted clone without .git, a fetch that no longer applies) is
+ * thrown away and cloned again once: the workflow restores .game-clones from cache
+ * and saves it back, so a broken entry otherwise fails every night for ever (#560).
+ */
+function syncClone(dir, repo, runGit) {
+  const clone = () => {
+    rmSync(dir, { recursive: true, force: true });
+    runGit('git', ['clone', '-q', '--depth', '1', `https://github.com/${repo}.git`, dir], {
+      stdio: 'ignore',
+    });
+  };
+  if (!existsSync(join(dir, '.git'))) return clone();
+  try {
+    runGit('git', ['-C', dir, 'fetch', '--depth=1', 'origin', 'HEAD'], { stdio: 'ignore' });
+    runGit('git', ['-C', dir, 'reset', '--hard', 'FETCH_HEAD'], { stdio: 'ignore' });
+  } catch {
+    clone();
+  }
+}
+
 export async function scanGames({
   compliance,
   registryPath = REGISTRY,
@@ -60,6 +82,7 @@ export async function scanGames({
     : {};
   const games = { ...previous };
   const failed = [];
+  const reasons = {};
   for (const g of registry.games) {
     if (!g?.id || (only && !only.includes(g.id))) continue;
     const repo = typeof g.repo === 'string' ? g.repo : `freegamestore-online/${g.id}`;
@@ -68,17 +91,11 @@ export async function scanGames({
       // Registry ids must stay inside the dedicated clone directory, including
       // before refreshing an existing worktree with reset --hard.
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(g.id)) throw new Error('Invalid game id');
-      if (!existsSync(join(dir, '.git'))) {
-        runGit('git', ['clone', '-q', '--depth', '1', `https://github.com/${repo}.git`, dir], {
-          stdio: 'ignore',
-        });
-      } else {
-        runGit('git', ['-C', dir, 'fetch', '--depth=1', 'origin', 'HEAD'], { stdio: 'ignore' });
-        runGit('git', ['-C', dir, 'reset', '--hard', 'FETCH_HEAD'], { stdio: 'ignore' });
-      }
+      syncClone(dir, repo, runGit);
       games[g.id] = await scanRepo(dir, compliance);
-    } catch {
+    } catch (e) {
       failed.push(g.id);
+      reasons[g.id] = String(e?.message ?? e).split('\n')[0];
     }
   }
   const sorted = Object.fromEntries(
@@ -99,7 +116,10 @@ export async function scanGames({
   console.log(
     `scanned ${Object.keys(sorted).length} games, ${withAny} with permissions → ${outputPath}`,
   );
-  if (failed.length) console.error(`could not scan: ${failed.join(', ')}`);
+  if (failed.length)
+    console.error(
+      `could not scan: ${failed.map((id) => (reasons[id] ? `${id} (${reasons[id]})` : id)).join(', ')}`,
+    );
   return { changed, failed };
 }
 

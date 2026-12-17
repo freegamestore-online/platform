@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -75,7 +83,7 @@ test('failed refresh retains previous permissions and still scans later games', 
   const result = await scanGames({
     ...options,
     runGit: (_command, args) => {
-      if (args.includes('fetch')) throw new Error('offline');
+      if (args.join(' ').includes('chess')) throw new Error('offline');
       options.putGame('new-game', 'navigator.geolocation.getCurrentPosition(showPosition);');
     },
   });
@@ -83,6 +91,59 @@ test('failed refresh retains previous permissions and still scans later games', 
   const data = JSON.parse(readFileSync(options.outputPath, 'utf8'));
   assert.deepEqual(data.games.chess, { declared: {}, detected: [] });
   assert.deepEqual(data.games['new-game'].detected, ['location']);
+});
+
+test('a cached directory without .git is replaced by a fresh clone (#560)', async (t) => {
+  const options = fixture(t);
+  const dir = join(options.clones, 'chess');
+  rmSync(join(dir, '.git'), { recursive: true });
+  const calls = [];
+  const result = await scanGames({
+    ...options,
+    runGit: (command, args) => {
+      calls.push([command, ...args]);
+      // A clone into the leftover directory would fail; the script must have removed it.
+      assert.equal(existsSync(dir), false);
+      options.putGame('chess', 'navigator.geolocation.getCurrentPosition(showPosition);');
+    },
+  });
+  assert.deepEqual(result.failed, []);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1], 'clone');
+  const data = JSON.parse(readFileSync(options.outputPath, 'utf8'));
+  assert.deepEqual(data.games.chess.detected, ['location']);
+});
+
+test('a cached clone that cannot be refreshed is re-cloned once (#560)', async (t) => {
+  const options = fixture(t);
+  const calls = [];
+  const result = await scanGames({
+    ...options,
+    runGit: (_command, args) => {
+      calls.push(args[0] === '-C' ? args[2] : args[0]);
+      if (args.includes('fetch')) throw new Error('fatal: bad object');
+      if (args.includes('clone')) options.putGame('chess', '');
+    },
+  });
+  assert.deepEqual(calls, ['fetch', 'clone']);
+  assert.deepEqual(result.failed, []);
+});
+
+test('the reason a game could not be scanned is reported (#560)', async (t) => {
+  const options = fixture(t);
+  const messages = [];
+  const original = console.error;
+  console.error = (m) => messages.push(String(m));
+  t.after(() => {
+    console.error = original;
+  });
+  await scanGames({
+    ...options,
+    runGit: () => {
+      throw new Error('fatal: repository not found');
+    },
+  });
+  assert.match(messages.join('\n'), /could not scan: chess \(fatal: repository not found\)/);
 });
 
 test('CLI exits nonzero after a partial failure and processes every selected game offline', (t) => {
