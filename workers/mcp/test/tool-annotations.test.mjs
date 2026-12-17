@@ -101,3 +101,16 @@ test('probePlatformAdmin: only a 200 from the org-gated route is admin', async (
     false,
   );
 });
+
+// #514 description hygiene: factual descriptions, no behavioural instructions, no pricing or
+// "free" claims and no stale pre-OAuth wording in anything a model or a directory reviewer reads.
+test('tool descriptions carry no pricing claims, directives or stale token wording', async () => {
+  const sources = [
+    ...(await Promise.all(MODULES.map((m) => readFile(resolve(root, `src/tools/${m}.ts`), 'utf8')))),
+    await readFile(resolve(root, 'server.json'), 'utf8'),
+  ].join('\n');
+  assert.doesNotMatch(sources, /requires FGS session token/i);
+  assert.doesNotMatch(sources, /\bfree tier\b|\bfor free\b|\bpricing\b|\bsubscription\b/i);
+  assert.doesNotMatch(sources, /ignore (all |any )?(previous|prior) instructions/i);
+  assert.doesNotMatch(sources, /\bALWAYS\b|\bNEVER\b/);
+});

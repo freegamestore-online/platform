@@ -46,3 +46,37 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # Official MCP Registry (#516): republish io.github.freegamestore-online/mcp when
+  # workers/mcp/server.json's version changes. Authenticates with this job's GitHub
+  # OIDC token (the registry accepts it for io.github.freegamestore-online/*), so no
+  # long-lived secret. Optional: a registry outage or CLI change must not fail a deploy,
+  # hence continue-on-error. The mcp-publisher binary is fetched from its release
+  # (not pinned to a hash); check the first run before relying on it.
+  registry:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+      - name: Has the server.json version changed?
+        id: changed
+        run: |
+          set -euo pipefail
+          old=$(git show HEAD^:workers/mcp/server.json 2>/dev/null | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).version' || echo none)
+          new=$(node -p 'require("./workers/mcp/server.json").version')
+          echo "server.json version: $old -> $new"
+          if [ "$old" != "$new" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish to the MCP Registry
+        if: steps.changed.outputs.publish == 'true'
+        working-directory: workers/mcp
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

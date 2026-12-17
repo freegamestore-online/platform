@@ -16,6 +16,8 @@ export interface Env {
   OAUTH_KV: KVNamespace;
   OAUTH_PROVIDER: OAuthHelpers;
   MCP_READ_ONLY?: string;
+  /** OpenAI apps domain-verification token, served at /.well-known/openai-apps-challenge (#516). */
+  OPENAI_APPS_CHALLENGE?: string;
 }
 
 export interface McpProps extends Record<string, unknown> {

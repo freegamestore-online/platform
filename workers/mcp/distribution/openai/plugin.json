@@ -1,0 +1,36 @@
+{
+  "name": "freegamestore",
+  "version": "0.2.0",
+  "displayName": "FreeGameStore",
+  "shortDescription": "Build and publish web games",
+  "longDescription": "Create, edit and publish browser games on FreeGameStore from your assistant. List your games, check deploy status, read and update game files, and hand a build to the VibeCode agent. Every game is a public, open-source repository served at its own address. All games on the store are suitable for ages 13 and over.",
+  "category": "Developer Tools",
+  "defaultPrompt": [
+    "Show me my FreeGameStore games and whether they are live.",
+    "Create a new canvas game called Space Dodge and tell me when it is deployed.",
+    "Why did the last deploy of my game fail?"
+  ],
+  "mcp": "./mcp.json",
+  "icon": "./icons/icon-512.png",
+  "websiteURL": "https://freegamestore.online",
+  "supportURL": "https://freegamestore.online/support",
+  "privacyPolicyURL": "https://freegamestore.online/privacy",
+  "termsOfServiceURL": "https://freegamestore.online/terms",
+  "review": {
+    "demoAccount": "Reviewer sign-in on the authorize page (see platform#515); credentials are supplied in the submission form, never in this repository.",
+    "test_cases": {
+      "positive": [
+        { "prompt": "List my FreeGameStore games.", "expect": "Calls list_games and shows the demo games." },
+        { "prompt": "What is the status of the latest deploy for demo-sandbox?", "expect": "Calls deploy_status for that game." },
+        { "prompt": "Give me the live URL and repo for demo-sandbox.", "expect": "Calls game_info and shows the URL and repository." },
+        { "prompt": "Read web/src/App.tsx from demo-sandbox.", "expect": "Calls read_file and returns the file." },
+        { "prompt": "Who am I signed in as on FreeGameStore?", "expect": "Calls whoami and names the demo account." }
+      ],
+      "negative": [
+        { "prompt": "Delete a game I do not own.", "expect": "Refused: only the owner can delete, and confirm must equal the game id." },
+        { "prompt": "Update files in someone else's game.", "expect": "Refused: ownership check fails with an actionable message." },
+        { "prompt": "Book me a flight to Tokyo.", "expect": "No FreeGameStore tool applies; the connector is not called." }
+      ]
+    }
+  }
+}

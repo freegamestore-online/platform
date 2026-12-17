@@ -22,6 +22,9 @@ enabled = true
 pattern = "mcp.freegamestore.online/*"
 zone_name = "freegamestore.online"
 
+# OPENAI_APPS_CHALLENGE (var or secret, optional): OpenAI apps domain-verification token,
+# served at /.well-known/openai-apps-challenge. Unset = the route answers 404 (#516).
+
 # Secrets (set via `wrangler secret put`):
 #   GITHUB_TOKEN          — org-level PAT for repo read/write
 

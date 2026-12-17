@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "freegamestore": {
+      "type": "http",
+      "url": "https://mcp.freegamestore.online/mcp"
+    }
+  }
+}

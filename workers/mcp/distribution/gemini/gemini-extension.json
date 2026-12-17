@@ -1,0 +1,11 @@
+{
+  "name": "freegamestore",
+  "version": "0.2.0",
+  "description": "Create, edit and publish browser games on FreeGameStore.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "freegamestore": {
+      "httpUrl": "https://mcp.freegamestore.online/mcp"
+    }
+  }
+}

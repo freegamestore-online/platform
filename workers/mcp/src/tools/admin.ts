@@ -112,7 +112,7 @@ export function registerAdminTools(ctx: RegistrationContext): void {
         .enum(['anthropic', 'openai', 'google', 'github'])
         .optional()
         .describe(
-          'Override provider — default: whatever the session owner can use (vault key → grant → free tier)',
+          'Override provider — default: whatever the session owner can use (vault key → grant → platform default)',
         ),
       confirm: z
         .string()

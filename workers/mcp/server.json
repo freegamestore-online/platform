@@ -4,9 +4,10 @@
   "description": "Build, publish, and improve games on FreeGameStore from your editor: create_game/update_files (your model authors) or agent_build/edit_game (the VibeCode agent authors), plus deploy status, SDK docs, game info, session history, and a redacted per-account audit log.",
   "repository": {
     "url": "https://github.com/freegamestore-online/platform",
-    "source": "github"
+    "source": "github",
+    "subfolder": "workers/mcp"
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "remotes": [
     {
       "type": "streamable-http",
@@ -77,18 +78,6 @@
     {
       "name": "session_history",
       "description": "Read the full chat transcript of one of your VibeCode sessions"
-    },
-    {
-      "name": "admin_list_sessions",
-      "description": "Platform admins (org members) only: list every user's VibeCode sessions"
-    },
-    {
-      "name": "admin_session_history",
-      "description": "Platform admins (org members) only: read any user's VibeCode chat transcript"
-    },
-    {
-      "name": "admin_send_prompt",
-      "description": "Platform admins (org members) only: send a prompt into any user's session on their behalf. Write tool"
     },
     {
       "name": "delete_game",

@@ -227,11 +227,12 @@ test('delete_game reports partial cleanup rather than claiming every downstream 
 
 // -- surface: manifest consistency --
 
-test('server.json tool set exactly matches the tools registered across focused modules', async () => {
+test('server.json lists exactly the public tools: every registered tool except admin_* (#514)', async () => {
   const manifest = JSON.parse(await read('server.json'));
   const src = await toolSource();
   const registered = [...src.matchAll(/ctx\.safeTool\(\s*["']([a-z_]+)["']/g)]
     .map((m) => m[1])
+    .filter((name) => !name.startsWith('admin_')) // hidden from non-admins, so not advertised
     .sort();
   const declared = manifest.tools.map((t) => t.name).sort();
   assert.deepEqual(declared, registered);

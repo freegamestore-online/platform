@@ -25,6 +25,7 @@ import {
 } from './tools/registration.js';
 
 export type { Env, McpProps } from './tools/registration.js';
+import { openaiAppsChallenge } from './well-known.js';
 
 // Scope VibeCode agent sessions to the caller.
 function sessionPrefix(userId?: string): string {
@@ -240,7 +241,10 @@ const oauthProvider = new OAuthProvider({
 export default {
   fetch: withOriginPolicy<Env & GuardEnv>(
     withRateLimits<Env & GuardEnv>(
-      withBoundedBody<Env & GuardEnv>((request, env, ctx) => oauthProvider.fetch(request, env, ctx)),
+      withBoundedBody<Env & GuardEnv>(
+        (request, env, ctx) =>
+          openaiAppsChallenge(request, env) ?? oauthProvider.fetch(request, env, ctx),
+      ),
     ),
   ),
 };

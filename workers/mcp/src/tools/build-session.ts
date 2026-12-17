@@ -166,7 +166,7 @@ export function registerBuildSessionTools(ctx: RegistrationContext): void {
   // -- edit_game (open an EXISTING game in VibeCode; always re-syncs the repo) --
   ctx.safeTool(
     'edit_game',
-    "Open one of YOUR existing games in VibeCode and (optionally) tell the agent what to change. Imports the game's CURRENT repo files into a session — so it ALWAYS picks up changes made directly (update_files / git / the web console) since last time — then, if you pass a prompt + api_key, the platform's agent edits and redeploys via push_update (files it doesn't touch are preserved). Direct editing (update_files) and VibeCode are two ways to work on the SAME game; this is the VibeCode entry point for an existing one. Ownership-gated. Returns a session_id — poll agent_status.",
+    "Open one of YOUR existing games in VibeCode and (optionally) tell the agent what to change. Imports the game's CURRENT repo files into a session — so it picks up changes made directly (update_files / git / the web console) since last time — then, if you pass a prompt + api_key, the platform's agent edits and redeploys via push_update (files it doesn't touch are preserved). Direct editing (update_files) and VibeCode are two ways to work on the SAME game; this is the VibeCode entry point for an existing one. Ownership-gated. Returns a session_id — poll agent_status.",
     {
       game_id: z.string().describe("The id/slug of a game you own, e.g. 'kart-racers'"),
       prompt: z
