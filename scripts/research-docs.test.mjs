@@ -21,3 +21,20 @@ test('the markdown companion exists with its headings and links to the PDF', () 
   }
   assert.ok(md.includes('(./02_target_audience_analysis.pdf)'));
 });
+
+// #546: an external FreeAppStore proposal is archived by link, clearly not FGS guidance.
+test('the issue 546 brand proposal is archived as an external FreeAppStore proposal', () => {
+  const md = readFileSync(
+    join(DIR, 'freegamestore-online-platform-issue-546-brand-guidelines.md'),
+    'utf8',
+  );
+  assert.match(md, /NOT FreeGameStore brand guidance/);
+  assert.ok(md.includes('adith-jude'));
+  assert.ok(md.includes('2026-11-29'));
+  assert.ok(md.includes('FreeAppStore Complete Brand Strategy and Visual Identity'));
+  assert.ok(
+    md.includes(
+      'https://github.com/user-attachments/files/35562421/FreeAppStore_Complete_Brand_Strategy_and_Visual_Identity.pdf',
+    ),
+  );
+});
