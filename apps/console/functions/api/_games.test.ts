@@ -98,6 +98,33 @@ describe('listUserGames ownership by GitHub id', () => {
   });
 });
 
+// #515/#561: the reviewer demo user has no GitHub id, so the login decides; it
+// sees only the games seeded with creatorGithub `reviewer-demo`.
+describe('listUserGames for the reviewer demo user', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lists only its own demo games, never another creator games', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('/contents/sites/freegamestore/registry.json'))
+          return Response.json({
+            games: [
+              { id: 'demo-one', creatorGithub: 'reviewer-demo' },
+              { id: 'demo-two', creatorGithub: 'Reviewer-Demo' },
+              { id: 'real-game', creatorGithub: 'alice', creatorGithubId: '100' },
+              { id: 'legacy-game', creatorGithub: 'bob' },
+            ],
+          });
+        if (url.includes('/members/')) return new Response(null, { status: 404 });
+        return Response.json({});
+      }),
+    );
+    const { owned } = await listUserGames({ GITHUB_TOKEN: 't' }, 'reviewer-demo');
+    expect(owned.map((g) => g.id).sort()).toEqual(['demo-one', 'demo-two']);
+  });
+});
+
 // #480: the live registry is the platform monorepo's sites/freegamestore copy;
 // the old `freegamestore` repo is archived and stale.
 describe('getRegistryState location', () => {

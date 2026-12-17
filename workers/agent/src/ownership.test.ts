@@ -98,6 +98,21 @@ describe("ownsGame — registry-primary ownership", () => {
     expect((await ownsGame(games, "tok", "snake", "old-name")).owns).toBe(true);
   });
 
+  // #515/#561: the reviewer demo session has login "reviewer-demo" and no github:<id>.
+  it("lets the reviewer demo user own its demo games and nothing else", async () => {
+    globalThis.fetch = vi.fn(async (url: string) => {
+      if (url === CONTENTS_URL)
+        return registry([
+          { id: "demo-one", creatorGithub: "reviewer-demo" },
+          { id: "real", creatorGithub: "alice", creatorGithubId: "100" },
+        ]);
+      return { status: 404 } as any; // not an org member
+    }) as any;
+
+    expect((await ownsGame(games, "tok", "demo-one", "reviewer-demo")).owns).toBe(true);
+    expect((await ownsGame(games, "tok", "real", "reviewer-demo")).owns).toBe(false);
+  });
+
   it("owns as org member even when creatorGithub differs", async () => {
     const fetchMock = vi.fn(async (url: string) => {
       if (url === CONTENTS_URL) return registry([{ id: "snake", creatorGithub: "someone-else" }]);

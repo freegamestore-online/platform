@@ -125,6 +125,20 @@ describe('_auth resolveCreatorUser token kind (#425)', () => {
     expect((await resolveCreatorUser(withCookie(signIn), env))?.github).toBe('octo');
   });
 
+  // #515/#561: the reviewer demo user has no github:<id> sub; its login is the sub itself.
+  it('resolves the reviewer demo session with the login and no GitHub id', async () => {
+    stubFetchWithAuth();
+    const reviewer = await makeToken('HS256', {
+      sub: 'reviewer-demo',
+      login: 'reviewer-demo',
+      name: 'Reviewer demo',
+      avatar: '',
+      exp: nowSec() + 3600,
+    });
+    const user = await resolveCreatorUser(withCookie(reviewer), env);
+    expect(user).toMatchObject({ github: 'reviewer-demo', githubId: null, sub: 'reviewer-demo' });
+  });
+
   it('rejects a handoff and a session issued for another service', async () => {
     const handoff = await makeToken('HS256', {
       ...claims,
