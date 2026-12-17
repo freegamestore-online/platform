@@ -92,8 +92,11 @@ FAS canonical impl: `~/dev/stores/fas/mcp/src/{index.ts,github.ts}` and its
   bounded by ownership (games the signed-in account owns) and by confirmation on destructive tools.
   The consent page lists those capabilities in words instead.
 - **Client registration.** Dynamic client registration (`/register`, 10 requests per minute per IP) is
-  kept. `client_id_metadata_document_supported` stays false: the OAuth provider library does not
-  offer it, so CIMD is not available to turn on. Unused registrations are not yet cleaned up on a TTL.
+  kept. `client_id_metadata_document_supported` stays false. The provider library (0.8.x) does support CIMD,
+  but only behind the `global_fetch_strictly_public` compatibility flag, which changes how every outbound
+  `fetch()` in the Worker is routed (this Worker calls the admin and agent Workers on the same zone). That
+  needs checking in production on its own, so it is not switched on here. Unused DCR registrations are not
+  yet cleaned up on a TTL.
 - **Not done in code, and why.** The reviewer sign-in for one demo account (design: platform#515,
   2026-11-07) needs a hashed password Worker secret and a seeded `demo-*` account, both Serge's to
   create through `ops`. Real-client verification (claude.ai, Claude Code, ChatGPT Developer Mode, Grok)
