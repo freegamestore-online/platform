@@ -13,8 +13,21 @@ import {
 } from '../../../contracts/canary-session/v1/contract';
 import { verifyGithubOidc } from '../../../contracts/github-oidc/v1/contract';
 import { signHs256Jwt, verifyHs256Jwt } from '../../../contracts/session-jwt/v1/contract';
+import {
+  MAX_FAILURES,
+  REVIEWER_NAME,
+  REVIEWER_SESSION_SECONDS,
+  REVIEWER_SUB,
+  REVIEWER_USERNAME,
+  type ReviewerEnv,
+  recentFailures,
+  recordAttempt,
+  reviewerEnabled,
+  reviewerFormPage,
+  verifyReviewerPassword,
+} from './reviewer';
 
-interface Env {
+interface Env extends ReviewerEnv {
   DB: D1Database;
   GOOGLE_CLIENT_ID: string;
   GOOGLE_CLIENT_SECRET: string;
@@ -1031,6 +1044,88 @@ export async function handleHandoffIssue(request: Request, env: Env): Promise<Re
   return json({ token: await mintHandoff(token, target, env.JWT_SECRET) }, 200, request);
 }
 
+// --- Reviewer sign-in (#515) ---
+// A fixed username and password for directory reviewers, minting an ordinary session for one
+// fixed demo user. Off (404 on every route) unless REVIEWER_LOGIN_ENABLED is "true" and
+// REVIEWER_PASSWORD_HASH is set. See reviewer.ts.
+
+const REVIEWER_ORIGIN = 'https://auth.freegamestore.online';
+
+function reviewerHtml(body: string, status = 200, extra: Record<string, string> = {}): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+      ...extra,
+    },
+  });
+}
+
+/** GET /reviewer/enabled — lets the MCP worker know whether to offer the link. 404 when off. */
+export function handleReviewerEnabled(request: Request, env: Env): Response {
+  return reviewerEnabled(env) ? json({ enabled: true }, 200, request) : json({ error: 'Not found' }, 404, request);
+}
+
+/** GET /reviewer?redirect=… — the sign-in form. */
+export function handleReviewerForm(request: Request, env: Env): Response {
+  if (!reviewerEnabled(env)) return json({ error: 'Not found' }, 404, request);
+  const redirect = safeRedirect(new URL(request.url).searchParams.get('redirect'));
+  return reviewerHtml(reviewerFormPage(redirect));
+}
+
+/** POST /reviewer/session — form fields username, password, redirect. */
+export async function handleReviewerSession(
+  request: Request,
+  env: Env,
+  test: { now?: number } = {},
+): Promise<Response> {
+  if (!reviewerEnabled(env)) return json({ error: 'Not found' }, 404, request);
+  // The form is on this origin; a cross-site post must not sign anyone in.
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== REVIEWER_ORIGIN) return json({ error: 'forbidden' }, 403, request);
+
+  const now = test.now ?? Date.now();
+  const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+  const raw = await request.text().catch(() => '');
+  if (raw.length > 4096) return json({ error: 'too large' }, 413, request);
+  const form = new URLSearchParams(raw);
+  const redirect = safeRedirect(form.get('redirect'));
+
+  if ((await recentFailures(env.DB, ip, now)) >= MAX_FAILURES) {
+    await recordAttempt(env.DB, ip, 'blocked', now);
+    return reviewerHtml(
+      reviewerFormPage(redirect, 'Too many attempts. Try again in 15 minutes.'),
+      429,
+      { 'Retry-After': '900' },
+    );
+  }
+
+  // Always check the password, so a wrong username costs the same time as a wrong password.
+  const passwordOk = await verifyReviewerPassword(form.get('password') ?? '', env.REVIEWER_PASSWORD_HASH ?? '');
+  if (!(passwordOk && form.get('username') === REVIEWER_USERNAME)) {
+    await recordAttempt(env.DB, ip, 'failure', now);
+    return reviewerHtml(reviewerFormPage(redirect, 'Wrong username or password.'), 401);
+  }
+
+  await recordAttempt(env.DB, ip, 'success', now);
+  await env.DB.prepare(
+    `INSERT INTO users (id, name, avatar_url) VALUES (?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET name = excluded.name, last_seen = datetime('now')`,
+  )
+    .bind(REVIEWER_SUB, REVIEWER_NAME, '')
+    .run();
+  const iat = Math.floor(now / 1000);
+  const token = await jwtSign(
+    { sub: REVIEWER_SUB, name: REVIEWER_NAME, login: REVIEWER_SUB, avatar: '', iat, exp: iat + REVIEWER_SESSION_SECONDS },
+    env.JWT_SECRET,
+  );
+  return loginRedirect(redirect, token, env.JWT_SECRET);
+}
+
 // --- Create canary session (#531) ---
 // The create canary (.github/workflows/create-canary.yml) trades its GitHub
 // Actions OIDC token for a 15-minute `fgs_token` that names no person. This is
@@ -1177,6 +1272,11 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (isCanaryToken(presentedToken(request))) {
     return canaryRefusal(request, 'canary_session');
   }
+
+  // Reviewer sign-in (#515): 404 unless switched on.
+  if (request.method === 'GET' && path === '/reviewer/enabled') return handleReviewerEnabled(request, env);
+  if (request.method === 'GET' && path === '/reviewer') return handleReviewerForm(request, env);
+  if (request.method === 'POST' && path === '/reviewer/session') return handleReviewerSession(request, env);
 
   // GitHub OAuth (primary — used by console + CLI)
   if (request.method === 'GET' && path === '/login') {

@@ -111,6 +111,9 @@ function fakeAuth({ ok = true } = {}) {
   return {
     calls,
     async fetch(url, init) {
+      // The reviewer-login probe on /authorize (#515) is not a token verification: answer it
+      // (off) without counting it, so the tests below still count only real /me calls.
+      if (String(url).endsWith('/reviewer/enabled')) return new Response('{"error":"Not found"}', { status: 404 });
       calls.push({ url: String(url), headers: init?.headers ?? {} });
       return ok
         ? new Response(JSON.stringify({ id: 'github:7', login: 'grace' }), { status: 200 })
@@ -862,4 +865,53 @@ test('MCP /auth/handoff refuses a POST from a game page or from nowhere (#450)',
     assert.equal(res.status, 400, String(origin));
     assert.equal(auth.calls.length, 0);
   }
+});
+
+// #515: while the auth worker has the reviewer sign-in on, /authorize offers it beside GitHub.
+// Off, or on any doubt, it is the same redirect as always.
+function authSayingReviewer(reply) {
+  return {
+    calls: [],
+    async fetch(url) {
+      this.calls.push(String(url));
+      return reply instanceof Error ? Promise.reject(reply) : reply;
+    },
+  };
+}
+
+test('/authorize still redirects when the reviewer sign-in is off, errors, or answers oddly', async () => {
+  for (const reply of [
+    new Response('{"error":"Not found"}', { status: 404 }),
+    new Response('{"enabled":false}', { status: 200 }),
+    new Response('{"id":"github:7","login":"grace"}', { status: 200 }),
+    new Response('not json', { status: 200 }),
+    new Error('auth worker down'),
+  ]) {
+    const env = makeEnv({ AUTH: authSayingReviewer(reply) });
+    const { res, location } = await startFlow(env);
+    assert.equal(res.status, 302, String(reply));
+    assert.ok(location.startsWith(`${AUTH_BASE}/login?`));
+    assert.ok(res.headers.get('set-cookie'));
+  }
+});
+
+test('/authorize offers GitHub and a small Reviewer sign-in link when the auth worker says it is on', async () => {
+  const auth = authSayingReviewer(new Response('{"enabled":true}', { status: 200 }));
+  const env = makeEnv({ AUTH: auth });
+  // No Location header to read the reqId from on this page; the nonce cookie's name carries it.
+  const res = await handler.fetch(get('/authorize?client_id=client-abc'), env);
+  const reqId = /__Host-mcp_csrf_([\w-]+)=/.exec(res.headers.get('set-cookie') ?? '')?.[1];
+  assert.ok(reqId, res.status + ' ' + (res.headers.get('set-cookie') ?? 'no cookie') + ' ' + (await res.clone().text()).slice(0, 120));
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/html/);
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.match(res.headers.get('set-cookie'), new RegExp(`^__Host-mcp_csrf_${reqId}=`), 'the nonce cookie is still set');
+  const html = await res.text();
+  assert.match(html, /Continue with GitHub/);
+  assert.ok(html.includes(`href="${AUTH_BASE}/login?`), "GitHub link");
+  assert.ok(html.includes(`href="${AUTH_BASE}/reviewer?redirect=`), "reviewer link");
+  assert.equal(auth.calls[0], `${AUTH_BASE}/reviewer/enabled`);
+  // Both links return to the same /callback with the same reqId.
+  assert.equal((html.match(/reqId%3D/g) ?? []).length >= 2 || (html.match(new RegExp(reqId, 'g')) ?? []).length >= 2, true);
+  assert.ok(await env.OAUTH_KV.get(`mcpauthreq:${reqId}`), 'the request is stashed as before');
 });

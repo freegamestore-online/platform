@@ -17,3 +17,12 @@ zone_name = "freegamestore.online"
 binding = "DB"
 database_name = "leaderboard"
 database_id = "165c4cb7-d93e-4afc-8ac0-7d48e627efaa"
+
+# Reviewer sign-in (#515): a fixed username ("reviewer") and password for directory reviewers,
+# minting a session for the demo user "reviewer-demo". OFF by default: every /reviewer route
+# answers 404 until BOTH secrets below are set. Set them in the Cloudflare dashboard (or
+# `wrangler secret put`), with the values kept in ~/dev/ops, never in this repo:
+#   REVIEWER_LOGIN_ENABLED   "true" while a review is pending; delete it afterwards.
+#   REVIEWER_PASSWORD_HASH   pbkdf2-sha256$100000$<salt>$<hash>, from hashReviewerPassword()
+#                            in src/reviewer.ts. Rotate it after each review.
+# Not set here on purpose: a secret in this file would be committed.

@@ -228,6 +228,34 @@ async function verifySession(
  * cross-site form post cannot carry it, which is what binds the decision to
  * this browser without a second token.
  */
+/**
+ * Whether the auth worker has the reviewer sign-in switched on (#515). Fails closed: any error,
+ * non-200 or unexpected body means "no", so a normal sign-in is never held up by this.
+ */
+async function reviewerLoginAvailable(env: Env): Promise<boolean> {
+  try {
+    const res = await env.AUTH.fetch(`${AUTH_ORIGIN}/reviewer/enabled`);
+    if (!res.ok) return false;
+    return ((await res.json()) as { enabled?: unknown } | null)?.enabled === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Shown only while the reviewer sign-in is on: GitHub stays the main path, the reviewer link is small. */
+function signInChoicePage(githubUrl: string, reviewerUrl: string): string {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Sign in · FreeGameStore MCP</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0f19;color:#e5e7eb}
+main{max-width:360px;padding:28px;border:1px solid #1f2937;border-radius:12px;background:#111827;text-align:center}
+h1{font-size:20px;margin:0 0 16px}a.btn{display:block;padding:10px 16px;border-radius:8px;background:#22c55e;color:#052e16;font-weight:700;text-decoration:none}
+a.small{display:inline-block;margin-top:18px;font-size:13px;color:#9ca3af}</style></head>
+<body><main><h1>Sign in to FreeGameStore</h1>
+<a class="btn" href="${htmlEscape(githubUrl)}">Continue with GitHub</a>
+<a class="small" href="${htmlEscape(reviewerUrl)}">Reviewer sign-in</a></main></body></html>`;
+}
+
 function consentPage(reqId: string, clientName: string, login: string): string {
   const client = htmlEscape(clientName);
   const user = htmlEscape(login);
@@ -362,6 +390,22 @@ export default {
 
       const login = new URL('/login', env.AUTH_BASE);
       login.searchParams.set('redirect', callback.toString());
+      // While the reviewer sign-in is on (#515), offer it beside GitHub. Otherwise, and on
+      // any doubt, the unchanged redirect straight to GitHub sign-in.
+      if (await reviewerLoginAvailable(env)) {
+        const reviewer = new URL('/reviewer', env.AUTH_BASE);
+        reviewer.searchParams.set('redirect', callback.toString());
+        return new Response(signInChoicePage(login.toString(), reviewer.toString()), {
+          status: 200,
+          headers: {
+            'content-type': 'text/html; charset=utf-8',
+            'cache-control': 'no-store',
+            'x-frame-options': 'DENY',
+            'content-security-policy': "frame-ancestors 'none'",
+            'Set-Cookie': setCsrfCookie(reqId, nonce),
+          },
+        });
+      }
       // Manual Response rather than Response.redirect() — the latter returns
       // immutable headers, so Set-Cookie cannot be attached.
       return new Response(null, {
