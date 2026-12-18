@@ -111,8 +111,6 @@ jobs:
       - if: ${{ matrix.use-workspace }}
         run: pnpm install --frozen-lockfile
         working-directory: .
-      - if: ${{ !matrix.use-workspace }}
-        run: ${{ matrix.install }}
       - if: ${{ matrix.install != '' }}
         run: ${{ matrix.install }}
       - if: ${{ matrix.use-workspace }}
