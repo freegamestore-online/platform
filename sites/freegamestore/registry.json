@@ -2855,6 +2855,25 @@
       "status": "live",
       "provisionedSha": "d53681069184698415e303ab7377aa8ff09417d7",
       "lastUpdated": "2026-12-10T00:53:46Z"
+    },
+    {
+      "id": "abcd-adventure",
+      "name": "ABCD Adventure",
+      "category": "puzzle",
+      "icon": "🧩",
+      "iconBg": "#1a2e26",
+      "description": "ABCD Adventure",
+      "appUrl": "https://abcd-adventure.freegamestore.online",
+      "repo": "freegamestore-online/abcd-adventure",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "PrashanthimPrakash",
+      "creatorGithub": "PrashanthimPrakash",
+      "creatorGithubId": "152139341",
+      "engine": "kaplay",
+      "firstPublished": "2026-12-18T06:49:47.186Z",
+      "status": "pending",
+      "provisionedSha": "aa048bdf967edbdba1d8956dbf917108ab4e1133"
     }
   ]
 }
