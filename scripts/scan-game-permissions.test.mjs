@@ -6,7 +6,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -221,6 +223,63 @@ test('CLI warns and exits 0 when one game cannot be cloned, and exits 1 when eve
   );
   assert.equal(outage.status, 1, outage.stderr);
   assert.match(outage.stderr, /WARNING: could not scan broken/);
+});
+
+// An offline copy of the scanner with an empty registry, rooted in a real
+// directory. The scanner derives its ROOT from its own (canonical) location, so
+// the copy reads and writes only inside this fixture.
+function scannerCopy(t) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'fgs-permissions-real-')));
+  const linkParent = mkdtempSync(join(tmpdir(), 'fgs-permissions-link-'));
+  t.after(() => {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(linkParent, { recursive: true, force: true });
+  });
+  mkdirSync(join(root, 'scripts'));
+  copyFileSync(
+    new URL('./scan-game-permissions.mjs', import.meta.url),
+    join(root, 'scripts/scan-game-permissions.mjs'),
+  );
+  mkdirSync(join(root, 'sites/freegamestore'), { recursive: true });
+  writeFileSync(join(root, 'sites/freegamestore/registry.json'), JSON.stringify({ games: [] }));
+  writeFileSync(join(root, 'package.json'), '{"type":"module"}');
+  mkdirSync(join(root, 'packages/compliance/dist'), { recursive: true });
+  writeFileSync(
+    join(root, 'packages/compliance/dist/index.js'),
+    `export * from ${JSON.stringify(new URL('../packages/compliance/dist/index.js', import.meta.url).href)};`,
+  );
+  const link = join(linkParent, 'link');
+  symlinkSync(root, link, 'dir');
+  return { root, link, output: join(root, 'sites/freegamestore/game-permissions.json') };
+}
+
+test('CLI runs when launched through a symlinked parent directory (#565)', (t) => {
+  const { root, link, output } = scannerCopy(t);
+  const clones = join(root, 'clones');
+  // argv[1] keeps the symlink; import.meta.url is canonical. A plain
+  // resolve() comparison between them silently skips the CLI with exit 0.
+  const result = spawnSync(
+    process.execPath,
+    [join(link, 'scripts/scan-game-permissions.mjs'), '--clones', clones],
+    { encoding: 'utf8', cwd: root },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /scanned 0 games, 0 with permissions/);
+  assert.ok(existsSync(output), 'the CLI must have run and written its output');
+});
+
+test('importing the scanner runs nothing (#565)', (t) => {
+  const { root, output } = scannerCopy(t);
+  const script = pathToFileURL(join(root, 'scripts/scan-game-permissions.mjs')).href;
+  const result = spawnSync(
+    process.execPath,
+    ['--input-type=module', '-e', `await import(${JSON.stringify(script)});`],
+    { encoding: 'utf8', cwd: root },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, '');
+  assert.equal(existsSync(output), false, 'import must not scan or write output');
 });
 
 test('scheduled workflow publishes only changes and explicitly dispatches the existing deploy workflow', () => {

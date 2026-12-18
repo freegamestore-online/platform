@@ -18,7 +18,15 @@
 // The repos are only read: nothing in them is installed or run.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -139,7 +147,29 @@ export async function scanGames({
   return { changed, failed, skipped, attempted };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+/**
+ * True when this file is the script node was asked to run. Both sides are
+ * canonicalised: ESM reports import.meta.url with symlinks resolved (macOS
+ * /var -> /private/var), while argv[1] keeps the path as typed, so a plain
+ * comparison silently skips the CLI under any symlinked parent directory.
+ * A missing argv[1] (REPL, -e) or a path that does not exist is "not main";
+ * any other realpath failure is reported rather than treated as "not main".
+ */
+function isMainModule() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  let entryReal;
+  try {
+    entryReal = realpathSync(entry);
+  } catch (err) {
+    if (err?.code === 'ENOENT') return false;
+    console.error(`[scan-game-permissions] isMainModule error: ${err?.message ?? err}`);
+    process.exit(1);
+  }
+  return entryReal === realpathSync(fileURLToPath(import.meta.url));
+}
+
+if (isMainModule()) {
   const compliance = await import(
     pathToFileURL(join(ROOT, 'packages/compliance/dist/index.js')).href
   );
