@@ -3,16 +3,19 @@
 # pnpm-workspace.yaml covers `packages/*` only, so ci.yml's `pnpm -r test`
 # reaches compliance, fgs-cli and games-sdk and nothing else. Everything under
 # apps/, workers/ and jobs/ is self-contained with its own lockfile, and until
-# this workflow existed none of it ran on a pull request — workers/mcp's suite,
-# including the OAuth callback CSRF tests, was only ever executed by
-# deploy-mcp.yml on push to main, i.e. after the merge it was meant to gate.
+# this workflow existed none of it ran in CI outside its own deploy workflow —
+# workers/mcp's suite, including the OAuth callback CSRF tests, was only ever
+# executed by deploy-mcp.yml on push to main.
 #
 # The isolation is deliberate (see CLAUDE.md): each unit is installed and tested
 # from its own directory against its own lockfile, exactly as its deploy-*.yml
 # workflow does it. Do NOT "fix" this by folding these into the root workspace —
 # that orphans nine lockfiles and breaks all seven deploy workflows at once.
 #
-# No path filters: every leg runs on every PR. The suites are seconds each, and
+# Triggers: push to main plus manual workflow_dispatch (no pull_request, per the
+# main-plus-manual cost policy in #547/#562).
+#
+# No path filters: every leg runs on every run. The suites are seconds each, and
 # a leg that is skipped rather than run reports success, which is the failure
 # mode this workflow exists to remove.
 name: Packages CI
@@ -20,8 +23,7 @@ name: Packages CI
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
