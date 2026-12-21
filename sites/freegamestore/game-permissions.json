@@ -1,11 +1,15 @@
 {
-  "generatedAt": "2026-12-10T16:09:27.082Z",
+  "generatedAt": "2026-12-21T08:34:26.395Z",
   "games": {
     "2048": {
       "declared": {},
       "detected": []
     },
     "a-jungle-race": {
+      "declared": {},
+      "detected": []
+    },
+    "abcd-adventure": {
       "declared": {},
       "detected": []
     },
