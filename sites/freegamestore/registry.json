@@ -2894,6 +2894,25 @@
       "firstPublished": "2026-12-24T05:57:03.149Z",
       "status": "live",
       "provisionedSha": "3a0db8ea48f05eb50cd1a1274deadf9a1ff11947"
+    },
+    {
+      "id": "bias-buddies",
+      "name": "Bias Buddies",
+      "category": "trivia",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Chat with made-up fans about real K-pop and pop stars. Every reply takes the chat somewhere new.",
+      "appUrl": "https://bias-buddies.freegamestore.online",
+      "repo": "freegamestore-online/bias-buddies",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "grid",
+      "firstPublished": "2026-12-24T08:18:34.009Z",
+      "status": "pending",
+      "provisionedSha": "e7d4aea39bc52a356a7be6a1a6db28ca9b260d04"
     }
   ]
 }
