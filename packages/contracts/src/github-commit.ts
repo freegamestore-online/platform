@@ -39,6 +39,8 @@ export async function commitFiles(options: CommitOptions): Promise<CommitResult>
         'Content-Type': 'application/json',
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
+        // GitHub answers 403 with a plain-text body when User-Agent is missing
+        'User-Agent': 'freegamestore',
       },
       body: body ? JSON.stringify(body) : null,
     });
