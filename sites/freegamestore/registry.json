@@ -2913,6 +2913,25 @@
       "firstPublished": "2026-12-24T08:18:34.009Z",
       "status": "pending",
       "provisionedSha": "e7d4aea39bc52a356a7be6a1a6db28ca9b260d04"
+    },
+    {
+      "id": "kpop-dance-maker",
+      "name": "K-pop Dance Maker",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Choreograph your own dance. Choose a female or male dancer, pose every joint move by move, then watch the whole dance on stage with the beat.",
+      "appUrl": "https://kpop-dance-maker.freegamestore.online",
+      "repo": "freegamestore-online/kpop-dance-maker",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "3d",
+      "firstPublished": "2026-12-24T08:55:26.361Z",
+      "status": "pending",
+      "provisionedSha": "e52e06022363519944bd06501e82ad7b0676ee69"
     }
   ]
 }
