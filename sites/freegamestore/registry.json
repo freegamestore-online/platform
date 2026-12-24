@@ -2951,6 +2951,25 @@
       "firstPublished": "2026-12-24T09:19:50.608Z",
       "status": "pending",
       "provisionedSha": "7c3877a632c6b7a1beb0e626fa10a61b0021441d"
+    },
+    {
+      "id": "little-kiln",
+      "name": "Little Kiln",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Shape clay pots on a spinning wheel, fire them in the kiln, then paint and collect them.",
+      "appUrl": "https://little-kiln.freegamestore.online",
+      "repo": "freegamestore-online/little-kiln",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-24T09:27:39.948Z",
+      "status": "pending",
+      "provisionedSha": "1129591d4b30ccd1daca0239846aea8554532b57"
     }
   ]
 }
