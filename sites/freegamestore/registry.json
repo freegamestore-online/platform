@@ -2932,6 +2932,25 @@
       "firstPublished": "2026-12-24T08:55:26.361Z",
       "status": "live",
       "provisionedSha": "e52e06022363519944bd06501e82ad7b0676ee69"
+    },
+    {
+      "id": "chinese-chess",
+      "name": "Chinese Chess",
+      "category": "board",
+      "icon": "♟️",
+      "iconBg": "#ecfdf5",
+      "description": "Chinese chess (xiangqi) against the computer at six levels, with a friend on one screen, or as 120 checkmate puzzles. Pieces with characters, pictures or both.",
+      "appUrl": "https://chinese-chess.freegamestore.online",
+      "repo": "freegamestore-online/chinese-chess",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "grid",
+      "firstPublished": "2026-12-24T09:19:50.608Z",
+      "status": "pending",
+      "provisionedSha": "7c3877a632c6b7a1beb0e626fa10a61b0021441d"
     }
   ]
 }
