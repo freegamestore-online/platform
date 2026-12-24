@@ -2875,6 +2875,25 @@
       "status": "pending",
       "provisionedSha": "aa048bdf967edbdba1d8956dbf917108ab4e1133",
       "lastUpdated": "2026-12-18T06:50:03Z"
+    },
+    {
+      "id": "kpop-card-maze",
+      "name": "K-pop Card Maze",
+      "category": "puzzle",
+      "icon": "🃏",
+      "iconBg": "#ecfdf5",
+      "description": "Solve mazes, grab stars and collect 72 K-pop artist cards. Unofficial fan game.",
+      "appUrl": "https://kpop-card-maze.freegamestore.online",
+      "repo": "freegamestore-online/kpop-card-maze",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-24T05:57:03.149Z",
+      "status": "pending",
+      "provisionedSha": "3a0db8ea48f05eb50cd1a1274deadf9a1ff11947"
     }
   ]
 }
