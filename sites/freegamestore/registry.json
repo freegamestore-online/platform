@@ -2911,7 +2911,7 @@
       "creatorGithubId": "2824906",
       "engine": "grid",
       "firstPublished": "2026-12-24T08:18:34.009Z",
-      "status": "pending",
+      "status": "live",
       "provisionedSha": "e7d4aea39bc52a356a7be6a1a6db28ca9b260d04"
     },
     {
@@ -2930,7 +2930,7 @@
       "creatorGithubId": "2824906",
       "engine": "3d",
       "firstPublished": "2026-12-24T08:55:26.361Z",
-      "status": "pending",
+      "status": "live",
       "provisionedSha": "e52e06022363519944bd06501e82ad7b0676ee69"
     }
   ]
