@@ -2989,6 +2989,25 @@
       "firstPublished": "2026-12-24T12:53:51.255Z",
       "status": "live",
       "provisionedSha": "b8bb275daf722bb5c6a4b75bbdbf70f57e9eb14b"
+    },
+    {
+      "id": "budgie-kpop-studio",
+      "name": "Budgie K-pop Studio",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Run your own K-pop company. Hold auditions, form groups, write their songs, design their outfits and make them stars.",
+      "appUrl": "https://budgie-kpop-studio.freegamestore.online",
+      "repo": "freegamestore-online/budgie-kpop-studio",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-25T04:25:45.296Z",
+      "status": "pending",
+      "provisionedSha": "d8bc67d516373b5ba613b85727b2ca8a184ba617"
     }
   ]
 }
