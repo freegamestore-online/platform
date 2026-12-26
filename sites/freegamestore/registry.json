@@ -3008,6 +3008,25 @@
       "firstPublished": "2026-12-25T04:25:45.296Z",
       "status": "live",
       "provisionedSha": "d8bc67d516373b5ba613b85727b2ca8a184ba617"
+    },
+    {
+      "id": "kpop-world",
+      "name": "K-pop-World",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Run your own K-pop company: hold auditions, run a survival show, build groups, write songs, style every era and win fans.",
+      "appUrl": "https://kpop-world.freegamestore.online",
+      "repo": "freegamestore-online/kpop-world",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-26T09:28:37.946Z",
+      "status": "pending",
+      "provisionedSha": "9f86358d9a48a3b6edc99885be23a666be48e346"
     }
   ]
 }
