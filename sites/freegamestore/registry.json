@@ -3027,6 +3027,25 @@
       "firstPublished": "2026-12-26T09:28:37.946Z",
       "status": "pending",
       "provisionedSha": "9f86358d9a48a3b6edc99885be23a666be48e346"
+    },
+    {
+      "id": "kitchen-budgie",
+      "name": "Kitchen Budgie",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "A pet budgie lives in your kitchen. Feed her, change her water, play with her, teach her tricks and keep her well.",
+      "appUrl": "https://kitchen-budgie.freegamestore.online",
+      "repo": "freegamestore-online/kitchen-budgie",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-26T09:52:48.536Z",
+      "status": "pending",
+      "provisionedSha": "334c3eaa53558d39c451370f725602ea1be23f33"
     }
   ]
 }
