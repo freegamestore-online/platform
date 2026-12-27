@@ -3160,6 +3160,25 @@
       "firstPublished": "2026-12-27T11:09:28.646Z",
       "status": "live",
       "provisionedSha": "44e729abe502b277c9da78099c5e0b3e54199cfd"
+    },
+    {
+      "id": "christmas-tree",
+      "name": "Christmas Tree",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Hang baubles, wind the lights, put the star on top, then light it up. 装扮你的圣诞树。",
+      "appUrl": "https://christmas-tree.freegamestore.online",
+      "repo": "freegamestore-online/christmas-tree",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-27T12:02:02.399Z",
+      "status": "pending",
+      "provisionedSha": "ec98c5f98e9c364f4c6ac9445ac56a2d655fcdfc"
     }
   ]
 }
