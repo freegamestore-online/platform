@@ -3065,6 +3065,25 @@
       "firstPublished": "2026-12-26T13:24:20.106Z",
       "status": "live",
       "provisionedSha": "32ceb09b3584b695f1a49f1362047b7c8f7fae04"
+    },
+    {
+      "id": "guandan",
+      "name": "Guandan 掼蛋",
+      "category": "card",
+      "icon": "🃏",
+      "iconBg": "#ecfdf5",
+      "description": "The Chinese partner card game Guandan. Four players, two decks, and the partner opposite you: play bombs, runs and sets to climb from 2 to ace.",
+      "appUrl": "https://guandan.freegamestore.online",
+      "repo": "freegamestore-online/guandan",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "cards",
+      "firstPublished": "2026-12-27T01:50:47.874Z",
+      "status": "pending",
+      "provisionedSha": "86d8dff7ba8ad06b0a0ddfc2a59a7b7072e96b22"
     }
   ]
 }
