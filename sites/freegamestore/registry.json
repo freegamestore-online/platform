@@ -3082,7 +3082,7 @@
       "creatorGithubId": "2824906",
       "engine": "cards",
       "firstPublished": "2026-12-27T01:50:47.874Z",
-      "status": "pending",
+      "status": "failed",
       "provisionedSha": "86d8dff7ba8ad06b0a0ddfc2a59a7b7072e96b22"
     }
   ]
