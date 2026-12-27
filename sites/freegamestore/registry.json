@@ -3084,6 +3084,25 @@
       "firstPublished": "2026-12-27T01:50:47.874Z",
       "status": "failed",
       "provisionedSha": "86d8dff7ba8ad06b0a0ddfc2a59a7b7072e96b22"
+    },
+    {
+      "id": "pets",
+      "name": "Pets",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Choose a dog, cat, rabbit, hamster, goldfish or budgie and look after her in your kitchen: food, water, play, training and check-ups. One pet for good, one per home screen icon.",
+      "appUrl": "https://pets.freegamestore.online",
+      "repo": "freegamestore-online/pets",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-27T07:29:34.376Z",
+      "status": "pending",
+      "provisionedSha": "b8a8d0b2172dac09a6a2dd0ce4d8bb7a8a2d0e56"
     }
   ]
 }
