@@ -3141,6 +3141,25 @@
       "firstPublished": "2026-12-27T09:59:47.775Z",
       "status": "failed",
       "provisionedSha": "dfa8dba681748df4faa0237ff2af6bf4885a29e4"
+    },
+    {
+      "id": "mai-dongxi",
+      "name": "买东西 Let's Shop",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Run your own clothes shop, earn coins, then go shopping for pretty clothes, shoes and things for your home. In Chinese and English.",
+      "appUrl": "https://mai-dongxi.freegamestore.online",
+      "repo": "freegamestore-online/mai-dongxi",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-27T11:09:28.646Z",
+      "status": "pending",
+      "provisionedSha": "44e729abe502b277c9da78099c5e0b3e54199cfd"
     }
   ]
 }
