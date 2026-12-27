@@ -100,6 +100,8 @@ test("build.js writes index.html containing every game id", () => {
     const indexHtml = readFileSync(join(tmpDist, "index.html"), "utf8");
     assert.match(indexHtml, /aria-label="Filter by genre"/);
     assert.match(indexHtml, /data-sort="newest"/);
+    assert.match(indexHtml, /data-sort="updated"[^>]*>Recently updated</);
+    assert.match(indexHtml, /class="app-card compact"[^>]*data-updated="[^"]*"/);
     assert.doesNotMatch(indexHtml, /maximum-scale|user-scalable=no/);
     // Generated detail pages and copied guides must receive the same footer.
     for (const file of ['index.html', 'about.html', 'developers.html', `games/${FIXTURE_ID}.html`, 'ai/codex.html']) {

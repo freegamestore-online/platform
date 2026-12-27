@@ -599,7 +599,10 @@ const cardHistories = readCache();
 function renderGameCard(game) {
   const icon = iconHtml(game);
   const published = game.firstPublished || cardHistories[game.repo]?.meta?.created_at || '';
-  return `        <div class="app-card compact" data-id="${escapeHtml(game.id)}" data-name="${escapeHtml(game.name)}" data-description="${escapeHtml(game.description || '')}" role="button" tabindex="0" aria-label="${game.crossOriginIsolated === true ? 'Play in a new tab: ' : 'View details for '}${escapeHtml(game.name)}" data-category="${escapeHtml(game.category)}" data-published="${escapeHtml(published)}" data-about="/games/${escapeHtml(game.id)}" data-isolated="${game.crossOriginIsolated === true}">
+  // Updated date: registry lastUpdated, else the cached latest commit, else last push (#569).
+  const hist = cardHistories[game.repo];
+  const updated = game.lastUpdated || hist?.commits?.[0]?.commit?.author?.date || hist?.meta?.pushed_at || '';
+  return `        <div class="app-card compact" data-id="${escapeHtml(game.id)}" data-name="${escapeHtml(game.name)}" data-description="${escapeHtml(game.description || '')}" role="button" tabindex="0" aria-label="${game.crossOriginIsolated === true ? 'Play in a new tab: ' : 'View details for '}${escapeHtml(game.name)}" data-category="${escapeHtml(game.category)}" data-published="${escapeHtml(published)}" data-updated="${escapeHtml(updated)}" data-about="/games/${escapeHtml(game.id)}" data-isolated="${game.crossOriginIsolated === true}">
           <span hidden class="preview-capabilities">${escapeHtml(previewNote(game.id))}</span>
           <div class="app-icon">${icon}</div>
           <div class="app-body">

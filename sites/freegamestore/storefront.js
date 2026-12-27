@@ -1,6 +1,6 @@
 /**
  * FreeGameStore storefront interactions:
- *   - genre filters and sort tabs (A-Z / Newest / Category)
+ *   - genre filters and sort tabs (A-Z / Recently added / Recently updated / Category)
  *   - split-pane preview (load game iframe on >=1024px, navigate to about on <1024px)
  *   - ?game=<id> deep link, plus a fullscreen toolbar button (games need it)
  *
@@ -53,13 +53,18 @@
       cards.sort(function (a, b) {
         var byName = (a.dataset.name || a.dataset.id).localeCompare(b.dataset.name || b.dataset.id, undefined, { sensitivity: 'base', numeric: true });
         switch (sort) {
-          case 'newest': {
-            var ap = a.dataset.published || '';
-            var bp = b.dataset.published || '';
-            // Games with dates first (newest first), undated at end (A-Z)
-            if (ap && bp) return bp.localeCompare(ap) || byName;
-            if (ap) return -1;
-            if (bp) return 1;
+          case 'newest':
+          case 'updated': {
+            // Compare as timestamps: values mix date-only and full ISO strings.
+            var key = sort === 'updated' ? 'updated' : 'published';
+            var ap = Date.parse(a.dataset[key] || '');
+            var bp = Date.parse(b.dataset[key] || '');
+            // Games with dates first (most recent first), undated at end (A-Z)
+            var aok = !isNaN(ap);
+            var bok = !isNaN(bp);
+            if (aok && bok) return bp - ap || byName;
+            if (aok) return -1;
+            if (bok) return 1;
             return byName;
           }
           case 'category': {
@@ -83,7 +88,7 @@
       if (button) applySort(button.dataset.sort);
     });
     var initial = new URL(window.location.href).searchParams.get('sort');
-    applySort(['name', 'newest', 'category'].indexOf(initial) >= 0 ? initial : 'newest');
+    applySort(['name', 'newest', 'updated', 'category'].indexOf(initial) >= 0 ? initial : 'newest');
   })();
 
   // ---------- Split-pane preview ----------

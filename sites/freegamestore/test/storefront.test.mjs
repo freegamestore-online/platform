@@ -85,16 +85,16 @@ function setup({ desktop = true, query = '', crossRegistry = null, isolated = []
     },
   });
   const cards = [
-    ['chess', 'Chess', 'strategy', '2026-01-01', 'Think ahead'],
-    ['arcade', 'Arcade', 'arcade', '2026-10-01', 'Quick reflexes'],
-    ['blocks', 'Blocks', 'strategy', '', 'Stack blocks'],
-  ].map(([id, name, category, published, description]) => {
+    ['chess', 'Chess', 'strategy', '2026-01-01', 'Think ahead', '2026-12-20T10:00:00Z'],
+    ['arcade', 'Arcade', 'arcade', '2026-10-01', 'Quick reflexes', '2026-12-20'],
+    ['blocks', 'Blocks', 'strategy', '', 'Stack blocks', ''],
+  ].map(([id, name, category, published, description, updated]) => {
     const cta = element({
       getAttribute: () => `https://${id}.freegamestore.online`,
       closest: (s) => (s === '.app-cta' ? cta : null),
     });
     return element({
-      dataset: { id, name, category, published, description, about: `/games/${id}`, isolated: String(isolated.includes(id)) },
+      dataset: { id, name, category, published, updated, description, about: `/games/${id}`, isolated: String(isolated.includes(id)) },
       textContent: `${name} ${category}`,
       querySelector: (s) => s === '.app-cta' ? cta : s === '.preview-capabilities' && id === 'chess'
         ? { textContent: 'Microphone unavailable in preview. Play in a new tab to use supported features; your browser may ask for permission. Payments are never supported.' } : null,
@@ -110,7 +110,7 @@ function setup({ desktop = true, query = '', crossRegistry = null, isolated = []
       cards.push(card);
     },
   });
-  const sortButtons = ['name', 'newest', 'category'].map((sort) =>
+  const sortButtons = ['name', 'newest', 'updated', 'category'].map((sort) =>
     element({
       dataset: { sort },
       closest() {
@@ -222,6 +222,19 @@ test('catalogue defaults to newest and preserves explicit sort/search links', ()
   assert.equal(new URL(az.location.href).searchParams.get('q'), 'blocks');
   assert.equal(az.elements['apps-count'].textContent, '1 of 3 games');
   assert.equal(az.sortButtons[0].attributes['aria-pressed'], 'true');
+});
+test('sort=updated orders by mixed date-only/timestamp values, undated last, and stays a deep link', () => {
+  const up = setup({ query: '?sort=updated' });
+  // chess (timestamp 10:00) is later than arcade (date-only midnight, same day); blocks undated last.
+  assert.deepEqual(
+    up.cards.map((c) => c.dataset.id),
+    ['chess', 'arcade', 'blocks'],
+  );
+  assert.equal(new URL(up.location.href).searchParams.get('sort'), 'updated');
+  assert.equal(up.sortButtons[2].attributes['aria-pressed'], 'true');
+  assert.equal(up.sortButtons[1].attributes['aria-pressed'], 'false');
+  const added = setup({ query: '?sort=newest' });
+  assert.deepEqual(added.cards.map((c) => c.dataset.id), ['arcade', 'chess', 'blocks']);
 });
 test('genre filters combine with description search and update counts/empty states', () => {
   const ui = setup();
