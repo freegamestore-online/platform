@@ -3103,6 +3103,25 @@
       "firstPublished": "2026-12-27T07:29:34.376Z",
       "status": "failed",
       "provisionedSha": "b8a8d0b2172dac09a6a2dd0ce4d8bb7a8a2d0e56"
+    },
+    {
+      "id": "my-house",
+      "name": "My House",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Look after a house of your own. Fix the leaks and breakdowns with your own hands, pay the bills, decorate every room and renovate from the cellar to the attic.",
+      "appUrl": "https://my-house.freegamestore.online",
+      "repo": "freegamestore-online/my-house",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "grid",
+      "firstPublished": "2026-12-27T09:45:13.613Z",
+      "status": "pending",
+      "provisionedSha": "6feffedd34a9d61f49500c0f82bb7c563b045625"
     }
   ]
 }
