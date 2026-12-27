@@ -3101,7 +3101,7 @@
       "creatorGithubId": "2824906",
       "engine": "canvas",
       "firstPublished": "2026-12-27T07:29:34.376Z",
-      "status": "pending",
+      "status": "failed",
       "provisionedSha": "b8a8d0b2172dac09a6a2dd0ce4d8bb7a8a2d0e56"
     }
   ]
