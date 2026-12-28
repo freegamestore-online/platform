@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T08:34:26.395Z",
+  "generatedAt": "2026-12-28T09:29:35.840Z",
   "games": {
     "2048": {
       "declared": {},
@@ -29,7 +29,15 @@
       "declared": {},
       "detected": []
     },
+    "bean-snake": {
+      "declared": {},
+      "detected": []
+    },
     "beat-star": {
+      "declared": {},
+      "detected": []
+    },
+    "bias-buddies": {
       "declared": {},
       "detected": []
     },
@@ -73,6 +81,10 @@
       "declared": {},
       "detected": []
     },
+    "budgie-kpop-studio": {
+      "declared": {},
+      "detected": []
+    },
     "bug-hunter": {
       "declared": {},
       "detected": []
@@ -109,7 +121,15 @@
       "declared": {},
       "detected": []
     },
+    "chinese-chess": {
+      "declared": {},
+      "detected": []
+    },
     "christmas-songs-and-diy": {
+      "declared": {},
+      "detected": []
+    },
+    "christmas-tree": {
       "declared": {},
       "detected": []
     },
@@ -229,6 +249,10 @@
       "declared": {},
       "detected": []
     },
+    "guandan": {
+      "declared": {},
+      "detected": []
+    },
     "hangman": {
       "declared": {},
       "detected": []
@@ -241,11 +265,31 @@
       "declared": {},
       "detected": []
     },
+    "idol-chat": {
+      "declared": {},
+      "detected": []
+    },
     "illitmonstiez-kitty-meow-meow-game": {
       "declared": {},
       "detected": []
     },
     "kart-racers": {
+      "declared": {},
+      "detected": []
+    },
+    "kitchen-budgie": {
+      "declared": {},
+      "detected": []
+    },
+    "kpop-card-maze": {
+      "declared": {},
+      "detected": []
+    },
+    "kpop-dance-maker": {
+      "declared": {},
+      "detected": []
+    },
+    "kpop-world": {
       "declared": {},
       "detected": []
     },
@@ -257,7 +301,15 @@
       "declared": {},
       "detected": []
     },
+    "little-kiln": {
+      "declared": {},
+      "detected": []
+    },
     "mahjong": {
+      "declared": {},
+      "detected": []
+    },
+    "mai-dongxi": {
       "declared": {},
       "detected": []
     },
@@ -313,6 +365,10 @@
       "declared": {},
       "detected": []
     },
+    "my-house": {
+      "declared": {},
+      "detected": []
+    },
     "my-shopping-spree": {
       "declared": {},
       "detected": []
@@ -353,6 +409,10 @@
       "declared": {},
       "detected": []
     },
+    "pets": {
+      "declared": {},
+      "detected": []
+    },
     "phone-case-diy": {
       "declared": {},
       "detected": []
@@ -370,6 +430,10 @@
       "detected": []
     },
     "pixline": {
+      "declared": {},
+      "detected": []
+    },
+    "plant-pets": {
       "declared": {},
       "detected": []
     },
