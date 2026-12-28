@@ -2874,7 +2874,7 @@
       "firstPublished": "2026-12-18T06:49:47.186Z",
       "status": "live",
       "provisionedSha": "aa048bdf967edbdba1d8956dbf917108ab4e1133",
-      "lastUpdated": "2026-12-18T06:50:03Z"
+      "lastUpdated": "2026-12-25T00:36:46Z"
     },
     {
       "id": "kpop-card-maze",
@@ -2893,7 +2893,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-24T05:57:03.149Z",
       "status": "live",
-      "provisionedSha": "3a0db8ea48f05eb50cd1a1274deadf9a1ff11947"
+      "provisionedSha": "3a0db8ea48f05eb50cd1a1274deadf9a1ff11947",
+      "lastUpdated": "2026-12-24T08:50:46Z"
     },
     {
       "id": "bias-buddies",
@@ -2912,7 +2913,8 @@
       "engine": "grid",
       "firstPublished": "2026-12-24T08:18:34.009Z",
       "status": "live",
-      "provisionedSha": "e7d4aea39bc52a356a7be6a1a6db28ca9b260d04"
+      "provisionedSha": "e7d4aea39bc52a356a7be6a1a6db28ca9b260d04",
+      "lastUpdated": "2026-12-24T12:52:27Z"
     },
     {
       "id": "kpop-dance-maker",
@@ -2931,7 +2933,8 @@
       "engine": "3d",
       "firstPublished": "2026-12-24T08:55:26.361Z",
       "status": "live",
-      "provisionedSha": "e52e06022363519944bd06501e82ad7b0676ee69"
+      "provisionedSha": "e52e06022363519944bd06501e82ad7b0676ee69",
+      "lastUpdated": "2026-12-24T12:37:31Z"
     },
     {
       "id": "chinese-chess",
@@ -2950,7 +2953,8 @@
       "engine": "grid",
       "firstPublished": "2026-12-24T09:19:50.608Z",
       "status": "live",
-      "provisionedSha": "7c3877a632c6b7a1beb0e626fa10a61b0021441d"
+      "provisionedSha": "7c3877a632c6b7a1beb0e626fa10a61b0021441d",
+      "lastUpdated": "2026-12-24T09:45:39Z"
     },
     {
       "id": "little-kiln",
@@ -2969,7 +2973,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-24T09:27:39.948Z",
       "status": "live",
-      "provisionedSha": "1129591d4b30ccd1daca0239846aea8554532b57"
+      "provisionedSha": "1129591d4b30ccd1daca0239846aea8554532b57",
+      "lastUpdated": "2026-12-24T09:52:00Z"
     },
     {
       "id": "idol-chat",
@@ -2988,7 +2993,8 @@
       "engine": "grid",
       "firstPublished": "2026-12-24T12:53:51.255Z",
       "status": "live",
-      "provisionedSha": "b8bb275daf722bb5c6a4b75bbdbf70f57e9eb14b"
+      "provisionedSha": "b8bb275daf722bb5c6a4b75bbdbf70f57e9eb14b",
+      "lastUpdated": "2026-12-24T13:24:20Z"
     },
     {
       "id": "budgie-kpop-studio",
@@ -3007,7 +3013,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-25T04:25:45.296Z",
       "status": "live",
-      "provisionedSha": "d8bc67d516373b5ba613b85727b2ca8a184ba617"
+      "provisionedSha": "d8bc67d516373b5ba613b85727b2ca8a184ba617",
+      "lastUpdated": "2026-12-26T09:27:35Z"
     },
     {
       "id": "kpop-world",
@@ -3026,7 +3033,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-26T09:28:37.946Z",
       "status": "live",
-      "provisionedSha": "9f86358d9a48a3b6edc99885be23a666be48e346"
+      "provisionedSha": "9f86358d9a48a3b6edc99885be23a666be48e346",
+      "lastUpdated": "2026-12-27T16:30:11Z"
     },
     {
       "id": "kitchen-budgie",
@@ -3045,7 +3053,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-26T09:52:48.536Z",
       "status": "live",
-      "provisionedSha": "334c3eaa53558d39c451370f725602ea1be23f33"
+      "provisionedSha": "334c3eaa53558d39c451370f725602ea1be23f33",
+      "lastUpdated": "2026-12-26T10:11:20Z"
     },
     {
       "id": "bean-snake",
@@ -3064,7 +3073,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-26T13:24:20.106Z",
       "status": "live",
-      "provisionedSha": "32ceb09b3584b695f1a49f1362047b7c8f7fae04"
+      "provisionedSha": "32ceb09b3584b695f1a49f1362047b7c8f7fae04",
+      "lastUpdated": "2026-12-26T13:27:56Z"
     },
     {
       "id": "guandan",
@@ -3083,7 +3093,8 @@
       "engine": "cards",
       "firstPublished": "2026-12-27T01:50:47.874Z",
       "status": "live",
-      "provisionedSha": "86d8dff7ba8ad06b0a0ddfc2a59a7b7072e96b22"
+      "provisionedSha": "86d8dff7ba8ad06b0a0ddfc2a59a7b7072e96b22",
+      "lastUpdated": "2026-12-27T07:03:15Z"
     },
     {
       "id": "pets",
@@ -3102,7 +3113,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-27T07:29:34.376Z",
       "status": "live",
-      "provisionedSha": "b8a8d0b2172dac09a6a2dd0ce4d8bb7a8a2d0e56"
+      "provisionedSha": "b8a8d0b2172dac09a6a2dd0ce4d8bb7a8a2d0e56",
+      "lastUpdated": "2026-12-28T12:15:30Z"
     },
     {
       "id": "my-house",
@@ -3121,7 +3133,8 @@
       "engine": "grid",
       "firstPublished": "2026-12-27T09:45:13.613Z",
       "status": "live",
-      "provisionedSha": "6feffedd34a9d61f49500c0f82bb7c563b045625"
+      "provisionedSha": "6feffedd34a9d61f49500c0f82bb7c563b045625",
+      "lastUpdated": "2026-12-27T10:09:25Z"
     },
     {
       "id": "plant-pets",
@@ -3140,7 +3153,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-27T09:59:47.775Z",
       "status": "live",
-      "provisionedSha": "dfa8dba681748df4faa0237ff2af6bf4885a29e4"
+      "provisionedSha": "dfa8dba681748df4faa0237ff2af6bf4885a29e4",
+      "lastUpdated": "2026-12-27T10:59:21Z"
     },
     {
       "id": "mai-dongxi",
@@ -3159,7 +3173,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-27T11:09:28.646Z",
       "status": "live",
-      "provisionedSha": "44e729abe502b277c9da78099c5e0b3e54199cfd"
+      "provisionedSha": "44e729abe502b277c9da78099c5e0b3e54199cfd",
+      "lastUpdated": "2026-12-27T11:31:17Z"
     },
     {
       "id": "christmas-tree",
@@ -3178,7 +3193,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-27T12:02:02.399Z",
       "status": "live",
-      "provisionedSha": "ec98c5f98e9c364f4c6ac9445ac56a2d655fcdfc"
+      "provisionedSha": "ec98c5f98e9c364f4c6ac9445ac56a2d655fcdfc",
+      "lastUpdated": "2026-12-27T12:45:12Z"
     },
     {
       "id": "wardrobe",
@@ -3197,7 +3213,8 @@
       "engine": "canvas",
       "firstPublished": "2026-12-28T11:24:48.386Z",
       "status": "live",
-      "provisionedSha": "4717db21bfa726eb125d12e642d66c6ac6f51578"
+      "provisionedSha": "4717db21bfa726eb125d12e642d66c6ac6f51578",
+      "lastUpdated": "2026-12-28T11:37:17Z"
     },
     {
       "id": "little-one",
@@ -3215,8 +3232,9 @@
       "creatorGithubId": "2824906",
       "engine": "3d",
       "firstPublished": "2026-12-28T13:00:58.692Z",
-      "status": "live",
-      "provisionedSha": "836fb7aa56e89f42d940308aadb033b9749fe1cd"
+      "status": "pending",
+      "provisionedSha": "836fb7aa56e89f42d940308aadb033b9749fe1cd",
+      "lastUpdated": "2026-12-28T13:58:42Z"
     }
   ]
 }
