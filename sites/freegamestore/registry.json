@@ -3235,6 +3235,24 @@
       "status": "live",
       "provisionedSha": "836fb7aa56e89f42d940308aadb033b9749fe1cd",
       "lastUpdated": "2026-12-28T13:58:42Z"
+    },
+    {
+      "id": "pixel-brick-blaster",
+      "name": "Pixel Brick Blaster",
+      "category": "arcade",
+      "icon": "🧱",
+      "iconBg": "#ecfdf5",
+      "description": "Pixel-art brick breaker with ten hand-built walls, a Blast chain multiplier, power-up capsules and chiptune bleeps.",
+      "appUrl": "https://pixel-brick-blaster.freegamestore.online",
+      "repo": "freegamestore-online/pixel-brick-blaster",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "Syed-rafath",
+      "creatorGithub": "Syed-rafath",
+      "creatorGithubId": "180505473",
+      "firstPublished": "2026-12-28T22:38:30.796Z",
+      "status": "pending",
+      "provisionedSha": "9d0c3aa120408b783301dc9295750635522bc4bd"
     }
   ]
 }
