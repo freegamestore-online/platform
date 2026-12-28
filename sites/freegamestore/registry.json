@@ -3044,7 +3044,7 @@
       "creatorGithubId": "2824906",
       "engine": "canvas",
       "firstPublished": "2026-12-26T09:52:48.536Z",
-      "status": "failed",
+      "status": "live",
       "provisionedSha": "334c3eaa53558d39c451370f725602ea1be23f33"
     },
     {
@@ -3101,7 +3101,7 @@
       "creatorGithubId": "2824906",
       "engine": "canvas",
       "firstPublished": "2026-12-27T07:29:34.376Z",
-      "status": "failed",
+      "status": "live",
       "provisionedSha": "b8a8d0b2172dac09a6a2dd0ce4d8bb7a8a2d0e56"
     },
     {

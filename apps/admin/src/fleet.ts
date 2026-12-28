@@ -325,6 +325,16 @@ export async function reconcile(env: Env, heal = false): Promise<ReconcileReport
     .filter((g) => g?.id && registryState.readStatus(g) === 'pending')
     .map((g) => g.id as string)
     .sort();
+  // Games the status backstop re-checks: `pending` ones, plus `failed` ones (#570).
+  // A failed first deploy is not final — a later push (MCP update_files, git) can
+  // succeed and nothing else reports it, which left the game hidden from the store.
+  const recheck = items
+    .filter((g) => {
+      const st = g?.id ? registryState.readStatus(g) : 'live';
+      return st === 'pending' || st === 'failed';
+    })
+    .map((g) => g.id as string)
+    .sort();
 
   // Orphan routes whose repo is still live: unlisted but served (#521). A route
   // touched inside the grace window is a provision racing the registry read.
@@ -423,10 +433,11 @@ export async function reconcile(env: Env, heal = false): Promise<ReconcileReport
   // dies mid-deploy never reports at all. Without this sweep those games would
   // sit `pending` forever and be hidden from the store — a worse bug than the one
   // #22 fixes. One batched registry commit per run, and it only ever moves
-  // pending → live/failed.
-  if (heal && pending.length > 0) {
+  // pending → live/failed, and failed → live once a later deploy succeeds (#570).
+  // live → failed is refused by setGameStatuses, so a re-check can never delist.
+  if (heal && recheck.length > 0) {
     const flips: Array<{ id: string; status: 'live' | 'failed' }> = [];
-    for (const id of pending) {
+    for (const id of recheck) {
       const entry = items.find((g) => g?.id === id);
       const provisionedSha =
         typeof entry?.provisionedSha === 'string' ? entry.provisionedSha : undefined;

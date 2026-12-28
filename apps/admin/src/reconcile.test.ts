@@ -356,6 +356,29 @@ describe('reconcile build-status backstop', () => {
     expect(puts).toHaveLength(0);
   });
 
+  it('flips a failed game to live once a later deploy succeeded (#570)', async () => {
+    const { puts, fetchFn } = statusFetch([{ id: 'chess', status: 'failed', provisionedSha: P }], {
+      chess: 'success',
+    });
+    vi.stubGlobal('fetch', fetchFn);
+    const { db } = makeDB(['chess']);
+    await runScheduled({ GITHUB_TOKEN: 'x', DB: db });
+
+    expect(puts).toHaveLength(1);
+    expect(puts[0]!.find((g: GameEntry) => g.id === 'chess')?.status).toBe('live');
+  });
+
+  it('leaves a failed game failed while its latest deploy still fails (#570)', async () => {
+    const { puts, fetchFn } = statusFetch([{ id: 'chess', status: 'failed', provisionedSha: P }], {
+      chess: 'failure',
+    });
+    vi.stubGlobal('fetch', fetchFn);
+    const { db } = makeDB(['chess']);
+    await runScheduled({ GITHUB_TOKEN: 'x', DB: db });
+
+    expect(puts).toHaveLength(0);
+  });
+
   it('ignores a cancelled run — Path B cancels superseded runs by design', async () => {
     const { puts, fetchFn } = statusFetch([{ id: 'chess', status: 'pending', provisionedSha: P }], {
       chess: 'cancelled',
