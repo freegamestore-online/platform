@@ -3179,6 +3179,25 @@
       "firstPublished": "2026-12-27T12:02:02.399Z",
       "status": "live",
       "provisionedSha": "ec98c5f98e9c364f4c6ac9445ac56a2d655fcdfc"
+    },
+    {
+      "id": "wardrobe",
+      "name": "Wardrobe",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Shop for clothes, dress up from your wardrobe, go out and take photos.",
+      "appUrl": "https://wardrobe.freegamestore.online",
+      "repo": "freegamestore-online/wardrobe",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2026-12-28T11:24:48.386Z",
+      "status": "pending",
+      "provisionedSha": "4717db21bfa726eb125d12e642d66c6ac6f51578"
     }
   ]
 }
