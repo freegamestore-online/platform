@@ -3198,6 +3198,25 @@
       "firstPublished": "2026-12-28T11:24:48.386Z",
       "status": "live",
       "provisionedSha": "4717db21bfa726eb125d12e642d66c6ac6f51578"
+    },
+    {
+      "id": "little-one",
+      "name": "Little One",
+      "category": "simulation",
+      "icon": "🎮",
+      "iconBg": "#ecfdf5",
+      "description": "Look after one child from the first week to the teenage years, in realistic 3D.",
+      "appUrl": "https://little-one.freegamestore.online",
+      "repo": "freegamestore-online/little-one",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "3d",
+      "firstPublished": "2026-12-28T13:00:58.692Z",
+      "status": "pending",
+      "provisionedSha": "836fb7aa56e89f42d940308aadb033b9749fe1cd"
     }
   ]
 }
