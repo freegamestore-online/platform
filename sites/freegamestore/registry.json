@@ -2792,7 +2792,7 @@
       "creatorGithub": "lakshayredhu",
       "creatorGithubId": "329980547",
       "firstPublished": "2026-11-13T07:21:59.702Z",
-      "status": "failed",
+      "status": "live",
       "provisionedSha": "b99aee140147fc97a432f00d332e2cd040ee33d8",
       "lastUpdated": "2026-11-17T02:13:14Z"
     },
@@ -3082,7 +3082,7 @@
       "creatorGithubId": "2824906",
       "engine": "cards",
       "firstPublished": "2026-12-27T01:50:47.874Z",
-      "status": "failed",
+      "status": "live",
       "provisionedSha": "86d8dff7ba8ad06b0a0ddfc2a59a7b7072e96b22"
     },
     {
@@ -3120,7 +3120,7 @@
       "creatorGithubId": "2824906",
       "engine": "grid",
       "firstPublished": "2026-12-27T09:45:13.613Z",
-      "status": "failed",
+      "status": "live",
       "provisionedSha": "6feffedd34a9d61f49500c0f82bb7c563b045625"
     },
     {
@@ -3139,7 +3139,7 @@
       "creatorGithubId": "2824906",
       "engine": "canvas",
       "firstPublished": "2026-12-27T09:59:47.775Z",
-      "status": "failed",
+      "status": "live",
       "provisionedSha": "dfa8dba681748df4faa0237ff2af6bf4885a29e4"
     },
     {
@@ -3196,7 +3196,7 @@
       "creatorGithubId": "2824906",
       "engine": "canvas",
       "firstPublished": "2026-12-28T11:24:48.386Z",
-      "status": "pending",
+      "status": "live",
       "provisionedSha": "4717db21bfa726eb125d12e642d66c6ac6f51578"
     }
   ]
