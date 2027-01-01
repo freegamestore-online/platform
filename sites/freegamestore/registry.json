@@ -3253,6 +3253,25 @@
       "firstPublished": "2026-12-28T22:38:30.796Z",
       "status": "live",
       "provisionedSha": "9d0c3aa120408b783301dc9295750635522bc4bd"
+    },
+    {
+      "id": "neon-star-catch-serge",
+      "name": "Neon Star Catch",
+      "category": "arcade",
+      "icon": "🕹️",
+      "iconBg": "#ecfdf5",
+      "description": "Catch falling stars, dodge meteors, and build combos.",
+      "appUrl": "https://neon-star-catch-serge.freegamestore.online",
+      "repo": "freegamestore-online/neon-star-catch-serge",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2027-01-01T13:45:07.859Z",
+      "status": "pending",
+      "provisionedSha": "e89aa98507ec920e667e0ca7eb958da9d0dd7917"
     }
   ]
 }
