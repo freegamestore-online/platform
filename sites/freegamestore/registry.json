@@ -3272,6 +3272,25 @@
       "firstPublished": "2027-01-01T13:45:07.859Z",
       "status": "live",
       "provisionedSha": "e89aa98507ec920e667e0ca7eb958da9d0dd7917"
+    },
+    {
+      "id": "dumpling-stack",
+      "name": "Dumpling Stack",
+      "category": "arcade",
+      "icon": "🧱",
+      "iconBg": "#ecfdf5",
+      "description": "Catch falling dumplings in your steamer basket. Don't drop three!",
+      "appUrl": "https://dumpling-stack.freegamestore.online",
+      "repo": "freegamestore-online/dumpling-stack",
+      "hostedOn": "r2",
+      "type": "standalone",
+      "developer": "serge-ivo",
+      "creatorGithub": "serge-ivo",
+      "creatorGithubId": "2824906",
+      "engine": "canvas",
+      "firstPublished": "2027-01-01T14:08:33.324Z",
+      "status": "pending",
+      "provisionedSha": "64e5ac1f34dde3db60fc20e86e5cc63e1d1819e1"
     }
   ]
 }
